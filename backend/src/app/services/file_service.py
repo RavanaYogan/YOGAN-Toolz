@@ -1,0 +1,189 @@
+"""Upload intake and result registration. The only place files enter the workspace."""
+
+import logging
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import BinaryIO
+
+from app.config import settings
+from app.logging_config import file_label
+from app.services.validation_service import ValidationError, validation_service
+from app.services.workspace_service import RESULTS, UPLOADS, workspace_service
+
+logger = logging.getLogger(__name__)
+
+_UNSAFE_CHARS = re.compile(r"[^A-Za-z0-9._-]")
+CHUNK_SIZE = 1024 * 1024
+
+
+@dataclass(frozen=True)
+class StoredFile:
+    file_id: str
+    filename: str
+    path: Path
+    #: 0 when the file was not opened, as for damaged_pdf.
+    page_count: int
+    encrypted: bool
+    kind: str = "pdf"
+    #: Display facts about the upload, e.g. a video's duration and resolution.
+    details: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class StoredResult:
+    result_id: str
+    filename: str
+    path: Path
+
+
+def safe_filename(name: str, fallback: str = "document.pdf") -> str:
+    cleaned = _UNSAFE_CHARS.sub("_", Path(name).name).strip("._")
+    return cleaned[:120] or fallback
+
+
+class FileService:
+    def __init__(self):
+        self.workspace = workspace_service
+        self.validator = validation_service
+
+    def save_upload(
+        self, source: BinaryIO, filename: str, kind: str = "pdf"
+    ) -> StoredFile:
+        """Stream an upload to disk, validate it, and register its metadata.
+
+        `kind` is:
+          pdf           a readable PDF
+          image         a readable image (JPG to PDF)
+          video         a decodable video (Video to GIF)
+          damaged_pdf   claims to be a PDF but need not open — Repair's input,
+                        which by definition fails the normal check
+
+        The entry is removed if validation fails, so no unusable file lingers.
+        """
+        if kind not in ("pdf", "image", "video", "damaged_pdf"):
+            raise ValueError(f"Unknown upload kind: {kind}")
+
+        file_id, entry_dir = self.workspace.create_entry(UPLOADS)
+        clean_name = safe_filename(filename, fallback="upload")
+        target = entry_dir / clean_name
+
+        try:
+            written = 0
+            # secure_open creates the file owner-only from the outset.
+            with self.workspace.secure_open(target) as sink:
+                while chunk := source.read(CHUNK_SIZE):
+                    written += len(chunk)
+                    if written > settings.max_upload_bytes:
+                        raise ValidationError(
+                            f"File exceeds the {settings.max_upload_bytes // (1024 * 1024)} MB limit."
+                        )
+                    sink.write(chunk)
+
+            details: dict[str, str] = {}
+            if kind == "pdf":
+                pdf_info = self.validator.inspect_pdf(target)
+                page_count, encrypted = pdf_info.page_count, pdf_info.encrypted
+            elif kind == "image":
+                self.validator.inspect_image(target)
+                page_count, encrypted = 0, False
+            elif kind == "video":
+                video = self.validator.inspect_video(target)
+                page_count, encrypted = 0, False
+                details = {
+                    "duration_seconds": f"{video.duration:.2f}",
+                    "resolution": f"{video.width}x{video.height}",
+                    "fps": f"{video.fps:.2f}",
+                }
+            else:
+                # Signature only: the file is damaged, that is the whole point.
+                if not self.validator.has_pdf_signature(target):
+                    raise ValidationError("File is not a PDF.")
+                page_count, encrypted = 0, False
+
+            self.workspace.write_meta(
+                entry_dir,
+                {
+                    "filename": clean_name,
+                    "page_count": page_count,
+                    "encrypted": encrypted,
+                    "kind": kind,
+                    "details": details,
+                },
+            )
+        except Exception:
+            self.workspace.delete_entry(entry_dir)
+            raise
+
+        logger.info(
+            "Upload stored",
+            extra={
+                "event": "upload.stored",
+                "file_id": file_id,
+                "file": file_label(clean_name),
+                "bytes": written,
+                "kind": kind,
+                "page_count": page_count,
+                "encrypted": encrypted,
+            },
+        )
+        return StoredFile(
+            file_id=file_id,
+            filename=clean_name,
+            path=target,
+            page_count=page_count,
+            encrypted=encrypted,
+            kind=kind,
+            details=details,
+        )
+
+    def get_upload(self, file_id: str) -> StoredFile:
+        entry_dir = self.workspace.entry_path(UPLOADS, file_id)
+        meta = self.workspace.read_meta(entry_dir) if entry_dir else None
+        if entry_dir is None or meta is None:
+            raise ValidationError("File not found or expired.")
+
+        path = entry_dir / meta["filename"]
+        if not path.is_file():
+            raise ValidationError("File not found or expired.")
+
+        return StoredFile(
+            file_id=file_id,
+            filename=meta["filename"],
+            path=path,
+            page_count=meta["page_count"],
+            encrypted=meta["encrypted"],
+            kind=meta.get("kind", "pdf"),
+            details=meta.get("details", {}),
+        )
+
+    def create_result_slot(self, filename: str) -> tuple[str, Path]:
+        """Reserve a result directory. Returns (result_id, output path)."""
+        result_id, entry_dir = self.workspace.create_entry(RESULTS)
+        return result_id, entry_dir / safe_filename(filename)
+
+    def register_result(self, result_id: str, path: Path) -> StoredResult:
+        entry_dir = self.workspace.entry_path(RESULTS, result_id)
+        if entry_dir is None:
+            raise ValidationError("Result not found or expired.")
+        self.workspace.write_meta(entry_dir, {"filename": path.name})
+        return StoredResult(result_id=result_id, filename=path.name, path=path)
+
+    def get_result(self, result_id: str) -> StoredResult:
+        entry_dir = self.workspace.entry_path(RESULTS, result_id)
+        meta = self.workspace.read_meta(entry_dir) if entry_dir else None
+        if entry_dir is None or meta is None:
+            raise ValidationError("Result not found or expired.")
+
+        path = entry_dir / meta["filename"]
+        if not path.is_file():
+            raise ValidationError("Result not found or expired.")
+        return StoredResult(result_id=result_id, filename=meta["filename"], path=path)
+
+    def discard_result(self, result_id: str) -> None:
+        entry_dir = self.workspace.entry_path(RESULTS, result_id)
+        if entry_dir is not None:
+            self.workspace.delete_entry(entry_dir)
+
+
+file_service = FileService()

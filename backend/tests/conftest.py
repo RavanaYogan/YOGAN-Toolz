@@ -1,0 +1,193 @@
+from pathlib import Path
+
+import pytest
+from pypdf import PdfWriter
+
+
+@pytest.fixture
+def make_pdf(tmp_path: Path):
+    """Build a real PDF with `pages` blank pages. Returns its path."""
+
+    def _make(name: str, pages: int = 1, password: str | None = None) -> Path:
+        writer = PdfWriter()
+        for _ in range(pages):
+            writer.add_blank_page(width=595, height=842)
+        if password:
+            writer.encrypt(password)
+        path = tmp_path / name
+        with path.open("wb") as sink:
+            writer.write(sink)
+        return path
+
+    return _make
+
+
+@pytest.fixture
+def make_labelled_pdf(tmp_path: Path):
+    """Build a PDF whose pages each carry their own number as text.
+
+    Lets tests assert real page *order*, which blank pages cannot show.
+    """
+
+    def _make(name: str, pages: int = 3) -> Path:
+        import fitz
+
+        doc = fitz.open()
+        for number in range(1, pages + 1):
+            page = doc.new_page(width=595, height=842)
+            page.insert_text((72, 72), f"PAGE {number}", fontsize=36)
+        path = tmp_path / name
+        doc.save(path)
+        doc.close()
+        return path
+
+    return _make
+
+
+@pytest.fixture
+def read_labels():
+    """Read back the PAGE labels in document order."""
+
+    def _read(path: Path) -> list[str]:
+        import fitz
+
+        with fitz.open(path) as doc:
+            return [page.get_text().strip() for page in doc]
+
+    return _read
+
+
+@pytest.fixture
+def make_scan_pdf(tmp_path: Path):
+    """Build a PDF whose pages are images with no text layer, like a real scan.
+
+    Text drawn into the image is visible but not extractable, which is exactly
+    what OCR has to fix.
+    """
+
+    def _make(name: str, pages: int = 1, text: str = "SCANNED DOCUMENT") -> Path:
+        import io
+
+        import fitz
+        from PIL import Image, ImageDraw, ImageFont
+
+        try:
+            font = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 96
+            )
+        except OSError:  # pragma: no cover - depends on host fonts
+            font = ImageFont.load_default()
+
+        doc = fitz.open()
+        for _ in range(pages):
+            image = Image.new("RGB", (1240, 1754), "white")
+            draw = ImageDraw.Draw(image)
+            draw.text((120, 200), text, fill="black", font=font)
+            buffer = io.BytesIO()
+            image.save(buffer, "JPEG", quality=95)
+            image.close()
+
+            page = doc.new_page(width=595, height=842)
+            page.insert_image(fitz.Rect(0, 0, 595, 842), stream=buffer.getvalue())
+
+        path = tmp_path / name
+        doc.save(path)
+        doc.close()
+        return path
+
+    return _make
+
+
+@pytest.fixture
+def make_image(tmp_path: Path):
+    """Build a real image file with some structure (not flat colour)."""
+
+    def _make(name: str, size: tuple[int, int] = (1200, 1600)) -> Path:
+        from PIL import Image, ImageDraw
+
+        image = Image.new("RGB", size, "white")
+        draw = ImageDraw.Draw(image)
+        draw.rectangle([50, 50, size[0] - 50, size[1] - 50], outline="black", width=6)
+        draw.text((100, 100), "IMAGE", fill="black")
+        path = tmp_path / name
+        image.save(path, quality=95)
+        image.close()
+        return path
+
+    return _make
+
+
+@pytest.fixture
+def make_video(tmp_path: Path):
+    """Build a real, decodable video with moving content.
+
+    Uses the ffmpeg binary that ships with imageio-ffmpeg, so this needs no
+    system package. Moving content matters: a still clip would let a broken
+    palette or frame-rate change pass unnoticed.
+    """
+
+    def _make(
+        name: str = "clip.mp4",
+        seconds: float = 2.0,
+        size: str = "320x240",
+        fps: int = 24,
+    ) -> Path:
+        import subprocess
+
+        import imageio_ffmpeg
+
+        path = tmp_path / name
+        subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(),
+                "-nostdin",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                f"testsrc2=size={size}:rate={fps}:duration={seconds}",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:v",
+                "mpeg4",
+                str(path),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        return path
+
+    return _make
+
+
+@pytest.fixture(autouse=True)
+def _isolate_audit_log(tmp_path_factory, monkeypatch):
+    """Keep tests out of the real audit trail.
+
+    Spinning up the app via TestClient runs the lifespan, which calls
+    configure_logging and opens the audit file handler. Without this, every API
+    test would append fake operations to the operator's production audit log at
+    ~/.local/share/yogan-toolz/audit.log.
+    """
+    from app.config import settings
+
+    audit = tmp_path_factory.mktemp("audit") / "audit.log"
+    monkeypatch.setattr(settings, "audit_log_file", audit)
+
+
+@pytest.fixture
+def workspace(tmp_path: Path, monkeypatch):
+    """Point every service at an isolated workspace root."""
+    from app.config import settings
+    from app.services import file_service as file_service_module
+    from app.services.workspace_service import WorkspaceService
+
+    root = tmp_path / "workspace"
+    monkeypatch.setattr(settings, "workspace_root", root)
+
+    service = WorkspaceService(root=root)
+    monkeypatch.setattr(file_service_module.file_service, "workspace", service)
+    return service

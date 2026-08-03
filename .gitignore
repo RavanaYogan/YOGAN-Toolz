@@ -1,0 +1,29 @@
+# Python
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Next
+node_modules/
+.next/
+out/
+next-env.d.ts
+
+# Env
+.env
+.env*.local
+
+# Generated: logs, and the shareable archives built from this tree.
+*.log
+*.zip
+
+# Documents never live in the repo — the workspace is per-user data under
+# ~/.local/share/yogan-toolz — but ignore a stray copy anyway.
+workspace/
+
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+.idea/

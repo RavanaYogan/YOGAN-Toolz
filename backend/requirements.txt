@@ -1,0 +1,25 @@
+# Web
+fastapi>=0.139
+uvicorn[standard]>=0.34
+python-multipart>=0.0.20
+pydantic-settings>=2.7
+
+# PDF page manipulation: merge, split, rotate, extract, page numbers
+pypdf>=6.0
+
+# Structural PDF work: encryption, decryption, repair, optimization, PDF/A
+# Bundles qpdf, so no separate qpdf system package is required.
+pikepdf>=10.0
+
+# Rendering: PDF to image, page thumbnails/previews, text extraction, crop
+PyMuPDF>=1.25
+
+# Image processing for JPG to PDF and watermark images
+Pillow>=11.0
+
+# OCR pipeline. Needs the tesseract and ghostscript system packages (see RUNBOOK.md).
+ocrmypdf>=16.0
+
+# Video decode and GIF encode for Video to GIF. Ships its own static ffmpeg
+# binary, so no system ffmpeg is required.
+imageio-ffmpeg>=0.6.0

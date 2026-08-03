@@ -1,0 +1,29 @@
+from typing import Any
+
+from pydantic import BaseModel
+
+
+class FileUploadResponse(BaseModel):
+    file_id: str
+    filename: str
+    page_count: int
+    encrypted: bool
+    kind: str = "pdf"
+    #: Display facts about the upload, e.g. a video's duration and resolution.
+    details: dict[str, str] = {}
+
+
+class ProcessResponse(BaseModel):
+    status: str
+    result_id: str
+    filename: str
+    #: Set for single-PDF outputs.
+    page_count: int | None = None
+    #: Set for ZIP outputs.
+    file_count: int | None = None
+    #: Tool-specific facts, e.g. compression sizes.
+    details: dict[str, Any] = {}
+
+
+class ErrorResponse(BaseModel):
+    detail: str

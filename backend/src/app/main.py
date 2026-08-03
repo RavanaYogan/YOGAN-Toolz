@@ -1,0 +1,111 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api.v1 import files, results
+from app.api.v1.tools import (
+    convert,
+    edit,
+    edit_more,
+    media,
+    merge,
+    optimize,
+    pages,
+    security,
+    split,
+)
+from app.config import settings
+from app.logging_config import configure_logging
+from app.services.validation_service import OutputValidationError, ValidationError
+from app.services.workspace_service import workspace_service
+
+logger = logging.getLogger(__name__)
+
+PURGE_INTERVAL_SECONDS = 300
+
+
+async def _purge_loop() -> None:
+    while True:
+        await asyncio.sleep(PURGE_INTERVAL_SECONDS)
+        try:
+            await asyncio.to_thread(workspace_service.purge_expired)
+        except Exception:
+            logger.exception("Workspace purge failed")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    configure_logging()
+    workspace_service.purge_expired()
+    task = asyncio.create_task(_purge_loop())
+    yield
+    task.cancel()
+    with suppress(asyncio.CancelledError):
+        await task
+
+
+app = FastAPI(title="YOGAN-Toolz", version="0.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+
+@app.exception_handler(RequestValidationError)
+async def _request_validation_error(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """Report schema errors without echoing what was submitted.
+
+    FastAPI's default handler replays the offending value in an "input" field.
+    Request bodies here carry passwords, so the value is stripped and only the
+    field location and message are returned.
+    """
+    detail = [
+        {key: value for key, value in error.items() if key in ("type", "loc", "msg")}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
+@app.exception_handler(ValidationError)
+async def _validation_error(request: Request, exc: ValidationError) -> JSONResponse:
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(OutputValidationError)
+async def _output_error(request: Request, exc: OutputValidationError) -> JSONResponse:
+    logger.error("Output validation failed", extra={"path": request.url.path})
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Processing produced an invalid file. Please try again."},
+    )
+
+
+for router in (
+    files.router,
+    results.router,
+    merge.router,
+    split.router,
+    pages.router,
+    optimize.router,
+    convert.router,
+    edit.router,
+    edit_more.router,
+    media.router,
+    security.router,
+):
+    app.include_router(router, prefix="/api/v1")
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
