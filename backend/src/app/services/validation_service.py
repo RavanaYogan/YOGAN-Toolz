@@ -55,6 +55,12 @@ class VideoInfo:
     codec: str
 
 
+@dataclass(frozen=True)
+class AudioInfo:
+    #: Seconds. 0.0 when ffmpeg's stderr carried no parseable Duration line.
+    duration: float
+
+
 class ValidationService:
     def has_pdf_signature(self, path: Path) -> bool:
         with path.open("rb") as handle:
@@ -169,6 +175,77 @@ class ValidationService:
                 f"Output has {frames} frame(s); expected at least {min_frames}."
             )
         return info
+
+    def validate_video_output(self, path: Path) -> VideoInfo:
+        """Verify a produced video before any success is reported.
+
+        Mirrors validate_output: re-decodes the file with the same probe used
+        on uploads, and deletes it on failure so nothing unusable is
+        downloadable.
+        """
+        try:
+            if not path.is_file():
+                raise OutputValidationError("Output video was not created.")
+            if path.stat().st_size == 0:
+                raise OutputValidationError("Output video is empty.")
+            try:
+                return self.inspect_video(path)
+            except ValidationError as exc:
+                raise OutputValidationError("Output video is not readable.") from exc
+        except OutputValidationError:
+            path.unlink(missing_ok=True)
+            raise
+
+    def validate_audio_output(self, path: Path) -> AudioInfo:
+        """Verify a produced audio file before any success is reported.
+
+        There is no bundled ffprobe to ask for stream metadata, so this
+        re-decodes the file to a null output — the same trick ffmpeg_service
+        uses to detect an audio stream — and reads the duration out of
+        ffmpeg's stderr banner.
+        """
+        import re
+
+        import imageio_ffmpeg
+
+        try:
+            if not path.is_file():
+                raise OutputValidationError("Output audio was not created.")
+            if path.stat().st_size == 0:
+                raise OutputValidationError("Output audio is empty.")
+
+            import subprocess
+
+            completed = subprocess.run(
+                [
+                    imageio_ffmpeg.get_ffmpeg_exe(),
+                    "-nostdin",
+                    "-hide_banner",
+                    "-i",
+                    str(path),
+                    "-f",
+                    "null",
+                    "-",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            if completed.returncode != 0:
+                raise OutputValidationError("Output audio is not readable.")
+
+            match = re.search(
+                r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", completed.stderr
+            )
+            duration = 0.0
+            if match:
+                hours, minutes, seconds = match.groups()
+                duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+            return AudioInfo(duration=duration)
+        except OutputValidationError:
+            path.unlink(missing_ok=True)
+            raise
 
     def validate_archive_output(
         self, path: Path, expected_files: int | None = None

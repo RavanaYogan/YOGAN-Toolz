@@ -4,14 +4,22 @@ A document, image and video toolkit. Every tool is an independent vertical — i
 validation, endpoint, and tests — sharing only the file, validation, and
 workspace services.
 
-**Status:** 18 tools, all working end-to-end. The catalog is deliberately closed
+**Status:** 38 tools, all working end-to-end. The catalog is deliberately closed
 — every card on the home grid does something. Nothing is aspirational.
 
-**It runs entirely on your machine.** No cloud, no API keys, no telemetry, no
-network calls of any kind. The two tools that would have needed an LLM (AI
-Summarizer, Translate) were removed rather than send documents to a third party.
+**Your files never leave your machine.** No cloud, no API keys, no telemetry,
+no account. Every tool processes documents, images and video locally. The two
+tools that would have needed an LLM (AI Summarizer, Translate) were removed
+rather than send documents to a third party.
 
-See [RUNBOOK.md](RUNBOOK.md) for setup, running, testing, and troubleshooting.
+**One tool reaches the internet, by definition:** YouTube download fetches from
+YouTube. It sends nothing of yours — it only retrieves — but it is the single
+outbound path in the application, and it is opt-in by being a tool you choose
+to open. Everything else still makes no network calls at all.
+
+See [RUNBOOK.md](RUNBOOK.md) for setup, running, testing, and troubleshooting, and
+[DOCUMENTATION.md](DOCUMENTATION.md) for the full reference: every library used,
+every tool, the frontend, and the roadmap.
 
 ## Quick start
 
@@ -40,9 +48,11 @@ Open http://localhost:3000. Ctrl-C stops both halves.
 The UI is useless without the API: if uploads fail with "Cannot reach the PDF
 service", the backend is not running.
 
-Sixteen of the eighteen tools need nothing extra. OCR PDF and PDF to PDF/A need
-tesseract and ghostscript: `sudo ./scripts/install-system-deps.sh`. Video to GIF
-needs no system package — `imageio-ffmpeg` ships its own static ffmpeg binary.
+Thirty-six of the thirty-eight tools need nothing extra. OCR PDF and PDF to
+PDF/A need tesseract and ghostscript: `sudo ./scripts/install-system-deps.sh`.
+The video tools need no system package — `imageio-ffmpeg` ships its own static
+ffmpeg binary — and neither do the image tools: `opencv-python-headless` is a
+self-contained wheel.
 
 ## Architecture
 
@@ -54,11 +64,22 @@ backend/src/app/
     organize_pdf.py  compress_pdf.py  repair_pdf.py  ocr_pdf.py
     pdf_to_image.py  pdf_to_pdfa.py  rotate_pdf.py
     protect_pdf.py  unlock_pdf.py  video_to_gif.py
+    video_trim.py  video_compress.py  video_convert.py  video_extract_audio.py
+    video_merge.py  video_rotate.py  video_crop.py  video_reverse.py  video_speed.py
+    image_resize.py  image_compress.py  image_convert.py  image_crop.py
+    image_rotate_flip.py  image_upscale.py  image_remove_background.py
+    image_remove_watermark.py  image_auto_enhance.py  image_denoise.py
+    youtube_download.py
   logging_config.py    JSON formatter, filename redaction, audit trail
   services/            shared, never duplicated inside processors
     file_service.py        upload intake, result registration
-    validation_service.py  PDF and video inspection; PDF, image, GIF and ZIP
-                           output validation
+    validation_service.py  PDF and video inspection; PDF, image, GIF, video,
+                           audio and ZIP output validation
+    ffmpeg_service.py      shared ffmpeg subprocess runner for the video tools
+    image_service.py       shared image load/save: EXIF orientation, alpha
+                           handling, encoder settings, OpenCV array bridge
+    youtube_service.py     the only networked code: yt-dlp metadata, host
+                           allowlist, exact-quality format selection
     workspace_service.py   disk layout, TTL purge
     page_selection.py      the "1-5, 8" range syntax, shared by every page tool
     tool_service.py        runs a processor into a result slot
@@ -88,7 +109,8 @@ Three rules hold the design together:
 **Output is always validated.** `PDFProcessor.process` reopens every result and
 deletes it if invalid — so a processor structurally cannot report success on a
 file nobody verified. The output suffix picks the check: `.zip` as an archive,
-`.pdf` as a PDF, anything else as an image.
+`.pdf` as a PDF, a video or audio extension as that stream type, anything else
+as an image.
 
 **Tool pages start empty.** Only the upload control shows until a file passes
 validation; controls appear after, and are replaced by Download / Process
@@ -113,7 +135,8 @@ This app is built to handle documents that must not leak.
 | Passwords never on disk | not logged, not stored; browser holds them in memory only |
 | Passwords never echoed | custom 422 handler strips submitted values |
 | Everything auditable | JSON audit log, `0600`, at `~/.local/share/yogan-toolz/audit.log` |
-| Nothing leaves the machine | no LLM tools, no outbound calls; API binds `127.0.0.1` |
+| Your files never leave the machine | no LLM tools, nothing uploaded anywhere; API binds `127.0.0.1` |
+| Only one outbound path | YouTube download, which fetches and never sends; restricted to YouTube hosts so it cannot be turned into a general fetcher |
 
 Audit events: `upload.stored`, `tool.started`, `tool.completed`, `tool.failed`,
 `protect.succeeded`, `unlock.succeeded`, `unlock.rejected`, `result.previewed`,
@@ -148,7 +171,36 @@ POST /api/v1/tools/protect           {file_id, password}
 POST /api/v1/tools/unlock            {file_id, password}
 POST /api/v1/tools/video-to-gif      {file_id, start?, duration?, fps?, width?,
                                       max_colors?, dither?, loop?, reverse?, boomerang?}
-GET  /api/v1/results/{id}/download   -> the PDF, image, GIF, or ZIP
+POST /api/v1/tools/trim-video        {file_id, start?, duration?}
+POST /api/v1/tools/compress-video    {file_id, crf?, max_width?}
+POST /api/v1/tools/convert-video     {file_id, format}  mp4|mov|mkv|webm|avi
+POST /api/v1/tools/extract-audio     {file_id, format}  mp3|wav|aac|m4a
+POST /api/v1/tools/merge-video       {file_ids}
+POST /api/v1/tools/rotate-video      {file_id, angle}   90|180|270
+POST /api/v1/tools/crop-video        {file_id, x, y, width, height}
+POST /api/v1/tools/reverse-video     {file_id}
+POST /api/v1/tools/speed-video       {file_id, factor}  0.25-4.0
+POST /api/v1/tools/folder-to-zip     {entries: [{file_id, path}], output_filename?}
+                                      uploads with ?kind=any, no size limit
+POST /api/v1/tools/resize-image      {file_id, width?, height?, mode?, quality?}
+POST /api/v1/tools/compress-image    {file_id, quality?}
+POST /api/v1/tools/convert-image     {file_id, image_format?, quality?}
+                                      jpg|png|webp|tiff|bmp
+POST /api/v1/tools/crop-image        {file_id, x, y, width, height, quality?}
+POST /api/v1/tools/rotate-flip-image {file_id, angle?, flip?, quality?}
+                                      angle: 0|90|180|270, flip: none|horizontal|vertical
+POST /api/v1/tools/upscale-image     {file_id, scale?, sharpen?, quality?}  2|3|4
+POST /api/v1/tools/remove-background {file_id, method?, tolerance?, background_colour?}
+                                      method: auto|colour
+POST /api/v1/tools/remove-watermark  {file_id, x, y, width, height, radius?, method?, quality?}
+                                      method: telea|navier-stokes
+POST /api/v1/tools/auto-enhance      {file_id, strength?, quality?}
+POST /api/v1/tools/denoise-image     {file_id, strength?, quality?}
+POST /api/v1/tools/youtube-info      {url} -> {video_id, title, uploader, duration,
+                                              thumbnail (data URI), qualities[]}
+POST /api/v1/tools/youtube-download  {url, height}  4320|2160|1440|1080|720|480|360
+                                     the ONLY endpoint that makes an outbound call
+GET  /api/v1/results/{id}/download   -> the PDF, image, GIF, video, audio or ZIP
                                      ?preview=true audits it as a view, not a download
 GET  /health
 ```
@@ -161,6 +213,10 @@ ZIPs, and `details` carries tool-specific facts such as compression sizes.
 reports its first video stream, and the `details` on the upload response carry
 that clip's duration, resolution and frame rate for the tool page to work from.
 
+`kind=image` is validated by decoding through Pillow; `details` carries the
+resolution and source format so Crop, Remove watermark and Upscale can bound
+their controls to the picture's actual size.
+
 `kind=damaged_pdf` checks the PDF signature only — Repair's input cannot pass
 the normal readable-PDF check, which is the whole reason it needs repairing.
 
@@ -169,6 +225,6 @@ Interactive docs at http://localhost:8000/docs.
 ## Tests
 
 ```bash
-cd backend  && uv run pytest                     # 207 tests
+cd backend  && uv run pytest                     # 364 passed, 1 skipped
 cd frontend && npm run lint && npx tsc --noEmit
 ```

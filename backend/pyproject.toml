@@ -16,13 +16,23 @@ dependencies = [
     "pikepdf>=10.0",
     # Rendering: PDF to image, page thumbnails/previews, text extraction, crop
     "PyMuPDF>=1.25",
-    # Image processing for JPG to PDF and watermark images
+    # Image processing for JPG to PDF, watermark images, and most image tools
     "Pillow>=11.0",
+    # Inpainting (Remove watermark), non-local-means denoise, and GrabCut
+    # foreground extraction (Remove background). Pillow has no equivalent.
+    # The headless wheel bundles its own libs and pulls no GUI system packages.
+    "opencv-python-headless>=4.10",
+    # Array bridge between Pillow and OpenCV in image_service. Comes in with
+    # opencv anyway; declared because the code imports it directly.
+    "numpy>=2.0",
     # OCR pipeline. Needs the tesseract and ghostscript system packages (see RUNBOOK.md).
     "ocrmypdf>=16.0",
     # Video decode and GIF encode. Ships a static ffmpeg binary, so Video to GIF
     # needs no system package.
     "imageio-ffmpeg>=0.6.0",
+    # YouTube download. The ONLY component here that touches the network, and
+    # only when that one tool is used. See RUNBOOK.md section 13.
+    "yt-dlp>=2024.8.6",
 ]
 
 [dependency-groups]

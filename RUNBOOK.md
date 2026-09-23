@@ -23,7 +23,7 @@ without 3.12 still works):
 curl -LsSf https://astral.sh/uv/install.sh | sh     # or: pipx install uv
 ```
 
-Install the two system packages — needed by 2 of the 18 tools, so the other 16
+Install the two system packages — needed by 2 of the 38 tools, so the other 36
 work without them:
 
 ```bash
@@ -37,9 +37,14 @@ one installed or OCR fails. `qpdf` is the CLI only, for manual debugging:
 `pikepdf` bundles `libqpdf`, so encrypt, unlock, repair and compress work
 without it.
 
-**Do not install a system ffmpeg.** Video to GIF uses the static binary inside
-the `imageio-ffmpeg` wheel, which is what the tests run against. A system copy
-is ignored.
+**Do not install a system ffmpeg.** Every video tool, and the muxing step of
+YouTube download, uses the static binary inside the `imageio-ffmpeg` wheel,
+which is what the tests run against. A system copy is ignored.
+
+**Do not install a system OpenCV either.** The five OpenCV-backed image tools
+use `opencv-python-headless`, whose wheel bundles its own libraries and needs no
+`libgl1`/`libglib2.0` GUI packages. That is why the headless build is pinned
+rather than `opencv-python`.
 
 On non-Debian systems install the equivalents by hand: Fedora
 `sudo dnf install tesseract tesseract-langpack-eng ghostscript qpdf`, Arch
@@ -62,8 +67,15 @@ Backend (`backend/pyproject.toml`, pinned by `backend/uv.lock`):
 | `PyMuPDF` | rendering: PDF to JPG, crop, watermark placement |
 | `Pillow` | image encode/decode, JPG to PDF, GIF output checks |
 | `ocrmypdf` | OCR PDF and PDF to PDF/A (calls tesseract and ghostscript) |
-| `imageio-ffmpeg` | Video to GIF; bundles a static ffmpeg 7.x |
+| `imageio-ffmpeg` | the eleven video tools and the YouTube mux; bundles a static ffmpeg 7.x |
+| `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening; bundles its own libs, no system package |
+| `numpy` | the array bridge between Pillow and OpenCV in `image_service`. Arrives with opencv anyway; declared because the code imports it directly |
+| `yt-dlp` | YouTube download, the one networked tool (section 13) |
 | `pytest`, `httpx` | dev group: test runner and the API test client |
+
+Everything else in `uv.lock` is transitive — `pydantic`, `starlette`, `pdfminer.six`,
+`img2pdf` and friends arrive through the packages above. Do not install any of
+them by hand.
 
 Frontend (`frontend/package.json`, pinned by `frontend/package-lock.json`):
 
@@ -115,7 +127,7 @@ document processing — is fully offline.
 ### Verify the install before trusting it
 
 ```bash
-cd backend  && uv run pytest -q                 # expect: 207 passed
+cd backend  && uv run pytest -q                 # expect: 364 passed, 1 skipped
 cd ../frontend && npx tsc --noEmit && npm run build
 curl -s localhost:8000/health                   # expect: {"status":"ok"}
 ```
@@ -193,7 +205,7 @@ Abandoned files still expire on schedule.
 ## 5. Tests
 
 ```bash
-cd backend  && uv run pytest                 # 207 processor + API tests
+cd backend  && uv run pytest                 # 364 processor + API tests, 1 skipped (networked YouTube test)
 cd frontend && npm run lint && npx tsc --noEmit
 cd frontend && npm run build                 # catches build-only failures
 ```
@@ -230,49 +242,131 @@ output validation, so a file that plays is the proof.
 
 ## 7. Moving the project to another machine
 
-The repo is the whole product. Copy it, run the three commands in section 2, and
-it works — provided the copy is clean.
+The repo is the whole product. Copy it, install four things, run two package
+managers, start it. No database to migrate, no config file to hand-edit, no
+secrets to provision: settings are env vars with working defaults (section 4),
+so an untouched machine runs correctly.
 
-**Copy:** everything tracked in git. The two lockfiles (`backend/uv.lock`,
+### 7.1 What the target machine needs before the code arrives
+
+Install these four by hand. Nothing else is a prerequisite.
+
+| Install | How | Needed for |
+|---|---|---|
+| **uv** (0.12+) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` — or `pipx install uv` | every backend dependency, and the venv itself |
+| **Python 3.12+** | not a separate step: `uv sync` downloads a matching interpreter if the box has none | the backend |
+| **Node.js 20.9+ / npm** | `nvm install 24`, or the distro package | the frontend |
+| **tesseract + ghostscript** | `sudo ./scripts/install-system-deps.sh` (Debian/Ubuntu) | OCR PDF and PDF to PDF/A **only**. Skip it and the other 36 tools still work |
+
+Non-Debian equivalents of that last one: Fedora
+`sudo dnf install tesseract tesseract-langpack-eng ghostscript qpdf`, Arch
+`sudo pacman -S tesseract tesseract-data-eng ghostscript qpdf`, macOS
+`brew install tesseract ghostscript qpdf`.
+
+Explicitly **not** needed: ffmpeg, OpenCV, qpdf (`pikepdf` bundles `libqpdf`;
+the CLI is for manual debugging only), any database, any broker, any API key.
+
+### 7.2 Everything uv installs, and why
+
+`cd backend && uv sync` reads `pyproject.toml`, resolves against `uv.lock`,
+creates `backend/.venv`, and installs the whole list below plus their transitive
+dependencies. **You never install any of these by hand** — the table is here so
+you know what landed on the box.
+
+| Package | Installed by `uv sync` for |
+|---|---|
+| `fastapi` | the HTTP API |
+| `uvicorn[standard]` | the ASGI server that runs it |
+| `python-multipart` | multipart file uploads |
+| `pydantic-settings` | the `YOGAN_`-prefixed configuration |
+| `pypdf` | merge, split, rotate, remove/extract/organize pages, page numbers |
+| `pikepdf` | protect, unlock, repair, compression structure — bundles `libqpdf` |
+| `PyMuPDF` | PDF to JPG, crop, watermark placement, thumbnails |
+| `Pillow` | image encode/decode; JPG to PDF and the Pillow-backed image tools |
+| `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening |
+| `numpy` | the array bridge between Pillow and OpenCV in `image_service` |
+| `ocrmypdf` | OCR PDF and PDF to PDF/A — the only packages that shell out to system binaries |
+| `imageio-ffmpeg` | all eleven video tools, plus the YouTube mux. Ships a static ffmpeg 7.x |
+| `yt-dlp` | YouTube download (section 13) |
+| `pytest`, `httpx` | dev group, installed by default: the test suite and its API client |
+
+Frontend, installed by `npm ci` from `package-lock.json`:
+
+| Package | For |
+|---|---|
+| `next`, `react`, `react-dom` | the app |
+| `tailwindcss`, `@tailwindcss/postcss` | the glass design system |
+| `lucide-react` | tool and UI icons |
+| `pdfjs-dist` | client-side page thumbnails in the page-picker tools |
+| `typescript`, `eslint`, `eslint-config-next`, `@types/*` | dev only |
+
+If uv genuinely cannot be installed, `backend/requirements.txt` mirrors the
+runtime list and `requirements-dev.txt` adds the test tools — but that path
+resolves versions fresh instead of using `uv.lock`, so it is the fallback, not
+the route.
+
+### 7.3 What travels and what does not
+
+**Copy:** everything tracked in git. Both lockfiles (`backend/uv.lock`,
 `frontend/package-lock.json`) are what make the other machine identical, so they
-must travel with it.
+must travel.
 
 **Do not copy** these; they are machine-specific and will break or mislead:
 
 | Path | Why not |
 |---|---|
 | `backend/.venv/` | absolute paths and a platform-specific interpreter baked in. `uv sync` rebuilds it |
-| `frontend/node_modules/` | native binaries (sharp, unrs-resolver) built for the source machine. `npm ci` rebuilds it |
-| `frontend/.next/` | build output; stale artifacts produce confusing failures |
-| `backend/__pycache__/`, `*.pyc` | stale bytecode |
+| `frontend/node_modules/` | native binaries built for the source machine. `npm ci` rebuilds it |
+| `frontend/.next/`, `frontend/tsconfig.tsbuildinfo` | build output; stale artifacts produce confusing failures |
+| `backend/__pycache__/`, `*.pyc`, `.pytest_cache/` | stale bytecode and test caches |
 | `~/.local/share/yogan-toolz/` | not in the repo, but note it exists: the workspace and audit log are per-user data, never part of a transfer |
 
-A clean transfer, ignoring exactly those:
+Two ways to make a clean copy. Over the network:
 
 ```bash
 rsync -a --exclude .venv --exclude node_modules --exclude .next \
-      --exclude __pycache__ --exclude .git \
+      --exclude __pycache__ --exclude .pytest_cache --exclude .git \
       YOGAN-Toolz/ user@other-machine:~/YOGAN-Toolz/
 ```
 
-Then on the target machine:
+Or as an archive, when the transfer is a USB stick or an email:
 
 ```bash
-cd ~/YOGAN-Toolz
-sudo ./scripts/install-system-deps.sh   # only if OCR / PDF-A are wanted
-cd backend && uv sync
-cd ../frontend && npm ci
-cd .. && ./scripts/start.sh
+cd ~/Documents
+zip -r YOGAN-toolz.zip YOGAN-Toolz \
+    -x '*/.git/*' '*/.venv/*' '*/node_modules/*' '*/.next/*' \
+       '*/__pycache__/*' '*.pyc' '*/.pytest_cache/*' '*/tsconfig.tsbuildinfo'
 ```
 
-Network is needed for exactly three things, all at install time: uv fetching
-Python wheels, npm fetching packages, and the first Next build fetching the Geist
-fonts. After that the app makes no outbound calls at all — it processes
-documents entirely offline.
+### 7.4 Setup on the target machine, start to finish
 
-Nothing else carries over: no database to migrate, no config file to hand-edit,
-no secrets to provision. Settings are env vars with working defaults (section 4),
-so an untouched machine runs correctly.
+```bash
+unzip YOGAN-toolz.zip && cd YOGAN-Toolz     # or: cd ~/YOGAN-Toolz after rsync
+
+sudo ./scripts/install-system-deps.sh       # only if OCR / PDF-A are wanted
+cd backend && uv sync                       # builds .venv, installs the 7.2 list
+cd ../frontend && npm ci                    # installs exactly what the lockfile pins
+cd ..
+
+cd backend && uv run pytest -q               # expect: 364 passed, 1 skipped
+cd ../frontend && npx tsc --noEmit && npm run build
+cd .. && ./scripts/start.sh                  # http://localhost:3000
+```
+
+If the test run reports failures in the OCR or PDF/A tests and nothing else, the
+system packages are missing: rerun `scripts/install-system-deps.sh`. The suite
+does not skip those, by design.
+
+### 7.5 Network
+
+Install time needs it for three things: uv fetching Python wheels, npm fetching
+packages, and the first Next build fetching the Geist fonts through
+`next/font/google`. An air-gapped box fails on that third one — copy a warm
+`frontend/.next/cache` across, or swap the font import for a local file.
+
+After install, the only tool that makes an outbound call is YouTube download,
+which contacts YouTube while it runs. Every other tool processes files entirely
+offline — see section 13.
 
 ## 8. Adding a tool
 
@@ -305,6 +399,12 @@ Pick the mature library for the operation rather than forcing everything through
 | OCR PDF | `ocrmypdf` + tesseract |
 | PDF to PDF/A | `ocrmypdf` + ghostscript, OCR disabled |
 | Video to GIF | `imageio-ffmpeg` (bundled static ffmpeg), two-pass palette |
+| Trim, Compress, Convert, Extract audio, Merge, Rotate, Crop, Reverse, Speed control (video) | `imageio-ffmpeg` (bundled static ffmpeg), via the shared `ffmpeg_service` runner |
+| Resize, Compress, Convert, Crop, Rotate & flip (image) | `Pillow`, via the shared `image_service` load/save helpers |
+| Upscale sharpening, Auto enhance (CLAHE), Denoise (non-local means) | `OpenCV`, on an array bridged from Pillow by `image_service` |
+| Remove background | `OpenCV` GrabCut (automatic) or colour distance (manual) |
+| Remove watermark | `OpenCV` inpainting (Telea or Navier-Stokes) |
+| Folder to ZIP | `zipfile` (stdlib), deflate |
 
 Do not add a dependency if one already present handles the operation reliably.
 
@@ -388,7 +488,7 @@ the formatter scrubs any key named password/secret/token as a backstop.
 
 ## 12. Current status
 
-18 tools, all working end-to-end. The catalog is closed: every card does
+38 tools, all working end-to-end. The catalog is closed: every card does
 something. Office conversions, Scan to PDF, and the LLM tools (AI Summarizer,
 Translate) were removed — the last two because they would have sent documents to
 a third-party API.
@@ -413,6 +513,27 @@ a third-party API.
 | Crop PDF | margins trimmed on one page or the whole document |
 | JPG to PDF | images ordered, oriented and margined into one PDF |
 | Video to GIF | 4s 640x360 clip -> 320x180 boomerang GIF, 47 frames, 420 KB |
+| Trim video | 3s clip trimmed to start=0.5s, length=1.0s -> 1.0s output |
+| Compress video | 640x480 clip at CRF 32 -> 131 KB to 88 KB (32%) |
+| Convert video | MP4 -> WEBM re-encodes to VP9 + Opus and plays back |
+| Extract audio | video with a tone track -> playable MP3; a track-less video is rejected before encoding, not after |
+| Merge video | two clips, one with no audio -> one clip, silence-padded to match, correct combined duration |
+| Rotate video | 320x240 rotated 90 degrees -> 240x320 |
+| Crop video | 320x240 cropped to 200x150 at (10,10) -> exactly 200x150 |
+| Reverse video | 1.5s clip -> 1.5s clip playing end to front, audio included |
+| Speed control | factor=2.0 halves duration; factor=0.25 quarters speed and quadruples duration |
+| Folder to ZIP | 2 files at `project/readme.md` and `project/img/photo.jpg` -> ZIP with both, byte-identical |
+| Resize image | 400x300 fit to width=200 -> 200x150, aspect ratio kept |
+| Compress image | 600x400 JPEG at quality=30 -> under a third the size |
+| Convert image | PNG -> WEBP; alpha flattened to white when converting to JPG/BMP |
+| Crop image | 400x300 cropped to 150x120 at (50,40) -> exactly 150x120 |
+| Rotate & flip | 90° clockwise swaps dimensions; verified against a marked corner pixel |
+| Upscale image | 2x/3x/4x via Lanczos, multiplies both dimensions exactly, edge-sharpened |
+| Remove background | colour method: border pixels -> alpha 0, subject -> alpha 255 |
+| Remove watermark | a marked region is inpainted from its surroundings, source text gone |
+| Auto enhance | CLAHE + autocontrast measurably widens a flat image's tonal range |
+| Denoise image | non-local means measurably lowers pixel-to-pixel roughness |
+| YouTube download | 720p request -> 1280x720 with audio; 1080p -> 1920x1080 with audio; a downgraded stream is deleted, not returned |
 
 Confidentiality is tested, not asserted: `tests/test_security_hardening.py`
 asserts documents are `0600`, filenames are redacted, every operation emits an
@@ -420,3 +541,78 @@ audit event, and no password reaches a log or a response.
 
 Nothing is pending. If you want another tool, add the vertical per section 8 and
 flip `available` last.
+
+## 13. YouTube download: the one networked tool
+
+Every other tool in this repo works on a file you already have. This one
+fetches, which makes it the single exception to the offline guarantee and worth
+understanding before you run or ship it.
+
+### What it does and does not send
+
+It **retrieves** from YouTube. It uploads nothing: no document, no filename, no
+identifier of yours. The outbound traffic is the metadata lookup, the preview
+thumbnail, and the media streams themselves. Your IP address is visible to
+Google, as it would be visiting the site in a browser.
+
+The preview image is fetched **server-side** and inlined into the API response
+as a data URI, so the browser never makes its own request to `ytimg.com`. That
+is deliberate: it keeps the one network call in a place that is logged.
+
+### Why the URL is restricted
+
+The endpoint takes a URL from the browser and fetches it, which is a
+server-side request forgery hole if left open — a caller could point it at
+`169.254.169.254` or an internal host and read the response through the error
+path. `youtube_service.validate_url` therefore checks the **parsed host**
+against an allowlist, so neither `youtube.com.evil.test` nor a raw IP gets
+through. `tests/test_youtube.py` asserts this against a list of hostile URLs.
+Do not relax it into a substring check.
+
+### Why quality needs two guarantees
+
+Above 360p YouTube serves video and audio as **separate streams**; every
+high-resolution format reports `acodec: none`. A downloader that grabs one
+stream returns 360p no matter what was requested. So:
+
+1. The format selector pins an **exact** height (`height=1080`, never
+   `height<=1080`), so yt-dlp fails rather than substituting a lower stream,
+   and pairs it with `+bestaudio` for muxing by the bundled ffmpeg.
+2. The result is re-opened and its **real** height compared with the request.
+   A mismatch beyond `HEIGHT_TOLERANCE` (8px, for anamorphic sources) deletes
+   the file and raises. A format label is a claim; this application does not
+   report success on claims.
+
+Only heights the probe found are offered in the UI, so the list never contains
+a quality the download would then fail to produce.
+
+### Limits
+
+| Guard | Value | Why |
+|---|---|---|
+| `MAX_DOWNLOAD_BYTES` | 8 GB | an 8K feature film would fill the workspace |
+| `NETWORK_TIMEOUT_SECONDS` | 30 | per-socket read timeout, so a stalled connection aborts. There is no cap on total elapsed time: a legitimate 8 GB fetch on a slow link is not a fault |
+| `MAX_THUMBNAIL_BYTES` | 4 MB | past this it is not a thumbnail |
+| Live streams | refused | they have no end to download to |
+
+### Testing it
+
+The default suite is hermetic: yt-dlp is replaced with fakes, so
+`uv run pytest` makes no network call. The one test that really downloads is
+gated:
+
+```bash
+YOGAN_TEST_YOUTUBE=1 uv run pytest tests/test_youtube.py -m integration
+```
+
+Expect it to be flaky in a way that is not your fault: YouTube rate-limits and
+occasionally requires sign-in from datacenter addresses. A failure there is not
+evidence the code broke.
+
+### Legal position, stated plainly
+
+Downloading videos is contrary to YouTube's Terms of Service, and
+redistributing someone else's work infringes copyright. The tool is
+appropriate for your own uploads, Creative Commons material, and public-domain
+work. The UI says so above the input rather than burying it. Whether to use it
+is the operator's decision, not this document's.

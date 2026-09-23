@@ -1,3 +1,6 @@
+# Mirror of the runtime dependencies in pyproject.toml, for boxes where uv
+# cannot be installed. uv.lock is the authority; keep this list in step with it.
+
 # Web
 fastapi>=0.139
 uvicorn[standard]>=0.34
@@ -14,12 +17,25 @@ pikepdf>=10.0
 # Rendering: PDF to image, page thumbnails/previews, text extraction, crop
 PyMuPDF>=1.25
 
-# Image processing for JPG to PDF and watermark images
+# Image processing for JPG to PDF, watermark images, and most image tools
 Pillow>=11.0
+
+# Inpainting (Remove watermark), non-local-means denoise, GrabCut foreground
+# extraction (Remove background), CLAHE (Auto enhance), upscale sharpening.
+# The headless wheel bundles its own libs and pulls no GUI system packages.
+opencv-python-headless>=4.10
+
+# Array bridge between Pillow and OpenCV in image_service. Comes in with
+# opencv anyway; listed because the code imports it directly.
+numpy>=2.0
 
 # OCR pipeline. Needs the tesseract and ghostscript system packages (see RUNBOOK.md).
 ocrmypdf>=16.0
 
-# Video decode and GIF encode for Video to GIF. Ships its own static ffmpeg
-# binary, so no system ffmpeg is required.
+# Video decode, GIF encode, and the muxer for YouTube download. Ships its own
+# static ffmpeg binary, so no system ffmpeg is required.
 imageio-ffmpeg>=0.6.0
+
+# YouTube download. The only component here that touches the network, and only
+# when that one tool is used. See RUNBOOK.md section 13.
+yt-dlp>=2024.8.6

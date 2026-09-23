@@ -25,6 +25,9 @@ from app.services.validation_service import validation_service
 
 logger = logging.getLogger(__name__)
 
+VIDEO_SUFFIXES = {".mp4", ".webm", ".mov", ".mkv", ".avi"}
+AUDIO_SUFFIXES = {".mp3", ".wav", ".m4a", ".aac"}
+
 
 @dataclass(frozen=True)
 class Outcome:
@@ -85,6 +88,16 @@ class PDFProcessor(ABC):
                     output_path=output_path,
                     page_count=info.page_count,
                     details=outcome.details,
+                )
+            elif output_path.suffix in VIDEO_SUFFIXES:
+                validation_service.validate_video_output(output_path)
+                result = ProcessorResult(
+                    output_path=output_path, details=outcome.details
+                )
+            elif output_path.suffix in AUDIO_SUFFIXES:
+                validation_service.validate_audio_output(output_path)
+                result = ProcessorResult(
+                    output_path=output_path, details=outcome.details
                 )
             else:
                 validation_service.validate_image_output(output_path)

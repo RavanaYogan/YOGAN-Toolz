@@ -1,0 +1,168 @@
+# YOGAN-Toolz — the complete tool reference
+
+38 tools across three hubs: **PDF**, **Images**, **Videos**. No cloud, no API
+keys, no telemetry, no account — the files you process never leave the computer
+they were opened on.
+
+One tool reaches the internet by definition: **YouTube download** fetches from
+YouTube. It sends nothing of yours. Every other tool makes no network call at
+all.
+
+A tool lives on the hub for the file you *bring* it, not the file it returns:
+JPG to PDF starts from images, so it sits under Images even though it writes a
+PDF.
+
+Served at `/TOOLS.md` while the app is running.
+
+---
+
+## How every tool behaves
+
+These hold across the whole catalog, so they are stated once rather than
+repeated in all 38 entries.
+
+- **The output is always verified.** Every result is reopened and checked
+  before you are told it worked — a PDF must parse, an image must decode, a
+  video must have a readable stream, a ZIP must not be corrupt. A file that
+  fails is deleted rather than handed over, so "Processing complete" is never
+  a claim about a file nobody opened.
+- **A page starts empty.** Only the upload control shows until the file
+  validates. The controls appear after, and are replaced by Download once the
+  work is done.
+- **Files expire.** Uploads and results are deleted after 15 minutes idle.
+  Reading a file resets its clock, so work in progress is never purged out
+  from under you.
+- **Passwords are never stored.** Used once, never logged, never written to
+  disk, never echoed back in an error. The browser holds them in memory only.
+- **Filenames stay private.** The audit log records a digest, not the name.
+
+| Term | Meaning |
+|---|---|
+| Page range | The `1-5, 8` syntax. Accepted anywhere a tool acts on selected pages. |
+| Quality | Encoder quality, 1–100. Only affects lossy formats (JPEG, WEBP). |
+| CRF | Constant Rate Factor. Lower is better quality and a bigger file. |
+
+---
+
+## PDF tools (17)
+
+### Organize
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Merge PDF** | Combines several PDFs into one document. The order you arrange them in is the order they are joined. Refuses a password-protected input rather than silently dropping it. | 2–100 files, drag to reorder |
+| **Split PDF** | Separates one PDF into others. Ranges give you a single PDF of the pages you named; the every-page and every-N modes give a ZIP. | Mode: ranges / every page / every N; page range; N |
+| **Remove pages** | Deletes the pages you pick and keeps the rest in one PDF. | Page range |
+| **Extract pages** | The inverse: pulls the pages you pick into a brand new document. | Page range |
+| **Organize PDF** | Reorder and delete pages visually, with page thumbnails. The new order is applied exactly as arranged. | Drag to reorder, delete |
+
+### Optimize
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Compress PDF** | Reduces file size by recompressing the images inside and tidying the document structure. Text stays sharp because it is never rasterised. | Level: low / balanced / maximum |
+| **Repair PDF** | Recovers a damaged or corrupt PDF — a chopped cross-reference table, a truncated download. The only tool that accepts a file which fails the normal readable-PDF check, since that is the whole reason it needs repairing. | — |
+| **OCR PDF** | Makes a scanned, image-only PDF searchable by adding an invisible text layer under the picture. The page looks identical; the text becomes selectable. Needs the `tesseract` system package. | Language (`eng`, `fra`, `deu`, …), force re-OCR, deskew |
+
+### Convert
+
+| Tool | What it does | Options |
+|---|---|---|
+| **JPG to PDF** | Lays images out as PDF pages, one per image. Honours EXIF rotation, so phone photos are not sideways. | 1–100 images, page size (auto/A4/Letter), orientation, margin |
+| **PDF to JPG** | Renders each page to a raster image. One page comes back as a bare image; several come back zipped. | Format (JPG/PNG/WEBP), DPI 20–600, quality, page range |
+| **PDF to PDF/A** | Converts to the ISO-standardised archival format, which embeds everything needed to render the file identically decades from now. Needs `ghostscript`. | Variant: PDF/A-1, PDF/A-2, PDF/A-3 |
+
+### Edit
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Rotate PDF** | Turns pages a quarter, half or three-quarter turn. Sets the page's rotation flag rather than re-rendering, so nothing is degraded and repeated turns accumulate. | 90 / 180 / 270, page range |
+| **Add page numbers** | Stamps a number on each page at the corner or centre you choose, starting from any number. | Position, start number, font size 6–72, page range |
+| **Add watermark** | Stamps text diagonally across pages at low opacity. | Text (≤120 chars), opacity 0.01–1.0, rotation ±180°, font size 6–200, page range |
+| **Crop PDF** | Trims margins by moving the visible box inward from each edge. Applies to one page or the whole document. | Left / top / right / bottom in points, page range |
+
+### Security
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Protect PDF** | Encrypts with AES-256, so the document cannot be opened without the password. | Password |
+| **Unlock PDF** | Removes protection from a PDF you can already open, leaving the pages intact. **Not a cracker** — you must supply the password. Wrong-password errors stay deliberately vague so they confirm nothing. | Password |
+
+---
+
+## Image tools (10)
+
+All ten show a **before-and-after** view of the result, and let you **zoom**
+into the output — mouse wheel, drag to pan, or the ± buttons, up to 8x. The
+comparison adapts to the tool: a draggable wipe when the picture keeps its
+dimensions, two panes side by side when the tool changed them.
+
+Uploads accept **JPG, PNG, WEBP, TIFF and BMP**, up to 100 MB. EXIF rotation
+is applied on load, so a photo tagged sideways is processed upright.
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Resize image** | Scales a picture. *Fit* treats your numbers as a bounding box and keeps the proportions; *Exact* forces both dimensions and will stretch the image. | Width and/or height 1–20000, mode, quality |
+| **Compress image** | Re-encodes at a lower quality and drops metadata, then reports what it saved. PNG and BMP have no quality dial, so those are re-encoded as JPEG — or WEBP when the picture has transparency to preserve. | Quality 1–100 (default 75) |
+| **Convert image** | Translates between formats. Transparency survives into PNG, WEBP and TIFF; converting to JPG or BMP composites it onto white rather than failing. | Target format, quality |
+| **Crop image** | **Draw the area to keep directly on the picture** — drag to draw, drag inside to move, eight handles to resize, with rule-of-thirds guides and exact X/Y/W/H boxes for precision. | Region |
+| **Rotate & flip** | Quarter-turns and mirroring. Both are lossless: pixels are moved, never resampled, so running this costs no sharpness. | Angle 0/90/180/270, flip none/horizontal/vertical |
+| **Upscale image** | Enlarges 2x–4x with Lanczos resampling, then restores the edge contrast that any enlargement softens. **This is interpolation, not AI super-resolution** — it cannot invent detail the source never captured, so a small blurry photo comes back blurry and bigger. A learned upscaler would mean shipping model weights and downloading them on first use, which this app does not do. | Scale 2/3/4, sharpening on/off, quality. Output capped at 80 megapixels |
+| **Remove background** | Cuts the subject out onto transparency, returning a PNG. *Automatic* runs GrabCut, which finds the subject itself and handles a busy background. *By colour* cuts everything within a tolerance of one backdrop colour — faster and cleaner on a flat studio shot, where there is no guessing to get wrong. | Method, tolerance 0–255, backdrop colour (defaults to the frame's border) |
+| **Remove watermark** | **Mark the logo or caption on the picture** and the covered pixels are rebuilt from their surroundings by inpainting. Good over fairly even background; over busy detail the patch reads as a smear. Detail the watermark hid cannot be recovered — that information is not in the file. | Region, blend radius 1–30, method (Telea / Navier-Stokes). Region capped at half the frame |
+| **Auto enhance** | The sequence you would apply by hand to a flat photo: even out contrast in local tiles first — so a bright sky cannot flatten a dark foreground the way one global curve would — then stretch the tonal range and lift colour and sharpness. | Strength 0.0–1.0 (default 0.6), quality |
+| **Denoise image** | Removes sensor grain while keeping edges. Averages each pixel against similar-looking areas anywhere in the frame rather than its neighbours, so repeated texture is reinforced and random noise cancels. Slow on large pictures. | Strength 1–20, quality. Input capped at 40 megapixels |
+
+---
+
+## Video tools (11)
+
+Uploads accept **MP4, MOV, WEBM, MKV, AVI** and anything else ffmpeg reads, up
+to 100 MB. The upload is validated by actually decoding it, so a mislabelled or
+truncated file fails immediately rather than halfway through a conversion. The
+clip's duration, resolution and frame rate are read off the file and used to
+bound each tool's controls.
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Video to GIF** | Turns a clip into a looping GIF. Encodes in two passes — one to build a palette from the frames actually being used, one to map them onto it — because a single-pass GIF falls back to a generic web palette that bands every gradient. | Trim, fps 1–50, width, colours 2–256, dithering, loop, reverse, boomerang. Clips capped at 60s |
+| **Trim video** | Cuts a clip down to the part you want. Always re-encodes rather than stream-copying, because a copy can only cut on a keyframe, which would silently move the boundary you asked for. | Start, length |
+| **Compress video** | Shrinks the file and reports what it saved. Driven by CRF rather than a fixed bitrate, so hard-to-compress frames get more bits and easy ones fewer. | Quality (CRF) 17–35, optional downscale |
+| **Convert video** | Changes container and codecs. Each target gets the codec pair that plays back everywhere for that container, rather than always reaching for H.264 — an AVI with an AAC track is unplayable in the software people keep AVI around for. | MP4, MOV, MKV (H.264+AAC), WEBM (VP9+Opus), AVI (MPEG-4+MP3) |
+| **Extract audio** | Pulls the soundtrack out as an audio file. Checks for an audio track first, so a silent video is refused up front instead of failing mid-encode. | MP3, WAV, AAC, M4A |
+| **Merge video** | Splices clips into one. Each is letterboxed to the first clip's frame size and any clip without sound gets matching silence, because the joining filter needs identical stream layouts on every segment. | 2–20 clips, drag to reorder |
+| **Rotate video** | Turns the picture a quarter, half or three-quarter turn clockwise. | 90 / 180 / 270 |
+| **Crop video** | Cuts the frame down to a region. Dimensions are rounded to even numbers, which H.264 requires. | X, Y, width, height |
+| **Reverse video** | Plays a clip end to front, audio included. Capped at 20 seconds because reversing needs every frame held in memory at once — trim a longer clip first. | — |
+| **Speed control** | Speeds up or slows down. Audio pitch is preserved: changes beyond a factor of two are built by chaining smaller steps, since the tempo filter only accepts 0.5x–2.0x at a time. | Factor 0.25x–4x |
+| **YouTube download** | Paste a link, see the video's preview and the qualities it really has, and get **exactly** the one you pick. Above 360p YouTube serves video and audio as separate streams, so both are fetched and muxed — the reason naive downloaders quietly return 360p. The finished file is re-opened and its height checked against your request; a mismatch is deleted rather than handed over. **Contacts YouTube — the only tool here that uses the network.** Downloading is against YouTube's Terms of Service and redistributing others' work infringes copyright, so use it for your own uploads or material licensed to allow it. | 8K / 4K / 1440p / 1080p / 720p / 480p / 360p, limited to what the video offers. YouTube links only; 8 GB cap; live streams refused |
+
+## Files
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Folder to ZIP** | Pick or drop a folder; every file inside, subfolders included, is zipped at its place in the folder. No size limit. Empty subfolders are left out, since browsers do not hand them over. | — |
+
+---
+
+## What is deliberately absent
+
+The catalog is closed — every card on the grid does something, and nothing is
+aspirational. Three things were removed rather than shipped:
+
+- **AI Summarizer** and **Translate**, because they would have sent your
+  documents to a third-party API. That is the one thing this app promises not
+  to do.
+- **Office conversions** and **Scan to PDF**, which needed a headless office
+  suite and scanner drivers respectively — neither of which could be made to
+  work reliably offline on every machine.
+
+## Known limits, stated plainly
+
+- **There is no authentication.** Anything running as your user can call the
+  API, which is why it binds to localhost only. Do not expose it on `0.0.0.0`.
+- **Deleted files are unlinked, not securely wiped.**
+- **Upscale, Remove background and Remove watermark are classical algorithms,**
+  not machine learning. They are good at what their entries describe and will
+  not match a cloud service trained on millions of images. They also cost you
+  nothing, work offline, and never see your pictures.

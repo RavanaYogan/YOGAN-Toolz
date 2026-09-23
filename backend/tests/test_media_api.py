@@ -129,3 +129,143 @@ def test_unknown_file_id_is_a_client_error(client):
     )
 
     assert response.status_code == 400
+
+
+def test_trim_video_returns_a_downloadable_clip(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=3.0)).json()
+
+    body = client.post(
+        "/api/v1/tools/trim-video",
+        json={"file_id": stored["file_id"], "start": 0.5, "duration": 1.0},
+    ).json()
+
+    assert body["status"] == "completed"
+    assert body["filename"].endswith(".mp4")
+    download = client.get(f"/api/v1/results/{body['result_id']}/download")
+    assert download.status_code == 200
+    assert download.headers["content-type"] == "video/mp4"
+
+
+def test_compress_video_reports_size_savings(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0, size="640x480")).json()
+
+    body = client.post(
+        "/api/v1/tools/compress-video",
+        json={"file_id": stored["file_id"], "crf": 32},
+    ).json()
+
+    assert body["status"] == "completed"
+    assert "Saved" in body["details"]
+
+
+def test_convert_video_to_webm(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0)).json()
+
+    body = client.post(
+        "/api/v1/tools/convert-video",
+        json={"file_id": stored["file_id"], "format": "webm"},
+    ).json()
+
+    assert body["filename"].endswith(".webm")
+    download = client.get(f"/api/v1/results/{body['result_id']}/download")
+    assert download.headers["content-type"] == "video/webm"
+
+
+def test_extract_audio_from_a_video_with_a_track(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0, audio=True)).json()
+
+    body = client.post(
+        "/api/v1/tools/extract-audio",
+        json={"file_id": stored["file_id"], "format": "mp3"},
+    ).json()
+
+    assert body["filename"].endswith(".mp3")
+    download = client.get(f"/api/v1/results/{body['result_id']}/download")
+    assert download.headers["content-type"] == "audio/mpeg"
+
+
+def test_extract_audio_without_a_track_is_a_400(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0, audio=False)).json()
+
+    response = client.post(
+        "/api/v1/tools/extract-audio", json={"file_id": stored["file_id"]}
+    )
+
+    assert response.status_code == 400
+    assert "no audio track" in response.json()["detail"]
+
+
+def test_merge_video_combines_two_uploads(client, make_video):
+    first = _upload(client, make_video("a.mp4", seconds=1.0)).json()
+    second = _upload(client, make_video("b.mp4", seconds=1.0)).json()
+
+    body = client.post(
+        "/api/v1/tools/merge-video",
+        json={"file_ids": [first["file_id"], second["file_id"]]},
+    ).json()
+
+    assert body["status"] == "completed"
+    assert body["details"]["Clips"] == 2
+
+
+def test_merge_video_needs_two_files(client, make_video):
+    stored = _upload(client, make_video("a.mp4", seconds=1.0)).json()
+
+    response = client.post(
+        "/api/v1/tools/merge-video", json={"file_ids": [stored["file_id"]]}
+    )
+
+    assert response.status_code == 422
+
+
+def test_rotate_video_swaps_dimensions(client, make_video):
+    stored = _upload(
+        client, make_video("clip.mp4", seconds=1.0, size="320x240")
+    ).json()
+
+    body = client.post(
+        "/api/v1/tools/rotate-video",
+        json={"file_id": stored["file_id"], "angle": 90},
+    ).json()
+
+    assert body["status"] == "completed"
+
+
+def test_crop_video_outside_the_frame_is_a_400(client, make_video):
+    stored = _upload(
+        client, make_video("clip.mp4", seconds=1.0, size="320x240")
+    ).json()
+
+    response = client.post(
+        "/api/v1/tools/crop-video",
+        json={
+            "file_id": stored["file_id"],
+            "x": 0,
+            "y": 0,
+            "width": 1000,
+            "height": 1000,
+        },
+    )
+
+    assert response.status_code == 400
+
+
+def test_reverse_video_returns_a_clip(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0)).json()
+
+    body = client.post(
+        "/api/v1/tools/reverse-video", json={"file_id": stored["file_id"]}
+    ).json()
+
+    assert body["status"] == "completed"
+
+
+def test_speed_video_out_of_range_is_a_422(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0)).json()
+
+    response = client.post(
+        "/api/v1/tools/speed-video",
+        json={"file_id": stored["file_id"], "factor": 10.0},
+    )
+
+    assert response.status_code == 422

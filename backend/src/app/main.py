@@ -9,9 +9,11 @@ from fastapi.responses import JSONResponse
 
 from app.api.v1 import files, results
 from app.api.v1.tools import (
+    archive,
     convert,
     edit,
     edit_more,
+    images,
     media,
     merge,
     optimize,
@@ -93,6 +95,7 @@ async def _output_error(request: Request, exc: OutputValidationError) -> JSONRes
 for router in (
     files.router,
     results.router,
+    archive.router,
     merge.router,
     split.router,
     pages.router,
@@ -100,6 +103,7 @@ for router in (
     convert.router,
     edit.router,
     edit_more.router,
+    images.router,
     media.router,
     security.router,
 ):

@@ -4,8 +4,8 @@
 #
 #   sudo ./scripts/install-system-deps.sh
 #
-# Only OCR PDF and PDF to PDF/A need these. The other sixteen tools work without
-# them; Video to GIF brings its own ffmpeg through the imageio-ffmpeg wheel.
+# Only OCR PDF and PDF to PDF/A need these. The other thirty-six tools work without
+# them; the video tools bring their own ffmpeg through the imageio-ffmpeg wheel.
 set -euo pipefail
 
 if [[ $EUID -ne 0 ]]; then

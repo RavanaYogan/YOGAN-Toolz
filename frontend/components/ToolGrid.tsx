@@ -4,23 +4,18 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-import { CATEGORIES, CATEGORY_TINTS, TOOLS, tileStyle, toolsInDomain } from "@/lib/tools";
+import { CATEGORIES, TOOLS, tileStyle, toolsInDomain } from "@/lib/tools";
 import type { Category, Domain, Tool } from "@/lib/tools";
 
 type Filter = Category | "All";
 
 function ToolCard({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
-  const tint = CATEGORY_TINTS[tool.category];
 
   const body = (
     <>
-      {/* Both light sources sit in the bottom-right corner, clear of the text. */}
-      <span aria-hidden className="corner-glow" style={{ background: tint.glow }} />
-      <span aria-hidden className="shine-corner" />
-
       {tool.isNew && (
-        <span className="absolute right-4 top-4 z-10 rounded-full bg-gradient-to-r from-accent to-accent-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-[0_6px_16px_-6px_rgb(255_61_110/0.9)]">
+        <span className="absolute right-4 top-4 z-10 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
           New
         </span>
       )}
@@ -52,7 +47,7 @@ function ToolCard({ tool }: { tool: Tool }) {
     </>
   );
 
-  const shared = "glass card-glass group relative overflow-hidden";
+  const shared = "glass group relative overflow-hidden";
 
   if (!tool.available) {
     return (

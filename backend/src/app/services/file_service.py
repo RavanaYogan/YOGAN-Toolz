@@ -58,25 +58,28 @@ class FileService:
           video         a decodable video (Video to GIF)
           damaged_pdf   claims to be a PDF but need not open — Repair's input,
                         which by definition fails the normal check
+          any           taken as-is, with no size limit: one file out of a
+                        folder for Folder to ZIP, which can be anything
 
         The entry is removed if validation fails, so no unusable file lingers.
         """
-        if kind not in ("pdf", "image", "video", "damaged_pdf"):
+        if kind not in ("pdf", "image", "video", "damaged_pdf", "any"):
             raise ValueError(f"Unknown upload kind: {kind}")
 
         file_id, entry_dir = self.workspace.create_entry(UPLOADS)
         clean_name = safe_filename(filename, fallback="upload")
         target = entry_dir / clean_name
 
+        limit = None if kind == "any" else settings.max_upload_bytes
         try:
             written = 0
             # secure_open creates the file owner-only from the outset.
             with self.workspace.secure_open(target) as sink:
                 while chunk := source.read(CHUNK_SIZE):
                     written += len(chunk)
-                    if written > settings.max_upload_bytes:
+                    if limit is not None and written > limit:
                         raise ValidationError(
-                            f"File exceeds the {settings.max_upload_bytes // (1024 * 1024)} MB limit."
+                            f"File exceeds the {limit // (1024 * 1024)} MB limit."
                         )
                     sink.write(chunk)
 
@@ -85,8 +88,14 @@ class FileService:
                 pdf_info = self.validator.inspect_pdf(target)
                 page_count, encrypted = pdf_info.page_count, pdf_info.encrypted
             elif kind == "image":
-                self.validator.inspect_image(target)
+                image = self.validator.inspect_image(target)
                 page_count, encrypted = 0, False
+                # Crop and Remove watermark bound their inputs to the frame, so
+                # the page needs the size before it can draw its controls.
+                details = {
+                    "resolution": f"{image.width}x{image.height}",
+                    "image_format": image.image_format,
+                }
             elif kind == "video":
                 video = self.validator.inspect_video(target)
                 page_count, encrypted = 0, False
@@ -95,6 +104,8 @@ class FileService:
                     "resolution": f"{video.width}x{video.height}",
                     "fps": f"{video.fps:.2f}",
                 }
+            elif kind == "any":
+                page_count, encrypted = 0, False
             else:
                 # Signature only: the file is damaged, that is the whole point.
                 if not self.validator.has_pdf_signature(target):

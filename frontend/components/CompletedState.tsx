@@ -1,14 +1,34 @@
+"use client";
+
 import { Check, Download, RotateCcw } from "lucide-react";
 
+import BeforeAfter from "@/components/BeforeAfter";
+import ZoomableImage from "@/components/ZoomableImage";
 import { downloadUrl, previewUrl } from "@/lib/api";
 import type { ProcessResult } from "@/lib/api";
 
 type Props = {
   result: ProcessResult;
   onReset: () => void;
+  /**
+   * The input as the browser already holds it, for a before-and-after view.
+   * Absent for the tools whose input is not a picture.
+   */
+  beforeUrl?: string | null;
+  /**
+   * A still to show in place of a media player. Used where playing the result
+   * back would mean streaming the whole file again for no benefit — a
+   * downloaded video is hundreds of megabytes, and a thumbnail already says
+   * what it is.
+   */
+  previewImage?: string | null;
 };
 
-const PREVIEWABLE = [".gif", ".jpg", ".jpeg", ".png", ".webp"];
+const PREVIEWABLE_IMAGE = [".gif", ".jpg", ".jpeg", ".png", ".webp", ".bmp"];
+/** Results whose transparency is the point, so a flat backdrop would lie. */
+const ALPHA_CAPABLE = [".png", ".webp", ".gif"];
+const PREVIEWABLE_VIDEO = [".mp4", ".webm", ".mov", ".mkv"];
+const PREVIEWABLE_AUDIO = [".mp3", ".wav", ".m4a", ".aac"];
 
 function summarise(result: ProcessResult): string {
   if (result.file_count !== null) {
@@ -22,19 +42,29 @@ function summarise(result: ProcessResult): string {
   return "";
 }
 
-export default function CompletedState({ result, onReset }: Props) {
+export default function CompletedState({
+  result,
+  onReset,
+  beforeUrl,
+  previewImage,
+}: Props) {
   const summary = summarise(result);
   const details = Object.entries(result.details ?? {});
   const name = result.filename.toLowerCase();
-  const previewable = PREVIEWABLE.some((suffix) => name.endsWith(suffix));
+  // A supplied still replaces every player: it is the caller saying the result
+  // is too big to be worth re-fetching just to look at.
+  const still = previewImage ?? null;
+  const previewableImage =
+    !still && PREVIEWABLE_IMAGE.some((suffix) => name.endsWith(suffix));
+  const previewableVideo =
+    !still && PREVIEWABLE_VIDEO.some((suffix) => name.endsWith(suffix));
+  const previewableAudio =
+    !still && PREVIEWABLE_AUDIO.some((suffix) => name.endsWith(suffix));
+  const checkerboard = ALPHA_CAPABLE.some((suffix) => name.endsWith(suffix));
+  const output = previewUrl(result.result_id);
 
   return (
-    <div className="glass glass-refract rise overflow-hidden p-10 text-center">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-16 left-1/2 h-48 w-72 -translate-x-1/2 rounded-full bg-emerald-400/25 blur-3xl"
-      />
-
+    <div className="glass rise overflow-hidden p-10 text-center">
       <div className="mb-6 flex justify-center">
         <span
           className="tile h-16 w-16"
@@ -54,16 +84,51 @@ export default function CompletedState({ result, onReset }: Props) {
         {summary && ` · ${summary}`}
       </p>
 
-      {/* An image result is worth showing: it is the whole point of the tool. */}
-      {previewable && (
-        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl bg-[repeating-conic-gradient(rgb(255_255_255/0.06)_0%_25%,transparent_0%_50%)] bg-[length:18px_18px] p-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a local blob
-              from the API, not a build-time asset next/image can optimise. */}
+      {still && (
+        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- an inlined
+              data URI from our own API, not a build-time asset. */}
           <img
-            src={previewUrl(result.result_id)}
+            src={still}
             alt={`Preview of ${result.filename}`}
-            className="mx-auto max-h-72 w-auto rounded-xl"
+            className="aspect-video w-full object-cover"
           />
+        </div>
+      )}
+
+      {/* A visible or playable result is worth showing: it is the whole
+          point of the tool. With the input to hand, show the change rather
+          than just the outcome. */}
+      {previewableImage && (
+        <div className="mx-auto mt-7 max-w-xl">
+          {beforeUrl ? (
+            <BeforeAfter
+              key={`${beforeUrl}|${output}`}
+              beforeSrc={beforeUrl}
+              afterSrc={output}
+              afterAlt={`Preview of ${result.filename}`}
+              checkerboard={checkerboard}
+            />
+          ) : (
+            <ZoomableImage
+              key={output}
+              src={output}
+              alt={`Preview of ${result.filename}`}
+              checkerboard={checkerboard}
+            />
+          )}
+        </div>
+      )}
+
+      {previewableVideo && (
+        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl bg-black/40 p-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]">
+          <video src={output} controls className="mx-auto max-h-72 w-auto rounded-xl" />
+        </div>
+      )}
+
+      {previewableAudio && (
+        <div className="mx-auto mt-7 max-w-sm">
+          <audio src={output} controls className="w-full" />
         </div>
       )}
 

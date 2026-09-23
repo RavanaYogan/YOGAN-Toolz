@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, FileCheck2, X } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -26,6 +26,11 @@ type Props = {
     file: UploadedFile;
     busy: boolean;
     run: (payload: Record<string, unknown>) => void;
+    /**
+     * Object URL for the upload as the browser already holds it, so a tool can
+     * show the picture it is about to act on. Null for a non-image upload.
+     */
+    inputUrl: string | null;
   }) => ReactNode;
   /** Tool endpoint name, e.g. "split" for POST /api/v1/tools/split. */
   endpoint: string;
@@ -45,6 +50,13 @@ function fileSummary(file: UploadedFile): string {
       file.details?.fps ? `${Math.round(Number(file.details.fps))} fps` : null,
     ].filter(Boolean);
     return parts.join(" · ") || "Video";
+  }
+  if (file.kind === "image") {
+    const parts = [
+      file.details?.resolution ?? null,
+      file.details?.image_format ?? null,
+    ].filter(Boolean);
+    return parts.join(" · ") || "Image";
   }
   if (file.kind !== "pdf") return "Ready";
   // An encrypted PDF reports 0 pages: they cannot be counted without the
@@ -69,12 +81,35 @@ export default function SingleFileTool({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  // The "before" image is the copy the browser already has. Reading it back
+  // from the API instead would mean a second request for bytes that never
+  // left this machine, and an audit entry for a file nobody downloaded.
+  const [inputUrl, setInputUrl] = useState<string | null>(null);
+  const inputUrlRef = useRef<string | null>(null);
+
+  function releaseInputUrl() {
+    if (inputUrlRef.current) {
+      URL.revokeObjectURL(inputUrlRef.current);
+      inputUrlRef.current = null;
+    }
+  }
+
+  useEffect(() => releaseInputUrl, []);
 
   async function handleFiles(selected: File[]) {
     setError(null);
     setBusy(true);
     try {
-      setFile(await uploadFile(selected[0], kind));
+      const uploaded = await uploadFile(selected[0], kind);
+      releaseInputUrl();
+      if (kind === "image") {
+        const url = URL.createObjectURL(selected[0]);
+        inputUrlRef.current = url;
+        setInputUrl(url);
+      } else {
+        setInputUrl(null);
+      }
+      setFile(uploaded);
     } catch (uploadError) {
       setError(
         uploadError instanceof ApiError
@@ -104,6 +139,8 @@ export default function SingleFileTool({
   }
 
   function reset() {
+    releaseInputUrl();
+    setInputUrl(null);
     setFile(null);
     setResult(null);
     setError(null);
@@ -122,7 +159,7 @@ export default function SingleFileTool({
       )}
 
       {result ? (
-        <CompletedState result={result} onReset={reset} />
+        <CompletedState result={result} onReset={reset} beforeUrl={inputUrl} />
       ) : !file ? (
         <UploadZone
           label={busy ? "Uploading…" : uploadLabel}
@@ -134,16 +171,26 @@ export default function SingleFileTool({
       ) : (
         <div className="rise">
           <div className="glass mb-7 flex items-center gap-3.5 p-4">
-            <span
-              className="tile h-11 w-11 shrink-0"
-              style={{
-                ["--tile-tint" as string]: "rgb(16 231 168 / 0.18)",
-                ["--tile-ink" as string]: "#9ff5d8",
-                ["--tile-glow" as string]: "rgb(16 231 168 / 0.5)",
-              }}
-            >
-              <FileCheck2 size={20} aria-hidden />
-            </span>
+            {inputUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- a local
+                 blob of the user's own upload, not a build-time asset. */
+              <img
+                src={inputUrl}
+                alt=""
+                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]"
+              />
+            ) : (
+              <span
+                className="tile h-11 w-11 shrink-0"
+                style={{
+                  ["--tile-tint" as string]: "rgb(16 231 168 / 0.18)",
+                  ["--tile-ink" as string]: "#9ff5d8",
+                  ["--tile-glow" as string]: "rgb(16 231 168 / 0.5)",
+                }}
+              >
+                <FileCheck2 size={20} aria-hidden />
+              </span>
+            )}
             <div className="min-w-0">
               <p className="truncate font-medium">{file.filename}</p>
               <p className="text-sm text-muted">{fileSummary(file)}</p>
@@ -158,7 +205,7 @@ export default function SingleFileTool({
               <X size={15} aria-hidden />
             </button>
           </div>
-          {controls({ file, busy, run })}
+          {controls({ file, busy, run, inputUrl })}
         </div>
       )}
     </ToolShell>

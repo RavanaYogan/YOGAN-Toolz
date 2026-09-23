@@ -2,21 +2,52 @@
 
 from fastapi import APIRouter
 
+from app.processors.video_compress import video_compress_processor
+from app.processors.video_convert import video_convert_processor
+from app.processors.video_crop import video_crop_processor
+from app.processors.video_extract_audio import video_extract_audio_processor
+from app.processors.video_merge import video_merge_processor
+from app.processors.video_reverse import video_reverse_processor
+from app.processors.video_rotate import video_rotate_processor
+from app.processors.video_speed import video_speed_processor
 from app.processors.video_to_gif import video_to_gif_processor
+from app.processors.video_trim import video_trim_processor
+from app.processors.youtube_download import youtube_download_processor
 from app.schemas.common import ProcessResponse
-from app.schemas.media import VideoToGifRequest
+from app.schemas.media import (
+    CompressVideoRequest,
+    ConvertVideoRequest,
+    CropVideoRequest,
+    ExtractAudioRequest,
+    MergeVideoRequest,
+    ReverseVideoRequest,
+    RotateVideoRequest,
+    SpeedVideoRequest,
+    TrimVideoRequest,
+    VideoToGifRequest,
+    YouTubeDownloadRequest,
+    YouTubeInfoRequest,
+    YouTubeInfoResponse,
+    YouTubeQuality,
+)
+from app.services import youtube_service
 from app.services.file_service import file_service
-from app.services.tool_service import run_tool
+from app.services.tool_service import resolve_inputs, run_tool
 from app.services.validation_service import ValidationError
 
 router = APIRouter(prefix="/tools", tags=["tools"])
 
 
-@router.post("/video-to-gif", response_model=ProcessResponse)
-def video_to_gif(request: VideoToGifRequest) -> ProcessResponse:
-    stored = file_service.get_upload(request.file_id)
+def _get_video(file_id: str):
+    stored = file_service.get_upload(file_id)
     if stored.kind != "video":
         raise ValidationError(f"'{stored.filename}' was not uploaded as a video.")
+    return stored
+
+
+@router.post("/video-to-gif", response_model=ProcessResponse)
+def video_to_gif(request: VideoToGifRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
 
     return run_tool(
         video_to_gif_processor,
@@ -31,4 +62,153 @@ def video_to_gif(request: VideoToGifRequest) -> ProcessResponse:
         loop=request.loop,
         reverse=request.reverse,
         boomerang=request.boomerang,
+    )
+
+
+@router.post("/trim-video", response_model=ProcessResponse)
+def trim_video(request: TrimVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_trim_processor,
+        f"{stored.path.stem}_trimmed.mp4",
+        input_path=stored.path,
+        start=request.start,
+        duration=request.duration,
+    )
+
+
+@router.post("/compress-video", response_model=ProcessResponse)
+def compress_video(request: CompressVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_compress_processor,
+        f"{stored.path.stem}_compressed.mp4",
+        input_path=stored.path,
+        crf=request.crf,
+        max_width=request.max_width,
+    )
+
+
+@router.post("/convert-video", response_model=ProcessResponse)
+def convert_video(request: ConvertVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_convert_processor,
+        f"{stored.path.stem}.{request.format}",
+        input_path=stored.path,
+        format=request.format,
+    )
+
+
+@router.post("/extract-audio", response_model=ProcessResponse)
+def extract_audio(request: ExtractAudioRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_extract_audio_processor,
+        f"{stored.path.stem}.{request.format}",
+        input_path=stored.path,
+        format=request.format,
+    )
+
+
+@router.post("/merge-video", response_model=ProcessResponse)
+def merge_video(request: MergeVideoRequest) -> ProcessResponse:
+    inputs = resolve_inputs(request.file_ids, kind="video")
+
+    return run_tool(video_merge_processor, "merged.mp4", input_paths=inputs)
+
+
+@router.post("/rotate-video", response_model=ProcessResponse)
+def rotate_video(request: RotateVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_rotate_processor,
+        f"{stored.path.stem}_rotated.mp4",
+        input_path=stored.path,
+        angle=request.angle,
+    )
+
+
+@router.post("/crop-video", response_model=ProcessResponse)
+def crop_video(request: CropVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_crop_processor,
+        f"{stored.path.stem}_cropped.mp4",
+        input_path=stored.path,
+        x=request.x,
+        y=request.y,
+        width=request.width,
+        height=request.height,
+    )
+
+
+@router.post("/reverse-video", response_model=ProcessResponse)
+def reverse_video(request: ReverseVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_reverse_processor,
+        f"{stored.path.stem}_reversed.mp4",
+        input_path=stored.path,
+    )
+
+
+@router.post("/speed-video", response_model=ProcessResponse)
+def speed_video(request: SpeedVideoRequest) -> ProcessResponse:
+    stored = _get_video(request.file_id)
+
+    return run_tool(
+        video_speed_processor,
+        f"{stored.path.stem}_speed.mp4",
+        input_path=stored.path,
+        factor=request.factor,
+    )
+
+
+@router.post("/youtube-info", response_model=YouTubeInfoResponse)
+def youtube_info(request: YouTubeInfoRequest) -> YouTubeInfoResponse:
+    """Read a video's details and the qualities it actually offers.
+
+    Separate from the download so the page can show a preview and a quality
+    list without committing anyone to fetching gigabytes.
+    """
+    info = youtube_service.probe(request.url)
+
+    return YouTubeInfoResponse(
+        video_id=info.video_id,
+        title=info.title,
+        uploader=info.uploader,
+        duration=info.duration,
+        thumbnail=info.thumbnail,
+        qualities=[
+            YouTubeQuality(
+                height=option.height,
+                label=option.label,
+                estimated_bytes=option.estimated_bytes,
+            )
+            for option in info.qualities
+        ],
+    )
+
+
+@router.post("/youtube-download", response_model=ProcessResponse)
+def youtube_download(request: YouTubeDownloadRequest) -> ProcessResponse:
+    # Named from the video's own title so the saved file is recognisable,
+    # rather than from an opaque id.
+    info = youtube_service.probe(request.url)
+    label = youtube_service.QUALITY_LABELS[request.height]
+    filename = f"{youtube_service.safe_title(info.title)}-{label}.mp4"
+
+    return run_tool(
+        youtube_download_processor,
+        filename,
+        url=request.url,
+        height=request.height,
     )

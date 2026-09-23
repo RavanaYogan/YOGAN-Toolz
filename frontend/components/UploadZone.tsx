@@ -10,8 +10,33 @@ type Props = {
   disabled?: boolean;
   /** What the caller takes, spelled out under the button. */
   hint?: string;
-  onFiles: (files: File[]) => void;
+  /** Pick or drop whole folders. Every file inside comes through, however deep. */
+  directory?: boolean;
+  /** `paths` holds each file's path inside the picked folder, or its bare name. */
+  onFiles: (files: File[], paths: string[]) => void;
 };
+
+/** Walks a dropped folder. The browser hands over entries, not files. */
+async function readEntry(entry: FileSystemEntry): Promise<{ file: File; path: string }[]> {
+  if (entry.isFile) {
+    const file = await new Promise<File>((resolve, reject) =>
+      (entry as FileSystemFileEntry).file(resolve, reject),
+    );
+    return [{ file, path: entry.fullPath.replace(/^\//, "") }];
+  }
+
+  const reader = (entry as FileSystemDirectoryEntry).createReader();
+  const children: FileSystemEntry[] = [];
+  // readEntries returns at most 100 at a time; an empty batch means done.
+  for (;;) {
+    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) =>
+      reader.readEntries(resolve, reject),
+    );
+    if (batch.length === 0) break;
+    children.push(...batch);
+  }
+  return (await Promise.all(children.map(readEntry))).flat();
+}
 
 export default function UploadZone({
   label,
@@ -19,32 +44,31 @@ export default function UploadZone({
   multiple = false,
   disabled = false,
   hint,
+  directory = false,
   onFiles,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const zoneRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
 
   function handleFiles(list: FileList | null) {
     if (!list || list.length === 0) return;
-    onFiles(Array.from(list));
+    const files = Array.from(list);
+    onFiles(
+      files,
+      files.map((file) => file.webkitRelativePath || file.name),
+    );
   }
 
-  /** Light follows the pointer across the pane, as on the tool cards. */
-  function track(event: React.PointerEvent<HTMLDivElement>) {
-    const zone = zoneRef.current;
-    if (!zone) return;
-    const box = zone.getBoundingClientRect();
-    zone.style.setProperty("--mx", `${event.clientX - box.left}px`);
-    zone.style.setProperty("--my", `${event.clientY - box.top}px`);
-    zone.style.setProperty("--spec", "1");
+  async function handleDroppedFolders(entries: FileSystemEntry[]) {
+    const found = (await Promise.all(entries.map(readEntry))).flat();
+    onFiles(
+      found.map((item) => item.file),
+      found.map((item) => item.path),
+    );
   }
 
   return (
     <div
-      ref={zoneRef}
-      onPointerMove={track}
-      onPointerLeave={() => zoneRef.current?.style.setProperty("--spec", "0")}
       onDragOver={(event) => {
         event.preventDefault();
         if (!disabled) setDragging(true);
@@ -53,14 +77,21 @@ export default function UploadZone({
       onDrop={(event) => {
         event.preventDefault();
         setDragging(false);
-        if (!disabled) handleFiles(event.dataTransfer.files);
+        if (disabled) return;
+        if (directory) {
+          // Entries must be taken now: the list is emptied once the handler returns.
+          const entries = Array.from(event.dataTransfer.items)
+            .map((item) => item.webkitGetAsEntry())
+            .filter((entry): entry is FileSystemEntry => entry !== null);
+          handleDroppedFolders(entries);
+        } else {
+          handleFiles(event.dataTransfer.files);
+        }
       }}
-      className={`glass glass-spec glass-refract relative overflow-hidden p-12 text-center transition-all duration-500 ${
-        dragging ? "scale-[1.01] bg-white/[0.12]" : ""
+      className={`glass relative overflow-hidden p-12 text-center transition-colors ${
+        dragging ? "bg-white/[0.06]" : ""
       } ${disabled ? "opacity-60" : ""}`}
     >
-      <span className="spec-layer" aria-hidden />
-
       {/* Only drawn while a file is over the pane: the target is unmistakable. */}
       <span
         aria-hidden
@@ -71,7 +102,7 @@ export default function UploadZone({
 
       <div className="mb-6 flex justify-center">
         <span
-          className={`tile h-16 w-16 ${dragging ? "pulse-ring" : ""}`}
+          className="tile h-16 w-16"
           style={{
             ["--tile-tint" as string]: "rgb(255 61 110 / 0.22)",
             ["--tile-ink" as string]: "#ffc2d2",
@@ -92,7 +123,7 @@ export default function UploadZone({
       </button>
 
       <p className="mt-4 text-sm text-muted">
-        or drop {multiple ? "files" : "a file"} here
+        or drop {directory ? "a folder" : multiple ? "files" : "a file"} here
       </p>
       {hint && <p className="mt-1 text-xs text-faint">{hint}</p>}
 
@@ -101,6 +132,8 @@ export default function UploadZone({
         type="file"
         accept={accept}
         multiple={multiple}
+        // Not in React's typings, but browsers all honour it.
+        {...(directory ? { webkitdirectory: "" } : {})}
         hidden
         onChange={(event) => {
           handleFiles(event.target.files);

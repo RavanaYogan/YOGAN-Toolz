@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import Header from "@/components/Header";
-import LiquidBackground from "@/components/LiquidBackground";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,11 +33,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <LiquidBackground />
         <Header />
         {children}
         <footer className="mx-auto mt-auto w-full max-w-7xl px-6 pb-10 pt-20 text-center text-xs text-faint">
-          Runs entirely on this machine. No uploads leave it, no accounts, no telemetry.
+          Your files never leave this machine. No accounts, no telemetry. Only
+          YouTube download reaches the internet.
         </footer>
       </body>
     </html>

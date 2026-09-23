@@ -5,7 +5,7 @@ import { DOMAIN_LOOK, domainTileStyle } from "@/components/HubHeader";
 import { DOMAINS, DOMAIN_META, TOOLS, toolsInDomain } from "@/lib/tools";
 
 const PROMISES = [
-  { icon: ShieldCheck, label: "Nothing leaves this machine" },
+  { icon: ShieldCheck, label: "Your files never leave" },
   { icon: Cpu, label: "Real libraries, not a wrapper" },
   { icon: Zap, label: "Output checked before you get it" },
 ];
@@ -20,11 +20,8 @@ function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
   return (
     <Link
       href={href}
-      className="glass card-glass card-lift group relative flex h-full flex-col overflow-hidden p-6"
+      className="glass card-lift group relative flex h-full flex-col overflow-hidden p-6"
     >
-      <span aria-hidden className="corner-glow" style={{ background: look.glow }} />
-      <span aria-hidden className="shine-corner" />
-
       <span
         className="tile relative z-10 h-14 w-14"
         style={domainTileStyle(domain)}
@@ -61,11 +58,9 @@ export default function Home() {
         </span>
 
         <h1 className="mt-7 text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
-          <span className="text-gradient">Time to modify</span>
+          Time to modify
           <br />
-          <span className="bg-gradient-to-r from-accent via-accent-2 to-accent-3 bg-clip-text text-transparent">
-            your documents
-          </span>
+          <span className="text-accent">your documents</span>
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-muted">
@@ -86,7 +81,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="mt-14 grid gap-5 sm:grid-cols-3">
+      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {DOMAINS.map((domain, index) => (
           <div
             key={domain}
@@ -99,9 +94,9 @@ export default function Home() {
       </div>
 
       {/* No grid here. Every tool lives on the hub for the file you bring it,
-          and the front page is the choice between the three. */}
+          and the front page is the choice between them. */}
       <p className="mt-10 text-center text-sm text-faint">
-        Every tool runs locally. Pick a hub, or open{" "}
+        Every tool processes your files locally. Pick a hub, or open{" "}
         <span className="text-muted">All tools</span> in the bar for the full list.
       </p>
     </main>

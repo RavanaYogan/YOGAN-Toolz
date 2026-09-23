@@ -1,6 +1,6 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
-export type UploadKind = "pdf" | "image" | "video" | "damaged_pdf";
+export type UploadKind = "pdf" | "image" | "video" | "damaged_pdf" | "any";
 
 export type UploadedFile = {
   file_id: string;
@@ -83,6 +83,53 @@ export async function runTool(
 
 export function mergePdf(fileIds: string[]): Promise<ProcessResult> {
   return runTool("merge", { file_ids: fileIds });
+}
+
+/** Zips uploaded files, each placed at its path inside the folder. */
+export function folderToZip(
+  entries: { file_id: string; path: string }[],
+  outputFilename: string,
+): Promise<ProcessResult> {
+  return runTool("folder-to-zip", { entries, output_filename: outputFilename });
+}
+
+export function mergeVideos(fileIds: string[]): Promise<ProcessResult> {
+  return runTool("merge-video", { file_ids: fileIds });
+}
+
+export type YouTubeQuality = {
+  height: number;
+  label: string;
+  /** Estimated bytes for the merged video and audio. 0 when unknown. */
+  estimated_bytes: number;
+};
+
+export type YouTubeInfo = {
+  video_id: string;
+  title: string;
+  uploader: string;
+  duration: number;
+  /** Inlined as a data URI, so the browser never contacts Google itself. */
+  thumbnail: string | null;
+  qualities: YouTubeQuality[];
+};
+
+/** Reads a video's details and the qualities it actually offers. */
+export async function youtubeInfo(url: string): Promise<YouTubeInfo> {
+  const response = await apiFetch(`${API_BASE}/api/v1/tools/youtube-info`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  return response.json();
+}
+
+export function youtubeDownload(
+  url: string,
+  height: number,
+): Promise<ProcessResult> {
+  return runTool("youtube-download", { url, height });
 }
 
 export function downloadUrl(resultId: string): string {

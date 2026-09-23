@@ -1,21 +1,33 @@
 import {
   Clapperboard,
+  CloudDownload,
   Combine,
   Crop,
+  Droplet,
+  Eraser,
   FileCheck2,
   FileImage,
   FileStack,
   FileType2,
+  FlipHorizontal2,
+  FolderArchive,
+  Gauge,
   Hash,
   Image as ImageIcon,
+  ImageMinus,
+  ImageUp,
   Lock,
   LockOpen,
   Minimize2,
+  Music,
+  Rewind,
   RotateCw,
+  Scaling,
   Scissors,
   SquareStack,
   Stamp,
   Trash2,
+  WandSparkles,
   Wrench,
 } from "lucide-react";
 import type { CSSProperties } from "react";
@@ -28,7 +40,9 @@ export const CATEGORIES = [
   "Convert from PDF",
   "Edit PDF",
   "PDF Security",
+  "Image",
   "Media",
+  "Files",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
@@ -68,10 +82,20 @@ export const CATEGORY_TINTS: Record<Category, { tint: string; ink: string; glow:
     ink: "#c3c6ff",
     glow: "rgb(99 102 241 / 0.55)",
   },
+  Image: {
+    tint: "rgb(45 212 191 / 0.20)",
+    ink: "#a5f3e4",
+    glow: "rgb(45 212 191 / 0.55)",
+  },
   Media: {
     tint: "rgb(139 92 246 / 0.22)",
     ink: "#dcc9ff",
     glow: "rgb(139 92 246 / 0.6)",
+  },
+  Files: {
+    tint: "rgb(250 204 21 / 0.20)",
+    ink: "#fde68a",
+    glow: "rgb(250 204 21 / 0.5)",
   },
 };
 
@@ -90,7 +114,7 @@ export function tileStyle(category: Category) {
  * it, not by what comes out: JPG to PDF starts from images, so it belongs with
  * the image tools even though it writes a PDF.
  */
-export const DOMAINS = ["pdf", "image", "video"] as const;
+export const DOMAINS = ["pdf", "image", "video", "files"] as const;
 
 export type Domain = (typeof DOMAINS)[number];
 
@@ -109,13 +133,20 @@ export const DOMAIN_META: Record<
     href: "/images",
     label: "Images",
     title: "Image tools",
-    blurb: "Move between pictures and pages, in either direction.",
+    blurb:
+      "Resize, compress, retouch and convert pictures — and move between images and pages.",
   },
   video: {
     href: "/videos",
     label: "Videos",
     title: "Video tools",
     blurb: "Turn footage into something you can drop into a document or a chat.",
+  },
+  files: {
+    href: "/files",
+    label: "Files",
+    title: "File tools",
+    blurb: "Pack whole folders of anything into a single archive.",
   },
 };
 
@@ -211,6 +242,108 @@ export const TOOLS: Tool[] = [
     available: true,
   },
 
+
+  // --- Image ---
+  {
+    slug: "resize-image",
+    title: "Resize image",
+    description: "Scale a picture to an exact size, or fit it inside a box.",
+    category: "Image",
+    domain: "image",
+    icon: Scaling,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "compress-image",
+    title: "Compress image",
+    description: "Cut a picture's file size down with a quality you choose.",
+    category: "Image",
+    domain: "image",
+    icon: Minimize2,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "convert-image",
+    title: "Convert image",
+    description: "Move between JPG, PNG, WEBP, TIFF and BMP.",
+    category: "Image",
+    domain: "image",
+    icon: FileType2,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "crop-image",
+    title: "Crop image",
+    description: "Trim a picture down to the part that matters.",
+    category: "Image",
+    domain: "image",
+    icon: Crop,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "rotate-flip-image",
+    title: "Rotate & flip",
+    description: "Turn a picture in quarter steps, or mirror it.",
+    category: "Image",
+    domain: "image",
+    icon: FlipHorizontal2,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "upscale-image",
+    title: "Upscale image",
+    description: "Enlarge a picture 2x to 4x with Lanczos and edge sharpening.",
+    category: "Image",
+    domain: "image",
+    icon: ImageUp,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "remove-background",
+    title: "Remove background",
+    description: "Cut the subject out onto transparency, automatically or by colour.",
+    category: "Image",
+    domain: "image",
+    icon: ImageMinus,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "remove-watermark",
+    title: "Remove watermark",
+    description: "Mark a logo or caption and rebuild the pixels underneath.",
+    category: "Image",
+    domain: "image",
+    icon: Eraser,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "auto-enhance",
+    title: "Auto enhance",
+    description: "Even out contrast and lift colour on a flat photo.",
+    category: "Image",
+    domain: "image",
+    icon: WandSparkles,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "denoise-image",
+    title: "Denoise image",
+    description: "Clear sensor grain from a photo while keeping its edges.",
+    category: "Image",
+    domain: "image",
+    icon: Droplet,
+    available: true,
+    isNew: true,
+  },
 
   // --- Convert to PDF ---
   {
@@ -310,6 +443,17 @@ export const TOOLS: Tool[] = [
 
   // --- Media ---
   {
+    slug: "youtube-download",
+    title: "YouTube download",
+    description:
+      "Paste a link, pick 8K down to 360p, and get exactly that quality — video and audio joined.",
+    category: "Media",
+    domain: "video",
+    icon: CloudDownload,
+    available: true,
+    isNew: true,
+  },
+  {
     slug: "video-to-gif",
     title: "Video to GIF",
     description:
@@ -317,6 +461,108 @@ export const TOOLS: Tool[] = [
     category: "Media",
     domain: "video",
     icon: Clapperboard,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "trim-video",
+    title: "Trim video",
+    description: "Cut a clip down to the part you want, frame-accurate.",
+    category: "Media",
+    domain: "video",
+    icon: Scissors,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "compress-video",
+    title: "Compress video",
+    description: "Shrink a video's file size without wrecking the picture.",
+    category: "Media",
+    domain: "video",
+    icon: Minimize2,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "convert-video",
+    title: "Convert video",
+    description: "Switch between MP4, WEBM, MOV, MKV and AVI.",
+    category: "Media",
+    domain: "video",
+    icon: FileType2,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "extract-audio",
+    title: "Extract audio",
+    description: "Pull the soundtrack out of a video as MP3, WAV, AAC or M4A.",
+    category: "Media",
+    domain: "video",
+    icon: Music,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "merge-video",
+    title: "Merge video",
+    description: "Splice multiple clips into one, in the order you choose.",
+    category: "Media",
+    domain: "video",
+    icon: Combine,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "rotate-video",
+    title: "Rotate video",
+    description: "Turn a sideways or upside-down clip the right way up.",
+    category: "Media",
+    domain: "video",
+    icon: RotateCw,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "crop-video",
+    title: "Crop video",
+    description: "Cut the frame down to the region that matters.",
+    category: "Media",
+    domain: "video",
+    icon: Crop,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "reverse-video",
+    title: "Reverse video",
+    description: "Play a short clip backwards, sound included.",
+    category: "Media",
+    domain: "video",
+    icon: Rewind,
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "speed-video",
+    title: "Speed control",
+    description: "Speed a clip up or slow it down, from 0.25x to 4x.",
+    category: "Media",
+    domain: "video",
+    icon: Gauge,
+    available: true,
+    isNew: true,
+  },
+
+  // --- Files ---
+  {
+    slug: "folder-to-zip",
+    title: "Folder to ZIP",
+    description: "Zip a whole folder, subfolders included, with no size limit.",
+    category: "Files",
+    domain: "files",
+    icon: FolderArchive,
     available: true,
     isNew: true,
   },

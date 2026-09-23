@@ -18,7 +18,7 @@ function MenuItem({ tool, onNavigate }: { tool: Tool; onNavigate: () => void }) 
       >
         <Icon size={14} strokeWidth={2.25} aria-hidden />
       </span>
-      <span className="whitespace-nowrap text-sm">{tool.title}</span>
+      <span className="min-w-0 truncate text-sm">{tool.title}</span>
       {tool.isNew && (
         <span className="ml-1 shrink-0 text-[9px] font-semibold uppercase tracking-wider text-accent">
           New
@@ -151,16 +151,36 @@ export default function Header() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
           </span>
-          100% local
+          Files stay local
         </span>
       </header>
 
       {open && (
         <div className="mx-auto mt-2 max-w-7xl">
-          <div className="panel-solid rise max-h-[70vh] overflow-y-auto p-6">
-            <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+          <div className="panel-solid rise max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6">
+            {/* The hub links in the bar are hidden on phones, so they live here. */}
+            <nav className="mb-5 grid grid-cols-2 gap-2 sm:hidden">
+              {DOMAINS.map((domain) => {
+                const { href, label } = DOMAIN_META[domain];
+                return (
+                  <Link
+                    key={domain}
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    aria-current={pathname === href ? "page" : undefined}
+                    className="btn-ghost px-3 py-2 text-center text-sm font-medium"
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Columns rather than a grid: categories differ in length, and
+                columns pack them without leaving holes. */}
+            <div className="gap-6 sm:columns-2 lg:columns-3 xl:columns-4">
               {TOOLS_BY_CATEGORY.map(({ category, tools }) => (
-                <div key={category}>
+                <div key={category} className="mb-6 break-inside-avoid">
                   <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
                     {category}
                   </h2>

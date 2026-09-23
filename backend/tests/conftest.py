@@ -118,6 +118,57 @@ def make_image(tmp_path: Path):
 
 
 @pytest.fixture
+def make_photo(tmp_path: Path):
+    """Build a photo-like image: a subject on a flat backdrop, plus noise.
+
+    The image tools need structure to act on. A flat fill would let a broken
+    crop, denoise or background cut pass unnoticed, so this draws a distinct
+    centred subject over a uniform background and sprinkles pixel noise on top.
+    """
+
+    def _make(
+        name: str = "photo.png",
+        size: tuple[int, int] = (240, 180),
+        background: tuple[int, int, int] = (255, 255, 255),
+        noise: int = 0,
+        alpha: bool = False,
+    ) -> Path:
+        import numpy as np
+        from PIL import Image, ImageDraw
+
+        image = Image.new("RGB", size, background)
+        draw = ImageDraw.Draw(image)
+        width, height = size
+        draw.ellipse(
+            [width // 4, height // 4, width * 3 // 4, height * 3 // 4],
+            fill=(200, 30, 40),
+        )
+        draw.rectangle(
+            [width // 3, height // 3, width // 2, height // 2], fill=(20, 90, 200)
+        )
+
+        if noise:
+            rng = np.random.default_rng(1234)
+            grain = rng.integers(-noise, noise + 1, (height, width, 3))
+            array = np.clip(np.asarray(image).astype(int) + grain, 0, 255)
+            replacement = Image.fromarray(array.astype("uint8"), "RGB")
+            image.close()
+            image = replacement
+
+        if alpha:
+            with_alpha = image.convert("RGBA")
+            image.close()
+            image = with_alpha
+
+        path = tmp_path / name
+        image.save(path)
+        image.close()
+        return path
+
+    return _make
+
+
+@pytest.fixture
 def make_video(tmp_path: Path):
     """Build a real, decodable video with moving content.
 
@@ -131,33 +182,39 @@ def make_video(tmp_path: Path):
         seconds: float = 2.0,
         size: str = "320x240",
         fps: int = 24,
+        audio: bool = False,
     ) -> Path:
         import subprocess
 
         import imageio_ffmpeg
 
         path = tmp_path / name
-        subprocess.run(
-            [
-                imageio_ffmpeg.get_ffmpeg_exe(),
-                "-nostdin",
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-y",
+        command = [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"testsrc2=size={size}:rate={fps}:duration={seconds}",
+        ]
+        if audio:
+            # A tone, not silence: a silent track would let a broken audio
+            # filter pass unnoticed.
+            command += [
                 "-f",
                 "lavfi",
                 "-i",
-                f"testsrc2=size={size}:rate={fps}:duration={seconds}",
-                "-pix_fmt",
-                "yuv420p",
-                "-c:v",
-                "mpeg4",
-                str(path),
-            ],
-            check=True,
-            capture_output=True,
-        )
+                f"sine=frequency=440:duration={seconds}",
+                "-c:a",
+                "aac",
+                "-shortest",
+            ]
+        command += ["-pix_fmt", "yuv420p", "-c:v", "mpeg4", str(path)]
+        subprocess.run(command, check=True, capture_output=True)
         return path
 
     return _make

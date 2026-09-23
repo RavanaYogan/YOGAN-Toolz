@@ -1,4 +1,4 @@
-import { FileText, Film, ImageIcon } from "lucide-react";
+import { FileText, Film, FolderArchive, ImageIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { DOMAIN_META } from "@/lib/tools";
@@ -26,6 +26,12 @@ export const DOMAIN_LOOK: Record<
     tint: "rgb(139 92 246 / 0.22)",
     ink: "#dcc9ff",
     glow: "rgb(139 92 246 / 0.6)",
+  },
+  files: {
+    icon: FolderArchive,
+    tint: "rgb(250 204 21 / 0.20)",
+    ink: "#fde68a",
+    glow: "rgb(250 204 21 / 0.5)",
   },
 };
 
