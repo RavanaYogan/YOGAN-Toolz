@@ -1,0 +1,31 @@
+# Ports bind to 127.0.0.1 only: documents pass through here, so the app is not
+# offered to the rest of the network.
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      YOGAN_DISK_PROBE_PATH: /host-disk
+    volumes:
+      - yogan-data:/data
+      # Only so the system monitor reads the host's disk size instead of the Docker
+      # volume's. Any host path on the disk to report will do; an empty directory
+      # exposes nothing. Set YOGAN_HOST_DISK_PATH in .env to pick another disk.
+      - ${YOGAN_HOST_DISK_PATH:-/etc/hostname}:/host-disk:ro
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: http://localhost:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  yogan-data:

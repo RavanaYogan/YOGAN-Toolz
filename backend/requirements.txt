@@ -39,3 +39,6 @@ imageio-ffmpeg>=0.6.0
 # YouTube download. The only component here that touches the network, and only
 # when that one tool is used. See RUNBOOK.md section 13.
 yt-dlp>=2024.8.6
+
+# Host stats (CPU, RAM, disk, temperature) for the home page monitor.
+psutil>=6.0

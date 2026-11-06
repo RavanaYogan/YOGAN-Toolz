@@ -4,7 +4,7 @@ import { toolsInDomain } from "@/lib/tools";
 
 export const metadata = {
   title: "File tools · YOGAN-Toolz",
-  description: "Pack whole folders of anything into a single archive.",
+  description: "Pack files or whole folders of anything into a single archive.",
 };
 
 export default function FilesHub() {

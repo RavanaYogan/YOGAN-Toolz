@@ -112,6 +112,7 @@ is applied on load, so a photo tagged sideways is processed upright.
 | **Remove watermark** | **Mark the logo or caption on the picture** and the covered pixels are rebuilt from their surroundings by inpainting. Good over fairly even background; over busy detail the patch reads as a smear. Detail the watermark hid cannot be recovered — that information is not in the file. | Region, blend radius 1–30, method (Telea / Navier-Stokes). Region capped at half the frame |
 | **Auto enhance** | The sequence you would apply by hand to a flat photo: even out contrast in local tiles first — so a bright sky cannot flatten a dark foreground the way one global curve would — then stretch the tonal range and lift colour and sharpness. | Strength 0.0–1.0 (default 0.6), quality |
 | **Denoise image** | Removes sensor grain while keeping edges. Averages each pixel against similar-looking areas anywhere in the frame rather than its neighbours, so repeated texture is reinforced and random noise cancels. Slow on large pictures. | Strength 1–20, quality. Input capped at 40 megapixels |
+| **Compare images** | Puts two images side by side for comparison. The taller one is scaled down to match the shorter, so neither is blurred by an upscale. Optional small label on each, in your own words, the left one in the top-left corner and the right one in the top-right, on a dark see-through pill that reads on any picture; a long label wraps. Plain English letters only for now. | Left and right labels (free text) |
 
 ---
 
@@ -142,6 +143,7 @@ bound each tool's controls.
 | Tool | What it does | Options |
 |---|---|---|
 | **Folder to ZIP** | Pick or drop a folder; every file inside, subfolders included, is zipped at its place in the folder. No size limit. Empty subfolders are left out, since browsers do not hand them over. | — |
+| **Files to ZIP** | Pick any files, of any type and size, add more or remove some, and get one ZIP. Two files with the same name become `name.ext` and `name (2).ext`. | — |
 
 ---
 

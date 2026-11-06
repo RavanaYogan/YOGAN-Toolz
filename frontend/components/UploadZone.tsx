@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
 
 type Props = {
@@ -38,6 +38,29 @@ async function readEntry(entry: FileSystemEntry): Promise<{ file: File; path: st
   return (await Promise.all(children.map(readEntry))).flat();
 }
 
+let claimedPaste: ClipboardEvent | null = null;
+
+/** True when the file fits an `accept` string like ".pdf,image/*". */
+function matchesAccept(file: File, accept: string): boolean {
+  const tokens = accept.split(",").map((token) => token.trim().toLowerCase()).filter(Boolean);
+  if (tokens.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return tokens.some((token) => {
+    if (token.startsWith(".")) return name.endsWith(token);
+    if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
+    return type === token;
+  });
+}
+
+/** Typing in a field must keep its normal paste. */
+function isEditable(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
+}
+
 export default function UploadZone({
   label,
   accept = "application/pdf",
@@ -66,6 +89,44 @@ export default function UploadZone({
       found.map((item) => item.path),
     );
   }
+
+  useEffect(() => {
+    async function takePaste(copied: File[], entries: FileSystemEntry[]) {
+      if (directory) {
+        const found = (await Promise.all(entries.map(readEntry))).flat();
+        if (found.length > 0) {
+          onFiles(
+            found.map((item) => item.file),
+            found.map((item) => item.path),
+          );
+          return;
+        }
+      }
+      const pasted = copied.filter(
+        (file) => directory || matchesAccept(file, accept),
+      );
+      if (pasted.length === 0) return;
+      const files = multiple ? pasted : pasted.slice(0, 1);
+      onFiles(files, files.map((file) => file.name));
+    }
+
+    function onPaste(event: ClipboardEvent) {
+      const { clipboardData } = event;
+      if (disabled || claimedPaste === event || isEditable(event.target)) return;
+      if (!clipboardData || !Array.from(clipboardData.items).some((item) => item.kind === "file")) return;
+      // Several zones can be mounted; the first one to take the paste claims it.
+      claimedPaste = event;
+      event.preventDefault();
+      // Entries die once the handler returns, so they are taken synchronously here.
+      const entries = Array.from(clipboardData.items)
+        .map((item) => item.webkitGetAsEntry?.() ?? null)
+        .filter((entry): entry is FileSystemEntry => entry !== null);
+      void takePaste(Array.from(clipboardData.files), entries);
+    }
+
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [accept, directory, disabled, multiple, onFiles]);
 
   return (
     <div
@@ -123,7 +184,7 @@ export default function UploadZone({
       </button>
 
       <p className="mt-4 text-sm text-muted">
-        or drop {directory ? "a folder" : multiple ? "files" : "a file"} here
+        or drop or paste (Ctrl+V) {directory ? "a folder" : multiple ? "files" : "a file"} here
       </p>
       {hint && <p className="mt-1 text-xs text-faint">{hint}</p>}
 

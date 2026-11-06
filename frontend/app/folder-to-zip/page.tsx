@@ -5,11 +5,8 @@ import { useState } from "react";
 import CompletedState from "@/components/CompletedState";
 import ToolShell from "@/components/ToolShell";
 import UploadZone from "@/components/UploadZone";
-import { ApiError, folderToZip, uploadFile } from "@/lib/api";
+import { ApiError, uploadMany, zipFiles } from "@/lib/api";
 import type { ProcessResult } from "@/lib/api";
-
-/** Uploads in flight at once. Enough to keep the pipe full without flooding it. */
-const CONCURRENCY = 4;
 
 /** The picked folder's own name, when everything sits under one. */
 function archiveName(paths: string[]): string {
@@ -32,33 +29,18 @@ export default function FolderToZipPage() {
       return;
     }
 
-    const entries: { file_id: string; path: string }[] = new Array(files.length);
-    let next = 0;
-    let done = 0;
-    let failed = false;
-    setProgress({ done, total: files.length });
-
-    async function worker() {
-      while (!failed && next < files.length) {
-        const index = next++;
-        try {
-          const uploaded = await uploadFile(files[index], "any");
-          entries[index] = { file_id: uploaded.file_id, path: paths[index] };
-        } catch (uploadError) {
-          failed = true;
-          throw uploadError;
-        }
-        done += 1;
-        setProgress({ done, total: files.length });
-      }
-    }
-
+    setProgress({ done: 0, total: files.length });
     try {
-      await Promise.all(
-        Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker),
+      const uploaded = await uploadMany(files, "any", (done) =>
+        setProgress({ done, total: files.length }),
       );
       setZipping(true);
-      setResult(await folderToZip(entries, archiveName(paths)));
+      setResult(
+        await zipFiles(
+          uploaded.map((file, index) => ({ file_id: file.file_id, path: paths[index] })),
+          archiveName(paths),
+        ),
+      );
     } catch (zipError) {
       setError(
         zipError instanceof ApiError

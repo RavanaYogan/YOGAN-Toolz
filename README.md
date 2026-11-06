@@ -1,10 +1,22 @@
 # YOGAN-Toolz
 
+```bash
+docker compose up -d --build     # start (rebuilds after code changes)
+docker compose up -d             # start, no rebuild
+docker compose down              # stop, files kept in the yogan-data volume
+docker compose down -v           # stop and delete uploads, results and audit log
+docker compose ps                # status
+docker compose logs -f api       # follow the API log
+```
+
+Then open http://localhost:3000. Stop `./scripts/start.sh` first: both use ports
+3000 and 8000. More in [Docker](#docker).
+
 A document, image and video toolkit. Every tool is an independent vertical — its own page, processor,
 validation, endpoint, and tests — sharing only the file, validation, and
 workspace services.
 
-**Status:** 38 tools, all working end-to-end. The catalog is deliberately closed
+**Status:** 41 tools, all working end-to-end. The catalog is deliberately closed
 — every card on the home grid does something. Nothing is aspirational.
 
 **Your files never leave your machine.** No cloud, no API keys, no telemetry,
@@ -48,11 +60,33 @@ Open http://localhost:3000. Ctrl-C stops both halves.
 The UI is useless without the API: if uploads fail with "Cannot reach the PDF
 service", the backend is not running.
 
-Thirty-six of the thirty-eight tools need nothing extra. OCR PDF and PDF to
+Thirty-nine of the forty-one tools need nothing extra. OCR PDF and PDF to
 PDF/A need tesseract and ghostscript: `sudo ./scripts/install-system-deps.sh`.
 The video tools need no system package — `imageio-ffmpeg` ships its own static
 ffmpeg binary — and neither do the image tools: `opencv-python-headless` is a
 self-contained wheel.
+
+## Docker
+
+Two containers, `api` (FastAPI, with tesseract and ghostscript built in) and
+`web` (Next.js), run by one compose file. Nothing to install but Docker.
+
+```bash
+docker compose up -d --build     # first run, or after code changes
+docker compose up -d             # later
+docker compose down              # stop
+docker compose logs -f api       # follow the API log
+```
+
+Open http://localhost:3000. Both ports bind to 127.0.0.1 only, so the app is not
+reachable from other machines. Uploads, results and the audit log live in the
+`yogan-data` volume; `docker compose down -v` deletes it.
+
+The API address is baked into the UI at build time. To serve the API elsewhere,
+change `NEXT_PUBLIC_API_BASE` under `web.build.args` in `docker-compose.yml`, set
+`YOGAN_CORS_ORIGINS` on `api` to match the UI's origin, and rebuild.
+
+Stop `./scripts/start.sh` first: both use ports 3000 and 8000.
 
 ## Architecture
 
@@ -69,7 +103,8 @@ backend/src/app/
     image_resize.py  image_compress.py  image_convert.py  image_crop.py
     image_rotate_flip.py  image_upscale.py  image_remove_background.py
     image_remove_watermark.py  image_auto_enhance.py  image_denoise.py
-    youtube_download.py
+    image_compare.py
+    youtube_download.py  folder_to_zip.py
   logging_config.py    JSON formatter, filename redaction, audit trail
   services/            shared, never duplicated inside processors
     file_service.py        upload intake, result registration
@@ -88,16 +123,16 @@ backend/src/app/
     files.py           POST /api/v1/files/upload
     results.py         GET  /api/v1/results/{id}/download
     tools/            merge, split, pages, optimize, convert, edit, security,
-                      media
+                      media, images, archive
   config.py            YOGAN_-prefixed settings
 
 frontend/
-  app/page.tsx              landing: the choice between the three hubs
-  app/pdf|images|videos/    one hub per domain — a tool lives on the hub for the
+  app/page.tsx              landing: the choice between the hubs
+  app/pdf|images|videos|files/  one hub per domain — a tool lives on the hub for the
                             file you bring it, not the file it returns
   app/merge-pdf/page.tsx    one page per tool
-  app/globals.css           the liquid-glass design system: aurora backdrop,
-                            glass panes, rim refraction, motion
+  app/globals.css           the flat design system: solid panels, hairline
+                            edges, no blur or looping animation
   components/               Header, ToolGrid, UploadZone, ToolShell, CompletedState,
                             HubHeader
   lib/tools.ts              tool registry — drives the nav, hubs, grids, categories
@@ -196,6 +231,7 @@ POST /api/v1/tools/remove-watermark  {file_id, x, y, width, height, radius?, met
                                       method: telea|navier-stokes
 POST /api/v1/tools/auto-enhance      {file_id, strength?, quality?}
 POST /api/v1/tools/denoise-image     {file_id, strength?, quality?}
+POST /api/v1/tools/compare-images    {left_file_id, right_file_id, left_label?, right_label?, quality?}
 POST /api/v1/tools/youtube-info      {url} -> {video_id, title, uploader, duration,
                                               thumbnail (data URI), qualities[]}
 POST /api/v1/tools/youtube-download  {url, height}  4320|2160|1440|1080|720|480|360

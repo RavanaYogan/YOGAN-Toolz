@@ -67,6 +67,43 @@ export async function uploadFile(
   return response.json();
 }
 
+/** Uploads in flight at once. Enough to keep the pipe full without flooding it. */
+const UPLOAD_CONCURRENCY = 4;
+
+/**
+ * Uploads many files a few at a time and returns them in input order.
+ * Stops starting new uploads once one fails, and rethrows that failure.
+ */
+export async function uploadMany(
+  files: File[],
+  kind: UploadKind,
+  onProgress: (done: number) => void,
+): Promise<UploadedFile[]> {
+  const uploaded: UploadedFile[] = new Array(files.length);
+  let next = 0;
+  let done = 0;
+  let failed = false;
+
+  async function worker() {
+    while (!failed && next < files.length) {
+      const index = next++;
+      try {
+        uploaded[index] = await uploadFile(files[index], kind);
+      } catch (uploadError) {
+        failed = true;
+        throw uploadError;
+      }
+      done += 1;
+      onProgress(done);
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(UPLOAD_CONCURRENCY, files.length) }, worker),
+  );
+  return uploaded;
+}
+
 /** POSTs to a tool endpoint and returns its result. */
 export async function runTool(
   tool: string,
@@ -85,8 +122,8 @@ export function mergePdf(fileIds: string[]): Promise<ProcessResult> {
   return runTool("merge", { file_ids: fileIds });
 }
 
-/** Zips uploaded files, each placed at its path inside the folder. */
-export function folderToZip(
+/** Zips uploaded files, each stored at its given path inside the archive. */
+export function zipFiles(
   entries: { file_id: string; path: string }[],
   outputFilename: string,
 ): Promise<ProcessResult> {
@@ -130,6 +167,42 @@ export function youtubeDownload(
   height: number,
 ): Promise<ProcessResult> {
   return runTool("youtube-download", { url, height });
+}
+
+export type UsageStat = {
+  used_bytes: number;
+  total_bytes: number;
+  percent: number;
+};
+
+export type GpuStat = {
+  name: string;
+  /** Null until a second reading exists to measure the load against. */
+  percent: number | null;
+  /** Null for integrated GPUs, which share system RAM. */
+  memory: UsageStat | null;
+  temperature_c: number | null;
+  clock_mhz: number | null;
+};
+
+export type SystemStats = {
+  cpu_percent: number;
+  cpu_cores: number;
+  load_average: number[] | null;
+  temperature_c: number | null;
+  gpu: GpuStat | null;
+  memory: UsageStat;
+  swap: UsageStat;
+  disk: UsageStat;
+  uptime_seconds: number;
+};
+
+export async function systemStats(): Promise<SystemStats> {
+  const response = await apiFetch(`${API_BASE}/api/v1/system/stats`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  return response.json();
 }
 
 export function downloadUrl(resultId: string): string {

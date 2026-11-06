@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.processors.image_auto_enhance import image_auto_enhance_processor
+from app.processors.image_compare import image_compare_processor
 from app.processors.image_compress import image_compress_processor, plan_output
 from app.processors.image_convert import image_convert_processor
 from app.processors.image_crop import image_crop_processor
@@ -19,6 +20,7 @@ from app.processors.image_upscale import image_upscale_processor
 from app.schemas.common import ProcessResponse
 from app.schemas.images import (
     AutoEnhanceRequest,
+    CompareImagesRequest,
     CompressImageRequest,
     ConvertImageRequest,
     CropImageRequest,
@@ -67,6 +69,22 @@ def resize_image(request: ResizeImageRequest) -> ProcessResponse:
         width=request.width,
         height=request.height,
         mode=request.mode,
+        quality=request.quality,
+    )
+
+
+@router.post("/compare-images", response_model=ProcessResponse)
+def compare_images(request: CompareImagesRequest) -> ProcessResponse:
+    left = _get_image(request.left_file_id)
+    right = _get_image(request.right_file_id)
+
+    return run_tool(
+        image_compare_processor,
+        _same_suffix_name(left, "compare"),
+        left_path=left.path,
+        right_path=right.path,
+        left_label=request.left_label,
+        right_label=request.right_label,
         quality=request.quality,
     )
 

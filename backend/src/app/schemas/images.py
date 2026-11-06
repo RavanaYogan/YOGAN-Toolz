@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.processors.image_compare import MAX_LABEL_LENGTH
 from app.processors.image_denoise import STRENGTH_RANGE as DENOISE_STRENGTH_RANGE
 from app.processors.image_remove_watermark import RADIUS_RANGE
 from app.processors.image_resize import DIMENSION_RANGE
@@ -20,6 +21,18 @@ class ResizeImageRequest(BaseModel):
         default=None, ge=DIMENSION_RANGE[0], le=DIMENSION_RANGE[1]
     )
     mode: Literal["fit", "exact"] = "fit"
+    quality: int = Field(default=90, ge=QUALITY_RANGE[0], le=QUALITY_RANGE[1])
+
+
+class CompareImagesRequest(BaseModel):
+    """`left_file_id` is drawn on the left, e.g. the "before" picture."""
+
+    left_file_id: str
+    right_file_id: str
+    #: Small label: the left one in the top-left corner, the right one in the
+    #: top-right corner. Empty draws none.
+    left_label: str = Field(default="", max_length=MAX_LABEL_LENGTH)
+    right_label: str = Field(default="", max_length=MAX_LABEL_LENGTH)
     quality: int = Field(default=90, ge=QUALITY_RANGE[0], le=QUALITY_RANGE[1])
 
 

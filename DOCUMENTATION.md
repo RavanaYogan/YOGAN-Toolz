@@ -336,6 +336,7 @@ nothing about the password.
 | Remove watermark | `POST /tools/remove-watermark` | OpenCV | inpainting (Telea or Navier-Stokes) rebuilds a marked region |
 | Auto enhance | `POST /tools/auto-enhance` | OpenCV | CLAHE + autocontrast measurably widens a flat image's tonal range |
 | Denoise image | `POST /tools/denoise-image` | OpenCV | non-local means measurably lowers pixel-to-pixel roughness |
+| Compare images | `POST /tools/compare-images` | Pillow | taller image scaled down to the shorter's height; small labels in the outer top corners (top-left, top-right), wrapped to fit |
 | JPG to PDF | `POST /tools/jpg-to-pdf` | Pillow | images ordered, oriented and margined into one PDF |
 | PDF to JPG | `POST /tools/pdf-to-image` | PyMuPDF | listed under Images because the output is a picture |
 
@@ -361,6 +362,7 @@ resize or upscale before it is built.
 | Reverse video | `POST /tools/reverse-video` | 1.5s clip plays end to front, audio included |
 | Speed control | `POST /tools/speed-video` | factor 2.0 halves duration; 0.25 quadruples it |
 | Folder to ZIP | `POST /tools/folder-to-zip` | files land at their folder paths; `..` and duplicate paths rejected |
+| Files to ZIP | `POST /tools/folder-to-zip` | same endpoint, each path a bare file name; the page renames repeats to `name (2).ext` |
 | YouTube download | `POST /tools/youtube-download` | 720p request gives 1280x720 with audio; a downgraded stream is deleted, not returned |
 
 Every video tool runs through
@@ -468,6 +470,7 @@ POST /tools/remove-background  {file_id, method?, tolerance?, background_colour?
 POST /tools/remove-watermark   {file_id, x, y, width, height, radius?, method?}
 POST /tools/auto-enhance       {file_id, strength?, quality?}
 POST /tools/denoise-image      {file_id, strength?, quality?}
+POST /tools/compare-images     {left_file_id, right_file_id, left_label?, right_label?, quality?}
 
 POST /tools/video-to-gif       {file_id, start?, duration?, fps?, width?,
                                 max_colors?, dither?, loop?, reverse?, boomerang?}

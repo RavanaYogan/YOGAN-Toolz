@@ -533,6 +533,7 @@ a third-party API.
 | Remove watermark | a marked region is inpainted from its surroundings, source text gone |
 | Auto enhance | CLAHE + autocontrast measurably widens a flat image's tonal range |
 | Denoise image | non-local means measurably lowers pixel-to-pixel roughness |
+| Compare images | 400x300 beside 200x600 -> 500x300 (right scaled to 100x300, no gap); labels sit top-left on the left image and top-right on the right, size unchanged |
 | YouTube download | 720p request -> 1280x720 with audio; 1080p -> 1920x1080 with audio; a downgraded stream is deleted, not returned |
 
 Confidentiality is tested, not asserted: `tests/test_security_hardening.py`
