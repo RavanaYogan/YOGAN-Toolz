@@ -169,42 +169,6 @@ export function youtubeDownload(
   return runTool("youtube-download", { url, height });
 }
 
-export type UsageStat = {
-  used_bytes: number;
-  total_bytes: number;
-  percent: number;
-};
-
-export type GpuStat = {
-  name: string;
-  /** Null until a second reading exists to measure the load against. */
-  percent: number | null;
-  /** Null for integrated GPUs, which share system RAM. */
-  memory: UsageStat | null;
-  temperature_c: number | null;
-  clock_mhz: number | null;
-};
-
-export type SystemStats = {
-  cpu_percent: number;
-  cpu_cores: number;
-  load_average: number[] | null;
-  temperature_c: number | null;
-  gpu: GpuStat | null;
-  memory: UsageStat;
-  swap: UsageStat;
-  disk: UsageStat;
-  uptime_seconds: number;
-};
-
-export async function systemStats(): Promise<SystemStats> {
-  const response = await apiFetch(`${API_BASE}/api/v1/system/stats`, {
-    cache: "no-store",
-  });
-  if (!response.ok) throw new ApiError(await readError(response));
-  return response.json();
-}
-
 export function downloadUrl(resultId: string): string {
   return `${API_BASE}/api/v1/results/${resultId}/download`;
 }

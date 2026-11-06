@@ -194,33 +194,8 @@ Backend settings read from env with the `YOGAN_` prefix (`backend/src/app/config
 | `YOGAN_CORS_ORIGINS` | `["http://localhost:3000"]` | allowed browser origins |
 | `YOGAN_AUDIT_LOG_FILE` | `~/.local/share/yogan-toolz/audit.log` | JSON audit trail, created `0600` |
 | `YOGAN_LOG_FILENAMES` | `false` | log real filenames instead of digests |
-| `YOGAN_DISK_PROBE_PATH` | unset (workspace volume) | path whose volume the system monitor reports as storage |
 
 Frontend: `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`).
-
-Docker only: `YOGAN_HOST_DISK_PATH` in a `.env` beside `docker-compose.yml` picks
-the host path mounted read-only at `/host-disk` (default `/etc/hostname`, which
-reports the `/` filesystem). Compose sets `YOGAN_DISK_PROBE_PATH=/host-disk` itself.
-
-### 4.1 System monitor
-
-The home page card is fed by `GET /api/v1/system/stats` (`api/v1/system.py`,
-`services/gpu_service.py`), read through `psutil`. Nothing is stored or logged.
-
-| Reading | Source | Caveat |
-|---|---|---|
-| CPU, load, RAM, swap, uptime | `psutil` | in Docker these are the host's figures, as the kernel is shared |
-| Storage | `psutil.disk_usage` on the probe path, else the workspace | in Docker, only the mounted host path is seen, not the Docker volume |
-| Temperature | hottest `psutil` sensor | none shown where the host exposes no sensors |
-| GPU, NVIDIA | `nvidia-smi` | needs the binary on `PATH`; load, VRAM and temperature |
-| GPU, AMD | sysfs `gpu_busy_percent` | load and VRAM |
-| GPU, Intel (i915) | per-process engine time from `/proc/<pid>/fdinfo` | only processes the backend's user can inspect, so it is a floor |
-| GPU, Intel, no visible processes | sysfs `rc6_residency_ms` | shown as "Intel GPU (awake time)"; any wake-up counts as busy, so it is a ceiling |
-
-The Intel sampler needs two readings to compute a load, so the GPU bar appears one
-poll (2 seconds) after the API starts. In a container the host's processes are
-invisible, so Intel falls back to awake time. `pid: host` would fix that but
-exposes every host process to the app, so it is not enabled.
 
 Uploaded and processed files are deleted once past the TTL by a purge loop that
 runs every 5 minutes, plus once at startup. The TTL counts *idle* time: reading
@@ -313,7 +288,6 @@ you know what landed on the box.
 | `ocrmypdf` | OCR PDF and PDF to PDF/A — the only packages that shell out to system binaries |
 | `imageio-ffmpeg` | all eleven video tools, plus the YouTube mux. Ships a static ffmpeg 7.x |
 | `yt-dlp` | YouTube download (section 13) |
-| `psutil` | the home page system monitor (section 4.1) |
 | `pytest`, `httpx` | dev group, installed by default: the test suite and its API client |
 
 Frontend, installed by `npm ci` from `package-lock.json`:
@@ -479,9 +453,6 @@ Do not add a dependency if one already present handles the operation reliably.
 | OCR or PDF/A fails on a dependency | system package missing | `sudo ./scripts/install-system-deps.sh` |
 | Frontend can't reach API | wrong base URL | set `NEXT_PUBLIC_API_BASE` |
 | Stale page after a code change | an old dev server still holds :3000 | `ss -ltnp \| grep :3000`, then kill that PID |
-| Monitor storage is far smaller than the disk (Docker) | it is reading the Docker volume | mount a host path: set `YOGAN_HOST_DISK_PATH` in `.env`, then `docker compose up -d` |
-| Monitor has no GPU bar | no readable GPU, or the first reading is not in yet | wait 2 seconds; check `nvidia-smi` or `/sys/class/drm/card*/device/vendor`; see section 4.1 |
-| Monitor GPU says "awake time" | running in Docker, host processes not visible | expected; run the API natively for the exact figure |
 | Ctrl+V does nothing on an upload page | focus is in a field, the file type is not accepted, or the browser blocks folder paste | click the page body first, paste a supported file, or drag and drop |
 
 ## 11. Reading the audit trail

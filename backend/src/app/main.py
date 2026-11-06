@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import files, results, system
+from app.api.v1 import files, results
 from app.api.v1.tools import (
     archive,
     convert,
@@ -95,7 +95,6 @@ async def _output_error(request: Request, exc: OutputValidationError) -> JSONRes
 for router in (
     files.router,
     results.router,
-    system.router,
     archive.router,
     merge.router,
     split.router,
