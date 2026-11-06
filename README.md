@@ -88,6 +88,23 @@ change `NEXT_PUBLIC_API_BASE` under `web.build.args` in `docker-compose.yml`, se
 
 Stop `./scripts/start.sh` first: both use ports 3000 and 8000.
 
+The home page monitor reports the host's disk, not the Docker volume's. Compose
+mounts one host path read-only at `/host-disk` for that; it defaults to
+`/etc/hostname` (the `/` filesystem). To report another disk, put a path on it in
+a `.env` next to `docker-compose.yml`: `YOGAN_HOST_DISK_PATH=/home/you/some-empty-dir`.
+An empty directory exposes nothing to the container.
+
+## Home page and upload extras
+
+- **System monitor.** A card on the home page shows CPU, GPU, RAM, swap and
+  storage as live bars, plus temperature and uptime. It polls every 2 seconds,
+  pauses while the tab is hidden, and shows a pink dot if the API is down. It sits
+  in the top-right corner from 1536px wide, and above the hero on narrower screens.
+- **Paste to upload.** On any upload zone, press Ctrl+V to paste copied files,
+  screenshots or (where the browser allows) folders, as if dropped. Pasted files
+  are checked against what the tool accepts, and paste is ignored while typing in
+  a field. Folder paste depends on the browser; drag and drop always works.
+
 ## Architecture
 
 ```
@@ -238,6 +255,8 @@ POST /api/v1/tools/youtube-download  {url, height}  4320|2160|1440|1080|720|480|
                                      the ONLY endpoint that makes an outbound call
 GET  /api/v1/results/{id}/download   -> the PDF, image, GIF, video, audio or ZIP
                                      ?preview=true audits it as a view, not a download
+GET  /api/v1/system/stats            -> {cpu_percent, cpu_cores, load_average, temperature_c,
+                                         gpu, memory, swap, disk, uptime_seconds}
 GET  /health
 ```
 
