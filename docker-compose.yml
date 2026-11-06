@@ -5,14 +5,8 @@ services:
     build: ./backend
     ports:
       - "127.0.0.1:8000:8000"
-    environment:
-      YOGAN_DISK_PROBE_PATH: /host-disk
     volumes:
       - yogan-data:/data
-      # Only so the system monitor reads the host's disk size instead of the Docker
-      # volume's. Any host path on the disk to report will do; an empty directory
-      # exposes nothing. Set YOGAN_HOST_DISK_PATH in .env to pick another disk.
-      - ${YOGAN_HOST_DISK_PATH:-/etc/hostname}:/host-disk:ro
     restart: unless-stopped
 
   web:
