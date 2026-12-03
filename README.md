@@ -398,7 +398,9 @@ Contributions are welcome: new tools, bug fixes, tests, docs and UI polish.
 4. Run the checks: `cd backend && uv run pytest`, `cd frontend && npm run lint && npx tsc --noEmit`.
 5. Open a pull request with a short description and, for UI changes, a screenshot.
 
-Pull requests are reviewed and merged by the maintainer only.
+Pull requests are reviewed and merged by the maintainer only. Full guide:
+[CONTRIBUTING.md](CONTRIBUTING.md). Please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 
