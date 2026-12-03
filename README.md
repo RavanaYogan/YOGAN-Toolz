@@ -10,6 +10,9 @@ and remove backgrounds from images. Trim, compress, convert and turn videos into
 [![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688.svg)](https://fastapi.tiangolo.com/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED.svg)](#docker)
+[![Tests](https://img.shields.io/badge/tests-364%20passing-brightgreen.svg)](#tests)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
+[![GitHub stars](https://img.shields.io/github/stars/RavanaYogan/YOGAN-Toolz?style=social)](https://github.com/RavanaYogan/YOGAN-Toolz/stargazers)
 
 YOGAN-Toolz is an open-source, self-hosted alternative to online PDF and media
 converters such as iLovePDF, Smallpdf and online video compressors. It runs on your
@@ -20,12 +23,15 @@ videos are never uploaded to a third-party server.
 
 - [Features](#features)
 - [Why YOGAN-Toolz](#why-yogan-toolz)
+- [For developers](#for-developers)
 - [Quick start](#quick-start)
 - [Docker](#docker)
 - [Architecture](#architecture)
 - [Confidentiality](#confidentiality)
 - [API](#api)
 - [Tests](#tests)
+- [Contributing](#contributing)
+- [Security](#security)
 - [License and credits](#license-and-credits)
 
 ## Features
@@ -50,6 +56,73 @@ auto-cleanup of temporary files, JSON audit log.
   download it.
 - **One command to run:** `docker compose up -d --build`, then open
   http://localhost:3000.
+
+## For developers
+
+YOGAN-Toolz is built to be read, forked and extended. Every tool is a small,
+self-contained vertical slice, so adding one means writing one processor, not
+learning a framework.
+
+| Layer | Stack |
+|---|---|
+| Backend | Python 3.12, FastAPI, Pydantic v2, uv |
+| PDF | pypdf, pikepdf (qpdf), PyMuPDF, OCRmyPDF + tesseract, ghostscript |
+| Image | Pillow, OpenCV (headless) |
+| Video and audio | ffmpeg via imageio-ffmpeg (static binary, no system install) |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, pdf.js |
+| Ops | Docker Compose, JSON audit log, pytest (364 tests) |
+
+### API first
+
+Every tool in the UI is a plain REST endpoint, documented live with OpenAPI at
+http://localhost:8000/docs. Script it from anything that speaks HTTP:
+
+```bash
+# Upload, compress, download
+FILE_ID=$(curl -s -F file=@report.pdf "http://localhost:8000/api/v1/files/upload?kind=pdf" | jq -r .file_id)
+RESULT_ID=$(curl -s -X POST http://localhost:8000/api/v1/tools/compress \
+  -H 'Content-Type: application/json' \
+  -d "{\"file_id\": \"$FILE_ID\", \"level\": \"maximum\"}" | jq -r .result_id)
+curl -s -o report_small.pdf "http://localhost:8000/api/v1/results/$RESULT_ID/download"
+```
+
+### A tool is about 20 lines of logic
+
+Subclass `PDFProcessor`, implement `_run`, and return an `Outcome`. The base class
+handles audit logging and reopens the output to validate it, so a tool cannot
+report success on a broken file:
+
+```python
+from pathlib import Path
+
+from app.processors.base import Outcome, PDFProcessor
+from app.services import image_service
+
+
+class GrayscaleImageProcessor(PDFProcessor):
+    name = "image_grayscale"
+
+    def _run(self, output_path: Path, *, input_path: Path) -> Outcome:
+        image = image_service.load(input_path)
+        try:
+            image_service.save(image.convert("L"), output_path, "PNG")
+        finally:
+            image.close()
+        return Outcome(details={"Mode": "Grayscale"})
+```
+
+Then add a schema, a thin endpoint, tests, a page and one entry in
+`frontend/lib/tools.ts`. The full checklist is in
+[RUNBOOK.md, section 8](RUNBOOK.md#8-adding-a-tool).
+
+### Ready-made roadmap
+
+[DOCUMENTATION.md, section 11](DOCUMENTATION.md#11-future-tools) lists more than 35
+next tools (Redact PDF, PDF to text, EXIF viewer, favicon generator, extract
+frames, burn-in subtitles, stabilize video and more), each with the library or
+ffmpeg filter that is **already installed** to build it. Pick one and open a PR.
+
+## Project overview
 
 A document, image and video toolkit. Every tool is an independent vertical — its own page, processor,
 validation, endpoint, and tests — sharing only the file, validation, and
@@ -312,6 +385,25 @@ Interactive docs at http://localhost:8000/docs.
 cd backend  && uv run pytest                     # 364 passed, 1 skipped
 cd frontend && npm run lint && npx tsc --noEmit
 ```
+
+## Contributing
+
+Contributions are welcome: new tools, bug fixes, tests, docs and UI polish.
+
+1. Fork the repo and create a branch: `git switch -c feat/my-tool`.
+2. Set up: `cd backend && uv sync`, `cd ../frontend && npm ci`.
+3. Build your change following [RUNBOOK.md, section 8](RUNBOOK.md#8-adding-a-tool)
+   and the [non-negotiables](RUNBOOK.md#9-non-negotiables): output always validated,
+   no passwords or filenames in logs, no outbound network calls.
+4. Run the checks: `cd backend && uv run pytest`, `cd frontend && npm run lint && npx tsc --noEmit`.
+5. Open a pull request with a short description and, for UI changes, a screenshot.
+
+Pull requests are reviewed and merged by the maintainer only.
+
+## Security
+
+Found a vulnerability? Do not open a public issue. Report it privately as described
+in [SECURITY.md](SECURITY.md).
 
 ## License and credits
 
