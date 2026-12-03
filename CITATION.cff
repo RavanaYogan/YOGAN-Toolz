@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use or build on YOGAN-Toolz, please credit it as below."
+title: "YOGAN-Toolz: offline PDF, image and video toolkit"
+type: software
+authors:
+  - given-names: Ravana
+    family-names: Yogan
+    alias: RavanaYogan
+repository-code: "https://github.com/RavanaYogan/YOGAN-Toolz"
+license: MIT
+version: "1.5"
+date-released: "2026-12-03"
+keywords:
+  - pdf-tools
+  - image-tools
+  - video-tools
+  - offline
+  - self-hosted
+  - privacy
+  - fastapi
+  - nextjs
