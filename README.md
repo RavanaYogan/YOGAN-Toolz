@@ -1,16 +1,55 @@
-# YOGAN-Toolz
+# YOGAN-Toolz: Free Offline PDF, Image and Video Tools (Self-Hosted)
 
-```bash
-docker compose up -d --build     # start (rebuilds after code changes)
-docker compose up -d             # start, no rebuild
-docker compose down              # stop, files kept in the yogan-data volume
-docker compose down -v           # stop and delete uploads, results and audit log
-docker compose ps                # status
-docker compose logs -f api       # follow the API log
-```
+**Merge, split, compress, convert, OCR, protect and unlock PDFs. Resize, compress, upscale
+and remove backgrounds from images. Trim, compress, convert and turn videos into GIFs.
+41 tools, 100% local, no uploads, no account, no tracking.**
 
-Then open http://localhost:3000. Stop `./scripts/start.sh` first: both use ports
-3000 and 8000. More in [Docker](#docker).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/RavanaYogan/YOGAN-Toolz)](https://github.com/RavanaYogan/YOGAN-Toolz/releases)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688.svg)](https://fastapi.tiangolo.com/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
+[![Docker](https://img.shields.io/badge/Docker-compose-2496ED.svg)](#docker)
+
+YOGAN-Toolz is an open-source, self-hosted alternative to online PDF and media
+converters such as iLovePDF, Smallpdf and online video compressors. It runs on your
+own machine (Linux, macOS, Windows via Docker), so confidential documents, photos and
+videos are never uploaded to a third-party server.
+
+## Table of contents
+
+- [Features](#features)
+- [Why YOGAN-Toolz](#why-yogan-toolz)
+- [Quick start](#quick-start)
+- [Docker](#docker)
+- [Architecture](#architecture)
+- [Confidentiality](#confidentiality)
+- [API](#api)
+- [Tests](#tests)
+- [License and credits](#license-and-credits)
+
+## Features
+
+| Category | Tools |
+|---|---|
+| **PDF tools** (17) | Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF, Compress PDF, Repair PDF, OCR PDF (searchable PDF), Rotate PDF, Add page numbers, Add watermark, Crop PDF, Protect PDF (AES-256 password), Unlock PDF, PDF to PDF/A, PDF to JPG, JPG to PDF |
+| **Image tools** (11) | Resize image, Compress image, Convert image (JPG, PNG, WebP, TIFF, BMP), Crop image, Rotate and flip, Upscale image, Remove background, Remove watermark, Auto enhance, Denoise image, Compare images |
+| **Video tools** (11) | Video to GIF, Trim video, Compress video, Convert video (MP4, MOV, MKV, WebM, AVI), Extract audio (MP3, WAV, AAC, M4A), Merge video, Rotate video, Crop video, Reverse video, Speed control, YouTube download |
+| **File tools** (2) | Folder to ZIP, Files to ZIP |
+
+Also: drag and drop or paste (Ctrl+V) to upload, output validated before download,
+auto-cleanup of temporary files, JSON audit log.
+
+## Why YOGAN-Toolz
+
+- **Private by design:** your files never leave your machine. No cloud, no API keys,
+  no telemetry, no sign-up.
+- **Real libraries, not wrappers around a web service:** pypdf, pikepdf, PyMuPDF,
+  OCRmyPDF, Pillow, OpenCV and ffmpeg.
+- **Every output checked:** each result is reopened and validated before you can
+  download it.
+- **One command to run:** `docker compose up -d --build`, then open
+  http://localhost:3000.
 
 A document, image and video toolkit. Every tool is an independent vertical — its own page, processor,
 validation, endpoint, and tests — sharing only the file, validation, and
@@ -72,9 +111,11 @@ Two containers, `api` (FastAPI, with tesseract and ghostscript built in) and
 `web` (Next.js), run by one compose file. Nothing to install but Docker.
 
 ```bash
-docker compose up -d --build     # first run, or after code changes
-docker compose up -d             # later
-docker compose down              # stop
+docker compose up -d --build     # start (rebuilds after code changes)
+docker compose up -d             # start, no rebuild
+docker compose down              # stop, files kept in the yogan-data volume
+docker compose down -v           # stop and delete uploads, results and audit log
+docker compose ps                # status
 docker compose logs -f api       # follow the API log
 ```
 
@@ -271,3 +312,23 @@ Interactive docs at http://localhost:8000/docs.
 cd backend  && uv run pytest                     # 364 passed, 1 skipped
 cd frontend && npm run lint && npx tsc --noEmit
 ```
+
+## License and credits
+
+YOGAN-Toolz is released under the [MIT License](LICENSE).
+Copyright (c) 2026 [Ravana Yogan](https://github.com/RavanaYogan).
+
+You are free to use, modify and redistribute it, including commercially, **on the
+condition that the copyright notice and the license text are kept** in every copy or
+substantial portion of the code (that is the MIT License's only requirement).
+
+If you clone, fork or build on this project, please credit it visibly, for example in
+your README or about page:
+
+```markdown
+Based on [YOGAN-Toolz](https://github.com/RavanaYogan/YOGAN-Toolz) by
+[Ravana Yogan](https://github.com/RavanaYogan), MIT License.
+```
+
+Citation metadata is in [CITATION.cff](CITATION.cff), so GitHub shows a
+"Cite this repository" button. A star on the repo helps others find it too.
