@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security issues go through [SECURITY.md](https://github.com/RavanaYogan/YOGAN-Toolz/blob/main/SECURITY.md), not here.**
+        Never attach a confidential document. Reproduce with a dummy file instead.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: Which tool is affected?
+      placeholder: Compress PDF
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Compress PDF
+        2. Upload a 3-page PDF
+        3. Choose "maximum"
+        4. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or API log
+      description: Error shown in the UI, or the relevant lines of `docker compose logs api`. Remove anything sensitive.
+      render: shell
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run it?
+      options:
+        - Docker Compose
+        - ./scripts/start.sh
+        - Manually (uvicorn + next dev)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v1.5 or 1baa09c
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and browser
+      placeholder: Ubuntu 24.04, Firefox 140

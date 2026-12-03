@@ -1,0 +1,42 @@
+name: Feature or tool request
+description: Suggest a new tool or an improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the roadmap in [DOCUMENTATION.md, section 11](https://github.com/RavanaYogan/YOGAN-Toolz/blob/main/DOCUMENTATION.md#11-future-tools) first. It may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task you are trying to get done, and what is missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed tool or change
+      description: Inputs, options and the expected output file.
+    validations:
+      required: true
+  - type: input
+    id: library
+    attributes:
+      label: Library or ffmpeg filter (if known)
+      placeholder: PyMuPDF apply_redactions
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project constraints
+      options:
+        - label: Works fully offline, with no outbound network calls
+          required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - Yes, I will open a PR
+        - Maybe, with some guidance
+        - No
