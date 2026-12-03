@@ -1,21 +1,35 @@
 cff-version: 1.2.0
-message: "If you use or build on YOGAN-Toolz, please credit it as below."
+message: "If you use, fork or build on YOGAN-Toolz, please credit it using the metadata below."
 title: "YOGAN-Toolz: offline PDF, image and video toolkit"
+abstract: >-
+  A self-hosted, privacy-first toolkit with 41 PDF, image, video and file tools
+  (merge, split, compress, OCR, PDF/A, protect and unlock PDFs; resize, upscale,
+  background removal and denoising for images; trim, compress, convert and GIF
+  export for video). Built with FastAPI and Next.js. Files never leave the machine.
 type: software
 authors:
   - given-names: Ravana
     family-names: Yogan
     alias: RavanaYogan
+    website: "https://github.com/RavanaYogan"
 repository-code: "https://github.com/RavanaYogan/YOGAN-Toolz"
+url: "https://github.com/RavanaYogan/YOGAN-Toolz"
 license: MIT
 version: "1.5"
 date-released: "2026-12-03"
 keywords:
   - pdf-tools
-  - image-tools
+  - pdf-converter
+  - ocr
+  - pdfa
+  - image-processing
+  - background-removal
   - video-tools
+  - video-to-gif
+  - ffmpeg
   - offline
   - self-hosted
   - privacy
   - fastapi
   - nextjs
+  - docker
