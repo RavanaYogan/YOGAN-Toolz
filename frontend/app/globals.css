@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
-  Light and hand-drawn. White paper, violet and sky-blue ink. Outlines wobble
-  through the #sketchy SVG filter defined once in the root layout, so every
-  card and icon looks inked by hand while staying a static, cheap paint.
+  Light and hand-drawn. White paper, violet and sky-blue ink. Panels keep a
+  clean outline (a wobble filter breaks up long edges); icon tiles get the
+  hand-inked look through the #sketchy filters in the root layout.
 */
 
 :root {
@@ -103,7 +103,6 @@ body {
   inset: 0;
   border: 1.6px solid var(--line);
   border-radius: inherit;
-  filter: url(#sketchy);
   pointer-events: none;
   transition: border-color 0.15s ease;
 }

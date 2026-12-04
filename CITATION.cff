@@ -15,8 +15,8 @@ authors:
 repository-code: "https://github.com/RavanaYogan/YOGAN-Toolz"
 url: "https://github.com/RavanaYogan/YOGAN-Toolz"
 license: MIT
-version: "1.5"
-date-released: "2026-12-03"
+version: "1.7"
+date-released: "2026-12-04"
 keywords:
   - pdf-tools
   - pdf-converter
