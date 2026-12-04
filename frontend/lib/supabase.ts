@@ -8,7 +8,15 @@ export const supabase: SupabaseClient | null = HOSTED
   ? createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL as string,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string,
-      { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true } },
+      {
+        auth: {
+          flowType: "pkce",
+          persistSession: true,
+          autoRefreshToken: true,
+          // Invite emails arrive as implicit-flow hashes; /auth/confirm takes those itself.
+          detectSessionInUrl: () => false,
+        },
+      },
     )
   : null;
 
