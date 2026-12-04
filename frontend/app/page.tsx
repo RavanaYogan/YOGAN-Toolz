@@ -14,16 +14,10 @@ const POPULAR_SLUGS = [
   "split-pdf",
   "pdf-to-jpg",
   "jpg-to-pdf",
-  "watermark-pdf",
   "protect-pdf",
-  "unlock-pdf",
-  "ocr-pdf",
   "remove-background",
   "compress-image",
-  "video-to-gif",
 ];
-
-const EDIT_SLUGS = ["rotate-pdf", "page-numbers", "watermark-pdf", "crop-pdf", "organize-pdf", "remove-pages"];
 
 const PROMISES = [
   { icon: Gift, label: "100% free, no watermark" },
@@ -128,7 +122,6 @@ function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
 export default function Home() {
   const available = TOOLS.filter((tool) => tool.available);
   const popular = pick(POPULAR_SLUGS);
-  const editTools = pick(EDIT_SLUGS);
 
   const structuredData = [
     {
@@ -260,14 +253,20 @@ export default function Home() {
         <h2 id="edit-pdf" className="text-center text-3xl font-bold tracking-tight">
           Edit PDF online, <span className="scribble">free</span>
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-muted">
-          Rotate pages, number them, stamp a watermark, crop margins, reorder or delete pages.
-          No sign-up fee, no watermark on your output.
+        <p className="mx-auto mt-3 max-w-2xl text-center leading-relaxed text-muted">
+          <Link href="/rotate-pdf" className="text-accent hover:underline">Rotate pages</Link>,{" "}
+          <Link href="/page-numbers" className="text-accent hover:underline">number them</Link>,{" "}
+          <Link href="/watermark-pdf" className="text-accent hover:underline">stamp a watermark</Link>,{" "}
+          <Link href="/crop-pdf" className="text-accent hover:underline">crop margins</Link>,{" "}
+          <Link href="/organize-pdf" className="text-accent hover:underline">reorder</Link> or{" "}
+          <Link href="/remove-pages" className="text-accent hover:underline">delete pages</Link>. No
+          sign-up fee, no watermark on your output.
         </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {editTools.map((tool) => (
-            <ToolLink key={tool.slug} tool={tool} />
-          ))}
+        <div className="mt-6 text-center">
+          <Link href="/pdf" className="btn-ghost inline-flex items-center gap-1.5 px-5 py-2.5 font-medium">
+            All PDF tools
+            <ArrowRight size={16} aria-hidden />
+          </Link>
         </div>
       </section>
 
