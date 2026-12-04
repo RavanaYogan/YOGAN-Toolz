@@ -1,0 +1,56 @@
+# Deploys backend/ to a Hugging Face Space (Docker, free CPU tier) on every push
+# to main that touches it. Skipped until the repository variable HF_SPACE
+# (e.g. "RavanaYogan/yogan-toolz-api") and the secret HF_TOKEN (a write token)
+# are set. Setup: DEPLOY.md, section 2.
+name: Deploy API to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ vars.HF_SPACE != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Assemble the Space
+        run: |
+          mkdir -p "$RUNNER_TEMP/space"
+          rsync -a \
+            --exclude '.venv' --exclude '__pycache__' --exclude '.pytest_cache' \
+            --exclude 'tests' --exclude 'space' --exclude 'fly.toml' \
+            backend/ "$RUNNER_TEMP/space/"
+          cp backend/space/README.md "$RUNNER_TEMP/space/README.md"
+
+      - name: Upload to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          uv run --no-project --with huggingface_hub python - <<'PY'
+          import os
+
+          from huggingface_hub import HfApi
+
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              repo_id=os.environ["HF_SPACE"],
+              repo_type="space",
+              folder_path=os.environ["RUNNER_TEMP"] + "/space",
+              delete_patterns=["*"],
+              commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]} from GitHub",
+          )
+          PY
