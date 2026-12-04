@@ -98,10 +98,10 @@ export default function Header() {
           className="mr-1 flex shrink-0 items-center pl-1 sm:mr-3"
         >
           <Image
-            src="/brand/dokumentz-logo.png"
+            src="/brand/dokumentz-wordmark.png"
             alt={SITE_NAME}
             width={960}
-            height={210}
+            height={189}
             loading="eager"
             className="h-9 w-auto sm:h-11"
           />

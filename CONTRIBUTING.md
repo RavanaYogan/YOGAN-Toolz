@@ -75,4 +75,5 @@ response within a few days. Resolve all review conversations before merge.
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-[MIT License](LICENSE) of this project.
+[Business Source License 1.1](LICENSE) of this project, and that the Licensor
+may also offer them under commercial license terms.
