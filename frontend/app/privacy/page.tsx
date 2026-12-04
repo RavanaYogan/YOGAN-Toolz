@@ -58,7 +58,10 @@ export default function PrivacyPage() {
       <h2>Service providers</h2>
       <ul>
         <li>Supabase: accounts and sign-in.</li>
-        <li>Hugging Face: the servers that process your files.</li>
+        <li>
+          Tailscale: carries the encrypted connection to the server that processes your
+          files, which YOGAN-Toolz runs itself.
+        </li>
         <li>Vercel: hosting of this website.</li>
         <li>Google and GitHub: only if you choose to sign in with them.</li>
       </ul>

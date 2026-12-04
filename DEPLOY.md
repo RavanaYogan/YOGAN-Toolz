@@ -1,18 +1,19 @@
 # Deploying the hosted site
 
-The hosted version runs in three places, all on free tiers (no credit card):
+The hosted version runs in three places, all free (no credit card):
 
 | Part | Service | What it does |
 |---|---|---|
 | Website and UI (Next.js) | Vercel | Public pages, SEO, sign-in screens, the tools |
 | Accounts | Supabase | Google, GitHub and email + password sign-in |
-| API (FastAPI, ffmpeg, tesseract) | Hugging Face Spaces (Docker, free CPU) | Processes files. Every request needs a signed-in user, and each user only sees their own files |
+| API (FastAPI, ffmpeg, tesseract) | Your own PC in Docker, published with Tailscale Funnel | Processes files. Every request needs a signed-in user, and each user only sees their own files |
 
 Self-hosting with `docker compose up` is unaffected: without the settings below
 there is no login and files stay on the machine.
 
 Do the steps in order. Placeholders: `<project-ref>` is your Supabase project id,
-`<hf-user>` your Hugging Face username, `<space>` the Space name, `<site>` your site's domain (for example
+`<api>` the API's public URL from step 2 (for example
+`https://yogan-toolz-api.<tailnet>.ts.net`), `<site>` your site's domain (for example
 `yogan-toolz.vercel.app`, or a custom domain).
 
 ## 1. Supabase (accounts)
@@ -31,10 +32,13 @@ Do the steps in order. Placeholders: `<project-ref>` is your Supabase project id
      Paste the client ID and secret into Supabase.
 4. **Authentication > URL Configuration**:
    - Site URL: `https://<site>`
-   - Redirect URLs: `https://<site>/auth/callback`, `https://<site>/reset-password`,
-     and for local testing `http://localhost:3000/**`.
-5. Email sending: Supabase's built-in sender only allows a few emails per hour, which
-   covers testing but not a public launch. Free fixes, pick one:
+   - Redirect URLs: `https://<site>/**` (covers `/auth/callback`, `/auth/confirm` and
+     `/reset-password`), and for local testing `http://localhost:3000/**`.
+5. Email sending: Supabase's built-in sender only allows 2 emails per hour, and free
+   projects cannot edit the email templates without custom SMTP. The default
+   templates work as they are: invite and reset links land on `/auth/confirm`, which
+   signs the user in and asks for a password. For more than a handful of emails, free
+   fixes, pick one:
    - Make Google and GitHub the main sign-in buttons (they need no email), and keep
      email + password for the few who want it.
    - Plug a free SMTP service into **Authentication > Emails > SMTP Settings**, for
@@ -43,12 +47,53 @@ Do the steps in order. Placeholders: `<project-ref>` is your Supabase project id
 6. Free-tier note: a Supabase free project pauses after 7 days with no activity at all.
    Any sign-in counts as activity; if it does pause, click **Restore** in the dashboard.
 
-## 2. Hugging Face Spaces (API)
+## 2. API on your own PC (Docker + Tailscale Funnel)
 
-Free CPU Spaces give the Docker API 2 vCPUs and 16 GB of RAM at no cost. A Space
-sleeps after 48 hours without requests and wakes on the next one (about 30-60
-seconds). Files are deleted after 15 minutes anyway, so the lack of a persistent
-disk on the free tier does not matter.
+The API runs in Docker on a PC that stays on, and Tailscale Funnel gives it a fixed
+public HTTPS URL without opening router ports. Cost: $0. The site works only while
+the PC is on and online.
+
+1. Build the image: `docker build -t yogan-toolz-api backend`.
+2. Write the settings to a private file, for example `~/.config/yogan-deploy/api.env`
+   (`chmod 600`):
+
+   ```
+   YOGAN_AUTH_REQUIRED=true
+   YOGAN_SUPABASE_URL=https://<project-ref>.supabase.co
+   YOGAN_ENABLE_YOUTUBE=false
+   YOGAN_MAX_UNCHECKED_UPLOAD_BYTES=104857600
+   YOGAN_CORS_ORIGINS=["https://<site>"]
+   YOGAN_ALLOWED_EMAILS=["you@example.com"]
+   YOGAN_DOWNLOAD_TOKEN_SECRET=<output of openssl rand -hex 32>
+   ```
+
+   Add `YOGAN_SUPABASE_JWT_SECRET` only if the project still uses the legacy JWT secret.
+3. Run it, bound to localhost only (Funnel is the public door):
+
+   ```
+   docker run -d --name yogan-toolz-api --restart unless-stopped \
+     -p 127.0.0.1:8010:8000 -v yogan-toolz-hosted-data:/data \
+     --env-file ~/.config/yogan-deploy/api.env yogan-toolz-api:latest
+   ```
+
+4. Install Tailscale (https://tailscale.com/download), then once:
+   `sudo tailscale up --operator=$USER --hostname=yogan-toolz-api`. Open the printed
+   link signed in with the Tailscale account that should own the node.
+5. `tailscale funnel --bg 8010`. The first time it prints a link to enable Funnel on
+   the tailnet: open it with the same Tailscale account (another account shows "node
+   not found"), approve, and run the command again.
+6. Check `https://yogan-toolz-api.<tailnet>.ts.net/health` returns `{"status":"ok"}`.
+   That URL is `<api>`.
+
+Keep it running: Docker and `tailscaled` start at boot and Funnel stays on after a
+restart. Turn off automatic suspend on the PC. After changing `api.env`, remove and
+re-run the container (step 3); after code changes, rebuild the image first.
+
+### Alternative: Hugging Face Spaces
+
+Docker Spaces now need a Hugging Face PRO plan, so this path is no longer free. The
+workflow `.github/workflows/deploy-api.yml` still deploys there when the variable
+`HF_SPACE` is set.
 
 1. Create an account at https://huggingface.co/join.
 2. **New Space** (https://huggingface.co/new-space): name `<space>` (for example
@@ -76,7 +121,7 @@ disk on the free tier does not matter.
 7. Watch the build in the Space's **Logs** tab, then check
    `https://<hf-user>-<space>.hf.space/health` returns `{"status":"ok"}`.
 
-The API URL for the next step is `https://<hf-user>-<space>.hf.space`.
+With this path `<api>` is `https://<hf-user>-<space>.hf.space`.
 
 ## 3. Vercel (website)
 
@@ -86,15 +131,15 @@ The API URL for the next step is `https://<hf-user>-<space>.hf.space`.
 
    | Name | Value |
    |---|---|
-   | `NEXT_PUBLIC_API_BASE` | `https://<hf-user>-<space>.hf.space` |
+   | `NEXT_PUBLIC_API_BASE` | `<api>` |
    | `NEXT_PUBLIC_SITE_URL` | `https://<site>` |
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key |
    | `NEXT_PUBLIC_ENABLE_YOUTUBE` | `false` |
 
 4. Deploy. If the final domain differs from what you used above, update the Supabase
-   URL configuration, the Space variable `YOGAN_CORS_ORIGINS` (the Space restarts by
-   itself) and `NEXT_PUBLIC_SITE_URL` (then redeploy on Vercel).
+   URL configuration, `YOGAN_CORS_ORIGINS` on the API (then restart it) and
+   `NEXT_PUBLIC_SITE_URL` (then redeploy on Vercel).
 
 All `NEXT_PUBLIC_` values are baked in at build time: change one, redeploy.
 
@@ -104,9 +149,10 @@ To open the site to a known list of people first:
 
 1. Supabase **Authentication > Sign In / Providers**: turn off **Allow new users to
    sign up**. Then **Authentication > Users > Invite user** for each address. The
-   invite email signs them in and lets them set a password on `/reset-password`.
-   Invited users can also use Google or GitHub with the same email.
-2. Hugging Face Space variable `YOGAN_ALLOWED_EMAILS`, a JSON list of addresses or
+   invite link opens `/auth/confirm`, which signs them in and sends them to
+   `/reset-password` to choose a password. Invited users can also use Google or
+   GitHub with the same email. The built-in sender allows 2 emails an hour.
+2. API setting `YOGAN_ALLOWED_EMAILS`, a JSON list of addresses or
    whole domains: `["friend@gmail.com", "@yourcompany.com"]`. The API refuses every
    other account with 403, even if sign-up is switched back on by mistake.
 3. Vercel variable `NEXT_PUBLIC_INVITE_ONLY=true`: the site hides "Create account" and
@@ -157,7 +203,7 @@ $0 a month:
 |---|---|---|
 | Vercel Hobby | Free hosting, HTTPS, `*.vercel.app` domain | Non-commercial use only: no ads or paid plans on the site |
 | Supabase Free | 50,000 monthly users | Pauses after 7 days of zero activity; built-in email is rate limited |
-| Hugging Face Spaces CPU basic | 2 vCPU, 16 GB RAM | Sleeps after 48 h idle; first request then waits for wake-up |
+| Your PC + Tailscale Personal | Funnel gives a public HTTPS URL | The site's tools are down whenever the PC is off or offline |
 | GitHub Actions | Free for public repos | |
 
 If traffic outgrows the free API, `backend/fly.toml` is ready for Fly.io (paid,
