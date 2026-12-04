@@ -167,15 +167,6 @@ const ALL_TOOLS: Tool[] = [
     icon: DOODLES["repair-pdf"],
     available: true,
   },
-  {
-    slug: "ocr-pdf",
-    title: "OCR PDF",
-    description: "Convert scanned PDFs into searchable and selectable documents.",
-    category: "Optimize PDF",
-    domain: "pdf",
-    icon: DOODLES["ocr-pdf"],
-    available: true,
-  },
 
 
   // --- Image ---
@@ -310,16 +301,6 @@ const ALL_TOOLS: Tool[] = [
     category: "Convert from PDF",
     domain: "image",
     icon: DOODLES["pdf-to-jpg"],
-    available: true,
-  },
-  {
-    slug: "pdf-to-pdfa",
-    title: "PDF to PDF/A",
-    description:
-      "Transform your PDF to PDF/A, the ISO-standardized version for long-term archiving.",
-    category: "Convert from PDF",
-    domain: "pdf",
-    icon: DOODLES["pdf-to-pdfa"],
     available: true,
   },
 

@@ -5,7 +5,7 @@ import { toolsInDomain } from "@/lib/tools";
 export const metadata = {
   title: "Free PDF Tools Online: Compress, Merge, Split, Edit PDF",
   description:
-    "Free online PDF tools: compress, merge, split, rotate, watermark, OCR, protect, unlock and repair PDF files. No watermark, no ads.",
+    "Free online PDF tools: compress, merge, split, rotate, watermark, protect, unlock and repair PDF files. No watermark, no ads.",
   alternates: { canonical: "/pdf" },
 };
 

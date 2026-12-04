@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     question: `Is ${SITE_NAME} a free alternative to iLovePDF and Smallpdf?`,
-    answer: `Yes. ${SITE_NAME} covers the everyday PDF jobs those services offer (compress, merge, split, convert, OCR, protect, unlock) plus image and video tools, without a paid tier.`,
+    answer: `Yes. ${SITE_NAME} covers the everyday PDF jobs those services offer (compress, merge, split, convert, protect, unlock) plus image and video tools, without a paid tier.`,
   },
   {
     question: "Are my files safe?",
@@ -191,7 +191,7 @@ export default function Home() {
 
         <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-muted">
           Every tool you need to work with PDFs in one place. Compress, merge, split, edit,
-          convert, OCR, protect and unlock PDF files in a few clicks, plus image and video
+          convert, protect and unlock PDF files in a few clicks, plus image and video
           tools. Free, no watermark, no ads.
         </p>
 

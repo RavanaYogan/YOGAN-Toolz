@@ -1,4 +1,4 @@
-"""Add watermark. Library: PyMuPDF.
+"""Add watermark. Libraries: reportlab draws the text, pypdf lays it on.
 
 Stamps text diagonally (or at a chosen angle) across each selected page, with
 adjustable opacity. Drawn as real page content so it survives flattening.
@@ -7,13 +7,17 @@ adjustable opacity. Drawn as real page content so it survives flattening.
 import logging
 from pathlib import Path
 
+from reportlab.pdfgen.canvas import Canvas
+
 from app.processors.base import Outcome, PDFProcessor
+from app.services.overlay_service import open_readable, stamp_pages
 from app.services.page_selection import parse_page_selection
 from app.services.validation_service import ValidationError
 
 logger = logging.getLogger(__name__)
 
 MAX_TEXT_LEN = 120
+FONT = "Helvetica"
 
 
 class WatermarkPDFProcessor(PDFProcessor):
@@ -30,8 +34,6 @@ class WatermarkPDFProcessor(PDFProcessor):
         font_size: int = 48,
         pages: str | None = None,
     ) -> Outcome:
-        import fitz
-
         text = (text or "").strip()
         if not text:
             raise ValidationError("Enter the watermark text.")
@@ -44,35 +46,24 @@ class WatermarkPDFProcessor(PDFProcessor):
         if not 6 <= font_size <= 200:
             raise ValidationError("Font size must be between 6 and 200.")
 
-        doc = fitz.open(input_path)
-        try:
-            if doc.needs_pass:
-                raise ValidationError(
-                    "This PDF is password protected. Unlock it before watermarking."
-                )
-            page_count = doc.page_count
-            targets = (
-                set(parse_page_selection(pages, page_count))
-                if pages
-                else set(range(page_count))
-            )
+        reader = open_readable(input_path, "watermarking")
+        page_count = len(reader.pages)
+        targets = (
+            sorted(set(parse_page_selection(pages, page_count)))
+            if pages
+            else list(range(page_count))
+        )
 
-            for index in targets:
-                page = doc.load_page(index)
-                # morph rotates the text about the page centre.
-                centre = fitz.Point(page.rect.width / 2, page.rect.height / 2)
-                page.insert_text(
-                    fitz.Point(page.rect.width * 0.12, page.rect.height / 2),
-                    text,
-                    fontsize=font_size,
-                    color=(0.5, 0.5, 0.5),
-                    fill_opacity=opacity,
-                    rotate=0,
-                    morph=(centre, fitz.Matrix(rotation)),
-                )
-            doc.save(output_path, garbage=3, deflate=True)
-        finally:
-            doc.close()
+        def draw(canvas: Canvas, width: float, height: float, _ordinal: int) -> None:
+            canvas.setFillColorRGB(0.5, 0.5, 0.5)
+            canvas.setFillAlpha(opacity)
+            canvas.setFont(FONT, font_size)
+            # Rotate about the page centre; positive angles turn counter-clockwise.
+            canvas.translate(width / 2, height / 2)
+            canvas.rotate(rotation)
+            canvas.drawCentredString(0, -font_size * 0.35, text)
+
+        stamp_pages(reader, output_path, targets, draw)
 
         return Outcome(
             expected_pages=page_count,

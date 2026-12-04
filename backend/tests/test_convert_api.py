@@ -79,31 +79,3 @@ def test_bad_dpi_is_422(client, make_pdf):
     )
 
     assert response.status_code == 422
-
-
-def test_pdfa_conversion(client, make_labelled_pdf):
-    stored = _upload(client, make_labelled_pdf("doc.pdf", pages=2))
-
-    response = client.post(
-        "/api/v1/tools/pdf-to-pdfa",
-        json={"file_id": stored["file_id"], "variant": "pdfa-2"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["page_count"] == 2
-    assert body["details"]["Standard"] == "PDF/A-2"
-
-    download = client.get(f"/api/v1/results/{body['result_id']}/download")
-    assert download.headers["content-type"] == "application/pdf"
-
-
-def test_pdfa_bad_variant_is_422(client, make_pdf):
-    stored = _upload(client, make_pdf("doc.pdf", pages=1))
-
-    response = client.post(
-        "/api/v1/tools/pdf-to-pdfa",
-        json={"file_id": stored["file_id"], "variant": "pdfa-7"},
-    )
-
-    assert response.status_code == 422

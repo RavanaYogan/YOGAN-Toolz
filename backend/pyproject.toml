@@ -11,11 +11,14 @@ dependencies = [
     "pydantic-settings>=2.7",
     # PDF page manipulation: merge, split, rotate, extract, page numbers
     "pypdf>=6.0",
-    # Structural PDF work: encryption, decryption, repair, optimization, PDF/A.
+    # Structural PDF work: encryption, decryption, repair, optimization and
+    # image recompression for Compress PDF.
     # Bundles qpdf, so no separate qpdf system package is required.
-    "pikepdf>=10.0",
-    # Rendering: PDF to image, page thumbnails/previews, text extraction, crop
-    "PyMuPDF>=1.25",
+    "pikepdf>=10.10",
+    # Rendering: PDF to image. Google's PDFium engine, Apache-2.0 / BSD-3-Clause.
+    "pypdfium2>=5.0",
+    # Drawing text for Add page numbers and Add watermark, laid onto pages with pypdf.
+    "reportlab>=4.2",
     # Image processing for JPG to PDF, watermark images, and most image tools
     "Pillow>=11.0",
     # Inpainting (Remove watermark), non-local-means denoise, and GrabCut
@@ -25,8 +28,6 @@ dependencies = [
     # Array bridge between Pillow and OpenCV in image_service. Comes in with
     # opencv anyway; declared because the code imports it directly.
     "numpy>=2.0",
-    # OCR pipeline. Needs the tesseract and ghostscript system packages (see RUNBOOK.md).
-    "ocrmypdf>=16.0",
     # Video decode and GIF encode. Ships a static ffmpeg binary, so Video to GIF
     # needs no system package.
     "imageio-ffmpeg>=0.6.0",

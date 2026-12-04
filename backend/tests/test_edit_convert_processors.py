@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from pypdf import PdfReader
+from pypdf import PdfReader, PdfWriter
 
 from app.processors.crop_pdf import CropPDFProcessor
 from app.processors.jpg_to_pdf import JPGToPDFProcessor
@@ -61,17 +61,32 @@ def test_watermark_marks_every_page(make_pdf, tmp_path: Path):
     assert result.details == {"Watermarked": "3 of 3 pages"}
 
 
-def test_watermark_text_is_present_in_output(make_pdf, tmp_path: Path):
-    import fitz
-
+def test_watermark_text_is_present_in_output(make_pdf, tmp_path: Path, page_texts):
     source = make_pdf("doc.pdf", pages=1)
     output = tmp_path / "out.pdf"
 
     watermark.process(output, input_path=source, text="CONFIDENTIAL")
 
-    with fitz.open(output) as doc:
-        assert "CONFIDENTIAL" in doc[0].get_text()
+    texts = page_texts(output)
+    assert "CONFIDENTIAL" in texts[0]
 
+
+
+def test_watermark_on_a_turned_page_keeps_its_visible_size(make_pdf, tmp_path: Path, page_texts):
+    source = make_pdf("doc.pdf", pages=1)
+    reader = PdfReader(source)
+    writer = PdfWriter(clone_from=reader)
+    writer.pages[0].rotate(90)
+    turned = tmp_path / "turned.pdf"
+    writer.write(turned)
+    output = tmp_path / "out.pdf"
+
+    watermark.process(output, input_path=turned, text="CONFIDENTIAL")
+
+    page = PdfReader(output).pages[0]
+    assert page.rotation % 360 == 0
+    assert (float(page.mediabox.width), float(page.mediabox.height)) == (842, 595)
+    assert "CONFIDENTIAL" in page_texts(output)[0]
 
 def test_watermark_only_selected_pages(make_pdf, tmp_path: Path):
     source = make_pdf("doc.pdf", pages=4)
@@ -107,31 +122,27 @@ def test_watermark_rejects_encrypted(make_pdf, tmp_path: Path):
 # --- Page numbers ---
 
 
-def test_page_numbers_are_written(make_pdf, tmp_path: Path):
-    import fitz
-
+def test_page_numbers_are_written(make_pdf, tmp_path: Path, page_texts):
     source = make_pdf("doc.pdf", pages=3)
     output = tmp_path / "out.pdf"
 
     result = numbers.process(output, input_path=source)
 
     assert result.page_count == 3
-    with fitz.open(output) as doc:
-        assert "1" in doc[0].get_text()
-        assert "3" in doc[2].get_text()
+    texts = page_texts(output)
+    assert "1" in texts[0]
+    assert "3" in texts[2]
 
 
-def test_page_numbers_honour_start_number(make_pdf, tmp_path: Path):
-    import fitz
-
+def test_page_numbers_honour_start_number(make_pdf, tmp_path: Path, page_texts):
     source = make_pdf("doc.pdf", pages=2)
     output = tmp_path / "out.pdf"
 
     numbers.process(output, input_path=source, start_number=5)
 
-    with fitz.open(output) as doc:
-        assert "5" in doc[0].get_text()
-        assert "6" in doc[1].get_text()
+    texts = page_texts(output)
+    assert "5" in texts[0]
+    assert "6" in texts[1]
 
 
 @pytest.mark.parametrize(
