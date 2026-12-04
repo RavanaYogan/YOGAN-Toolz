@@ -283,3 +283,54 @@ def test_signing_keys_verify_when_no_legacy_secret(hosted, client, make_pdf, mon
 
     assert _upload(client, make_pdf("doc.pdf"), {"Authorization": f"Bearer {good}"}).status_code == 200
     assert _upload(client, make_pdf("doc.pdf"), {"Authorization": f"Bearer {forged}"}).status_code == 401
+
+
+def _invited_auth(sub: str, email: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {_token(sub, email=email)}"}
+
+
+@pytest.mark.parametrize(
+    ("email", "allowed"),
+    [
+        ("friend@example.com", True),
+        ("Friend@Example.com", True),
+        ("anyone@team.org", True),
+        ("stranger@example.com", False),
+        ("someone@evilteam.org", False),
+        (None, False),
+    ],
+)
+def test_invite_list_matches_addresses_and_domains(monkeypatch, email, allowed):
+    monkeypatch.setattr(settings, "allowed_emails", ["friend@example.com", "@team.org"])
+    assert auth_service.email_allowed(email) is allowed
+
+
+def test_empty_invite_list_lets_everyone_in(monkeypatch):
+    monkeypatch.setattr(settings, "allowed_emails", [])
+    assert auth_service.email_allowed("anyone@anywhere.com")
+    assert auth_service.email_allowed(None)
+
+
+def test_uninvited_account_gets_403(hosted, monkeypatch, client, make_pdf):
+    monkeypatch.setattr(settings, "allowed_emails", ["friend@example.com"])
+
+    refused = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-x", "stranger@example.com"))
+    assert refused.status_code == 403
+    assert "invite" in refused.json()["detail"]
+
+    accepted = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-y", "friend@example.com"))
+    assert accepted.status_code == 200
+
+
+def test_uninvited_account_cannot_download(hosted, monkeypatch, client, make_pdf):
+    owner_headers = _invited_auth("user-y", "friend@example.com")
+    upload = _upload(client, make_pdf("doc.pdf"), owner_headers)
+    result = _rotate(client, upload.json()["file_id"], owner_headers)
+    result_id = result.json()["result_id"]
+
+    monkeypatch.setattr(settings, "allowed_emails", ["friend@example.com"])
+    stranger = client.get(
+        f"/api/v1/results/{result_id}/download",
+        headers=_invited_auth("user-x", "stranger@example.com"),
+    )
+    assert stranger.status_code == 403

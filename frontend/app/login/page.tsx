@@ -8,7 +8,7 @@ import type { Provider } from "@supabase/supabase-js";
 
 import AuthCard, { AUTH_INPUT_CLASS } from "@/components/AuthCard";
 import { useAuth } from "@/lib/auth";
-import { HOSTED } from "@/lib/site";
+import { CONTACT_EMAIL, HOSTED, INVITE_ONLY } from "@/lib/site";
 import { safeNextPath, supabase } from "@/lib/supabase";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -43,7 +43,9 @@ function LoginForm() {
   const { user } = useAuth();
   const next = safeNextPath(params.get("next"));
 
-  const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "signin");
+  const [mode, setMode] = useState<Mode>(
+    params.get("mode") === "signup" && !INVITE_ONLY ? "signup" : "signin",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -123,7 +125,11 @@ function LoginForm() {
     }
   }
 
-  const { title, subtitle } = TITLES[mode];
+  const { title } = TITLES[mode];
+  const subtitle =
+    mode === "signin" && INVITE_ONLY
+      ? "Invite-only for now. Sign in with the email you were invited with."
+      : TITLES[mode].subtitle;
   const submitLabel = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link";
 
   return (
@@ -202,7 +208,18 @@ function LoginForm() {
       </form>
 
       <p className="mt-6 text-center text-sm text-muted">
-        {mode === "signin" && (
+        {mode === "signin" && INVITE_ONLY && (
+          <>
+            No invite yet?{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("YOGAN-Toolz invite request")}`}
+              className="font-medium text-foreground hover:underline"
+            >
+              Request one
+            </a>
+          </>
+        )}
+        {mode === "signin" && !INVITE_ONLY && (
           <>
             New here?{" "}
             <button type="button" onClick={() => switchMode("signup")} className="font-medium text-foreground hover:underline">

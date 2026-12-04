@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     #: Signs short-lived download links. A random one is made at startup when
     #: unset, which only invalidates links that were live during a restart.
     download_token_secret: str | None = None
+    #: Invite-only access in hosted mode. Empty lets every signed-in user in.
+    #: Entries are exact addresses or "@domain.com" for a whole domain, given as
+    #: a JSON list: YOGAN_ALLOWED_EMAILS='["a@x.com", "@team.org"]'.
+    allowed_emails: list[str] = []
 
     model_config = {"env_prefix": "YOGAN_"}
 

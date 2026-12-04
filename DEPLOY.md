@@ -98,6 +98,24 @@ The API URL for the next step is `https://<hf-user>-<space>.hf.space`.
 
 All `NEXT_PUBLIC_` values are baked in at build time: change one, redeploy.
 
+## Invite-only launch
+
+To open the site to a known list of people first:
+
+1. Supabase **Authentication > Sign In / Providers**: turn off **Allow new users to
+   sign up**. Then **Authentication > Users > Invite user** for each address. The
+   invite email signs them in and lets them set a password on `/reset-password`.
+   Invited users can also use Google or GitHub with the same email.
+2. Hugging Face Space variable `YOGAN_ALLOWED_EMAILS`, a JSON list of addresses or
+   whole domains: `["friend@gmail.com", "@yourcompany.com"]`. The API refuses every
+   other account with 403, even if sign-up is switched back on by mistake.
+3. Vercel variable `NEXT_PUBLIC_INVITE_ONLY=true`: the site hides "Create account" and
+   shows "Request an invite" instead. Redeploy after changing it.
+
+To open up later: turn sign-up back on in Supabase, delete `YOGAN_ALLOWED_EMAILS`, set
+`NEXT_PUBLIC_INVITE_ONLY=false` and redeploy. A commercial site (ads, paid plans) also
+needs Vercel Pro, because Hobby is for non-commercial use only.
+
 ## 4. Smoke test
 
 - [ ] `https://<site>` loads, **Sign in** shows in the header.

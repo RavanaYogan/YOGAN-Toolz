@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import LegalPage from "@/components/LegalPage";
-import { SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: `The rules for using ${SITE_NAME}.`,
   alternates: { canonical: "/terms" },
 };
-
-const CONTACT_EMAIL = "p.s.yogan2002@gmail.com";
 
 export default function TermsPage() {
   return (
