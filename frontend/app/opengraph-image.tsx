@@ -26,7 +26,7 @@ export default async function OpengraphImage() {
           color: "#1e1b4b",
         }}
       >
-        <img src={logoSrc} alt="" width={480} height={99} />
+        <img src={logoSrc} alt="" width={480} height={105} />
         <div style={{ marginTop: 24, fontSize: 76, fontWeight: 700, lineHeight: 1.05 }}>
           Free PDF tools online
         </div>
