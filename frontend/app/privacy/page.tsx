@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import LegalPage from "@/components/LegalPage";
-import { RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: `How ${SITE_NAME} handles your account and the files you process.`,
   alternates: { canonical: "/privacy" },
 };
-
-const CONTACT_EMAIL = "p.s.yogan2002@gmail.com";
 
 export default function PrivacyPage() {
   return (

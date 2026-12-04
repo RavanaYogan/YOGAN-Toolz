@@ -32,6 +32,7 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 SIGN_IN_REQUIRED = "Sign in to use this tool."
+NOT_INVITED = "This account does not have access yet. Ask the site owner for an invite."
 TOO_MANY_REQUESTS = "Too many requests. Wait a minute and try again."
 RATE_WINDOW_SECONDS = 60
 
@@ -50,8 +51,31 @@ def _issuer() -> str:
     return f"{(settings.supabase_url or '').rstrip('/')}/auth/v1"
 
 
+class AccessDenied(Exception):
+    """A valid sign-in whose email is not on the invite list."""
+
+
+def email_allowed(email: str | None) -> bool:
+    """True when invites are off, or the email matches an address or @domain entry."""
+    if not settings.allowed_emails:
+        return True
+    if not email:
+        return False
+    email = email.strip().lower()
+    for entry in settings.allowed_emails:
+        entry = entry.strip().lower()
+        if entry.startswith("@") and email.endswith(entry):
+            return True
+        if email == entry:
+            return True
+    return False
+
+
 def verify_access_token(token: str) -> str:
-    """Return the user id in a Supabase access token, or raise jwt.PyJWTError."""
+    """Return the user id in a Supabase access token.
+
+    Raises jwt.PyJWTError for a bad token and AccessDenied for an uninvited email.
+    """
     if settings.supabase_jwt_secret:
         key = settings.supabase_jwt_secret
         algorithms = ["HS256"]
@@ -71,11 +95,13 @@ def verify_access_token(token: str) -> str:
         issuer=_issuer(),
         options={"require": ["exp", "sub"]},
     )
+    if not email_allowed(claims.get("email")):
+        raise AccessDenied(claims["sub"])
     return claims["sub"]
 
 
 def bearer_owner(request: Request) -> str | None:
-    """The user id from a valid Authorization header, or None."""
+    """The user id from a valid Authorization header, or None. Raises AccessDenied."""
     header = request.headers.get("authorization", "")
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer" or not token:
@@ -123,7 +149,14 @@ async def require_user(request: Request) -> None:
         return
 
     # JWKS lookups can hit the network on a key refresh; keep them off the loop.
-    owner = await asyncio.to_thread(bearer_owner, request)
+    try:
+        owner = await asyncio.to_thread(bearer_owner, request)
+    except AccessDenied as denied:
+        logger.warning(
+            "Uninvited account refused",
+            extra={"event": "auth.not_invited", "owner": str(denied)},
+        )
+        raise HTTPException(status_code=403, detail=NOT_INVITED) from denied
     if owner is None:
         raise HTTPException(
             status_code=401,

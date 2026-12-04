@@ -14,5 +14,11 @@ export const HOSTED = Boolean(
 /** Off on the hosted site: downloading from YouTube on a shared server is not ours to offer. */
 export const YOUTUBE_ENABLED = process.env.NEXT_PUBLIC_ENABLE_YOUTUBE !== "false";
 
+/** Invite-only launch: no public sign-up, only invited emails can use the tools. */
+export const INVITE_ONLY = HOSTED && process.env.NEXT_PUBLIC_INVITE_ONLY === "true";
+
+/** Where invite requests and privacy questions go. */
+export const CONTACT_EMAIL = "p.s.yogan2002@gmail.com";
+
 /** Minutes an upload or result lives on the server before it is deleted. */
 export const RETENTION_MINUTES = 15;

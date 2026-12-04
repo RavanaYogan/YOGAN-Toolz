@@ -6,7 +6,9 @@ from fastapi.responses import FileResponse
 from app.config import settings
 from app.logging_config import file_label
 from app.services.auth_service import (
+    NOT_INVITED,
     SIGN_IN_REQUIRED,
+    AccessDenied,
     bearer_owner,
     current_owner,
     verify_download_token,
@@ -45,7 +47,10 @@ def _authorize_download(request: Request, result_id: str, token: str | None) -> 
     Not the shared router dependency: a browser following a download link or
     loading a preview cannot send an Authorization header.
     """
-    owner = bearer_owner(request)
+    try:
+        owner = bearer_owner(request)
+    except AccessDenied as denied:
+        raise HTTPException(status_code=403, detail=NOT_INVITED) from denied
     if owner is None and token:
         result_owner = file_service.result_owner(result_id)
         if verify_download_token(result_id, result_owner, token):
