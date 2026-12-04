@@ -75,5 +75,8 @@ response within a few days. Resolve all review conversations before merge.
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-[Business Source License 1.1](LICENSE) of this project, and that the Licensor
-may also offer them under commercial license terms.
+[MIT License](LICENSE) of this project.
+
+If you build on YOGAN-Toolz in your own fork, keep the copyright notice and credit
+the project visibly (see the README's License section), and please send your
+improvements back here as pull requests.

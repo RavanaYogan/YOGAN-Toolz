@@ -119,7 +119,7 @@ export default function RootLayout({
             {HOSTED && <Link href="/privacy" className="hover:text-foreground">Privacy</Link>}
             {HOSTED && <Link href="/terms" className="hover:text-foreground">Terms</Link>}
             <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="hover:text-foreground">
-              Source on GitHub
+              Open source on GitHub
             </a>
           </nav>
           <p className="mt-3">
@@ -131,7 +131,7 @@ export default function RootLayout({
             <a href="https://github.com/RavanaYogan" className="hover:text-foreground hover:underline">
               Ravana Yogan
             </a>
-            , Business Source License 1.1.
+            , MIT License.
           </p>
         </footer>
       </body>

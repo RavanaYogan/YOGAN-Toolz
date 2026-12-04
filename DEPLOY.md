@@ -98,7 +98,7 @@ workflow `.github/workflows/deploy-api.yml` still deploys there when the variabl
 1. Create an account at https://huggingface.co/join.
 2. **New Space** (https://huggingface.co/new-space): name `<space>` (for example
    `yogan-toolz-api`), SDK **Docker**, template **Blank**, hardware **CPU basic (free)**,
-   visibility **Public**. The code is already public; secrets stay hidden.
+   visibility **Public**. The code is already open source; secrets stay hidden.
 3. In the Space, **Settings > Variables and secrets**:
 
    | Type | Name | Value |
