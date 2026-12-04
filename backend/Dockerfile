@@ -21,7 +21,8 @@ COPY src ./src
 # Uploads, results and the audit log live on the /data volume, owned by a non-root user.
 RUN useradd --create-home app && mkdir /data && chown app:app /data
 ENV YOGAN_WORKSPACE_ROOT=/data/workspace \
-    YOGAN_AUDIT_LOG_FILE=/data/audit.log
+    YOGAN_AUDIT_LOG_FILE=/data/audit.log \
+    YOGAN_SEAT_FILE=/data/seats.json
 USER app
 
 EXPOSE 8000

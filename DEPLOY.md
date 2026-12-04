@@ -158,6 +158,14 @@ To open the site to a known list of people first:
 3. Vercel variable `NEXT_PUBLIC_INVITE_ONLY=true`: the site hides "Create account" and
    shows "Request an invite" instead. Redeploy after changing it.
 
+To also let a limited number of strangers in, first come, first served: turn sign-up
+back on in Supabase and set `YOGAN_OPEN_SEATS=10` and `YOGAN_SEAT_EMAILS=["@gmail.com"]`
+on the API. The first 10 new accounts with a matching email get a seat (kept in
+`/data/seats.json`); later ones get 403. Email sign-ups must confirm their address
+first, so a seat always belongs to the real owner of that email. On Google's OAuth
+consent screen, set the publishing status to **In production**, or only its test users
+can sign in. Free a seat by removing its entry from `seats.json` and restarting the API.
+
 To open up later: turn sign-up back on in Supabase, delete `YOGAN_ALLOWED_EMAILS`, set
 `NEXT_PUBLIC_INVITE_ONLY=false` and redeploy. A commercial site (ads, paid plans) also
 needs Vercel Pro, because Hobby is for non-commercial use only.

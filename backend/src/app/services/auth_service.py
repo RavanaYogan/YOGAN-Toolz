@@ -16,7 +16,9 @@ names the result and its owner.
 import asyncio
 import hashlib
 import hmac
+import json
 import logging
+import os
 import secrets
 import threading
 import time
@@ -55,20 +57,76 @@ class AccessDenied(Exception):
     """A valid sign-in whose email is not on the invite list."""
 
 
-def email_allowed(email: str | None) -> bool:
-    """True when invites are off, or the email matches an address or @domain entry."""
-    if not settings.allowed_emails:
-        return True
-    if not email:
-        return False
+def _email_matches(email: str, entries: list[str]) -> bool:
     email = email.strip().lower()
-    for entry in settings.allowed_emails:
+    for entry in entries:
         entry = entry.strip().lower()
         if entry.startswith("@") and email.endswith(entry):
             return True
         if email == entry:
             return True
     return False
+
+
+def email_allowed(email: str | None) -> bool:
+    """True when invites are off, or the email matches an address or @domain entry."""
+    if not settings.allowed_emails:
+        return True
+    if not email:
+        return False
+    return _email_matches(email, settings.allowed_emails)
+
+
+class SeatRegistry:
+    """Open seats beyond the invite list, first come, first served, kept on disk."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._holders: dict[str, str] | None = None
+
+    def _load(self) -> dict[str, str]:
+        if self._holders is None:
+            try:
+                self._holders = json.loads(settings.seat_file.read_text())
+            except FileNotFoundError:
+                self._holders = {}
+        return self._holders
+
+    def _save(self, holders: dict[str, str]) -> None:
+        settings.seat_file.parent.mkdir(parents=True, exist_ok=True)
+        staging = settings.seat_file.with_suffix(".tmp")
+        descriptor = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, "w") as handle:
+            json.dump(holders, handle, indent=1)
+        os.replace(staging, settings.seat_file)
+
+    def admit(self, owner: str, email: str | None) -> bool:
+        """True when this user holds a seat, or takes one of those still free."""
+        if settings.open_seats <= 0 or not email:
+            return False
+        if settings.seat_emails and not _email_matches(email, settings.seat_emails):
+            return False
+        with self._lock:
+            holders = self._load()
+            if owner in holders:
+                return True
+            if len(holders) >= settings.open_seats:
+                return False
+            holders = {**holders, owner: email.strip().lower()}
+            self._save(holders)
+            self._holders = holders
+        logger.info(
+            "Open seat taken",
+            extra={"event": "auth.seat_taken", "owner": owner, "seats_used": len(holders)},
+        )
+        return True
+
+    def reset(self) -> None:
+        with self._lock:
+            self._holders = None
+
+
+seat_registry = SeatRegistry()
 
 
 def verify_access_token(token: str) -> str:
@@ -95,7 +153,8 @@ def verify_access_token(token: str) -> str:
         issuer=_issuer(),
         options={"require": ["exp", "sub"]},
     )
-    if not email_allowed(claims.get("email")):
+    email = claims.get("email")
+    if not email_allowed(email) and not seat_registry.admit(claims["sub"], email):
         raise AccessDenied(claims["sub"])
     return claims["sub"]
 
