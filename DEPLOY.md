@@ -196,6 +196,9 @@ off-site signals:
    submit `https://<site>/sitemap.xml`. Use "Request indexing" for `/`,
    `/compress-pdf`, `/merge-pdf`.
 3. **Bing Webmaster Tools**: import from Search Console (also feeds DuckDuckGo).
+   Bing, Yandex and others also accept IndexNow pings with the key file in
+   `frontend/public/<key>.txt`: POST the sitemap URLs to `https://api.indexnow.org/indexnow`
+   after a deploy that adds or changes pages.
 4. **Links**: set the GitHub repo homepage to the site; list it on AlternativeTo as
    an alternative to iLovePDF and Smallpdf; post on Product Hunt, Reddit
    (r/opensource, r/selfhosted) and dev.to.
