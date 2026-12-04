@@ -16,10 +16,8 @@ const SEARCH_TITLES: Record<string, string> = {
   "extract-pages": "Extract Pages from PDF Online Free",
   "organize-pdf": "Organize PDF Pages Online: Reorder and Sort",
   "repair-pdf": "Repair PDF Online Free: Fix Corrupted PDF",
-  "ocr-pdf": "OCR PDF Online Free: Make Scanned PDF Searchable",
   "jpg-to-pdf": "JPG to PDF Converter Online Free",
   "pdf-to-jpg": "PDF to JPG Converter Online Free",
-  "pdf-to-pdfa": "PDF to PDF/A Converter Online Free",
   "rotate-pdf": "Rotate PDF Online Free: Turn PDF Pages",
   "page-numbers": "Add Page Numbers to PDF Online Free",
   "watermark-pdf": "Add Watermark to PDF Online Free",
@@ -59,7 +57,6 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "split-pdf": ["split pdf", "separate pdf pages", "pdf splitter"],
   "jpg-to-pdf": ["jpg to pdf", "image to pdf", "png to pdf", "photo to pdf"],
   "pdf-to-jpg": ["pdf to jpg", "pdf to image", "pdf to png", "convert pdf to jpg"],
-  "ocr-pdf": ["ocr pdf", "scanned pdf to text", "searchable pdf"],
   "unlock-pdf": ["unlock pdf", "remove pdf password", "pdf password remover"],
   "protect-pdf": ["protect pdf", "password protect pdf", "encrypt pdf", "lock pdf"],
   "watermark-pdf": ["edit pdf", "add watermark to pdf", "pdf watermark"],
@@ -74,7 +71,6 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "remove-pages": ["edit pdf", "delete pdf pages", "remove pages from pdf"],
   "extract-pages": ["extract pdf pages", "save pdf pages separately"],
   "repair-pdf": ["repair pdf", "fix corrupted pdf", "recover pdf"],
-  "pdf-to-pdfa": ["pdf to pdf/a", "pdf/a converter", "archive pdf"],
   "resize-image": ["resize image", "change image size", "image resizer", "resize photo"],
   "convert-image": ["convert image", "png to jpg", "jpg to png", "webp to jpg"],
   "crop-image": ["crop image", "crop photo online", "image cropper"],
@@ -89,10 +85,8 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
 
 /** "How to ..." wording for tools whose name is not already a verb phrase. */
 const HOW_TO: Record<string, string> = {
-  "ocr-pdf": "make a scanned PDF searchable",
   "jpg-to-pdf": "convert JPG to PDF",
   "pdf-to-jpg": "convert PDF to JPG",
-  "pdf-to-pdfa": "convert PDF to PDF/A",
   "rotate-flip-image": "rotate and flip an image",
   "auto-enhance": "enhance a photo",
   "youtube-download": "download a YouTube video",

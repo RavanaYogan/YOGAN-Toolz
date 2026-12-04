@@ -26,7 +26,7 @@ const caveat = Caveat({
 
 const DEFAULT_TITLE = "Free PDF Tools Online: Compress, Merge, Edit and Convert PDF";
 const DEFAULT_DESCRIPTION =
-  "41 free online tools to compress, merge, split, edit, convert, OCR, protect and unlock PDFs, plus image and video tools. No watermark, no ads, private by design.";
+  "39 free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image and video tools. No watermark, no ads, private by design.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

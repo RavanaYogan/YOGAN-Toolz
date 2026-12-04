@@ -3,9 +3,8 @@
 from fastapi import APIRouter
 
 from app.processors.pdf_to_image import FORMATS, pdf_to_image_processor
-from app.processors.pdf_to_pdfa import pdf_to_pdfa_processor
 from app.schemas.common import ProcessResponse
-from app.schemas.convert import PDFToImageRequest, PDFToPDFARequest
+from app.schemas.convert import PDFToImageRequest
 from app.services.file_service import file_service
 from app.services.page_selection import parse_page_selection
 from app.services.tool_service import run_tool
@@ -35,15 +34,4 @@ def pdf_to_image(request: PDFToImageRequest) -> ProcessResponse:
         dpi=request.dpi,
         quality=request.quality,
         pages=request.pages,
-    )
-
-
-@router.post("/pdf-to-pdfa", response_model=ProcessResponse)
-def pdf_to_pdfa(request: PDFToPDFARequest) -> ProcessResponse:
-    stored = file_service.get_upload(request.file_id)
-    return run_tool(
-        pdf_to_pdfa_processor,
-        f"{stored.path.stem}_pdfa.pdf",
-        input_path=stored.path,
-        variant=request.variant,
     )

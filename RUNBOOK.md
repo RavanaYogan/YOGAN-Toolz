@@ -13,8 +13,6 @@ else is: there is no database, no message broker, no cloud account, no API key.
 | uv | 0.12 | backend deps and venv | `uv --version` |
 | Node.js | 24 (>= 20.9 required by Next 16) | frontend | `node -v` |
 | npm | 11 (ships with Node) | frontend deps | `npm -v` |
-| tesseract | 5.3 | OCR PDF only | `tesseract --version` |
-| ghostscript | 10.x | OCR PDF, PDF to PDF/A only | `gs --version` |
 
 Install uv if it is missing (it also fetches a matching Python for you, so a box
 without 3.12 still works):
@@ -23,19 +21,9 @@ without 3.12 still works):
 curl -LsSf https://astral.sh/uv/install.sh | sh     # or: pipx install uv
 ```
 
-Install the two system packages — needed by 2 of the 38 tools, so the other 36
-work without them:
-
-```bash
-sudo ./scripts/install-system-deps.sh   # Debian/Ubuntu
-```
-
-That script installs `tesseract-ocr`, `tesseract-ocr-eng`, `ghostscript` and
-`qpdf`. For OCR in other languages, add the matching data package
-(`tesseract-ocr-fra`, `-deu`, ...) — the language code sent by the UI must have
-one installed or OCR fails. `qpdf` is the CLI only, for manual debugging:
-`pikepdf` bundles `libqpdf`, so encrypt, unlock, repair and compress work
-without it.
+**No system packages are needed.** Every PDF library ships as a wheel:
+`pikepdf` bundles `libqpdf` and `pypdfium2` bundles PDFium, so protect, unlock,
+repair, compress and PDF to JPG all work on a bare machine.
 
 **Do not install a system ffmpeg.** Every video tool, and the muxing step of
 YouTube download, uses the static binary inside the `imageio-ffmpeg` wheel,
@@ -45,11 +33,6 @@ which is what the tests run against. A system copy is ignored.
 use `opencv-python-headless`, whose wheel bundles its own libraries and needs no
 `libgl1`/`libglib2.0` GUI packages. That is why the headless build is pinned
 rather than `opencv-python`.
-
-On non-Debian systems install the equivalents by hand: Fedora
-`sudo dnf install tesseract tesseract-langpack-eng ghostscript qpdf`, Arch
-`sudo pacman -S tesseract tesseract-data-eng ghostscript qpdf`, macOS
-`brew install tesseract ghostscript qpdf`.
 
 ### What gets installed for you
 
@@ -62,19 +45,19 @@ Backend (`backend/pyproject.toml`, pinned by `backend/uv.lock`):
 |---|---|
 | `fastapi`, `uvicorn[standard]`, `python-multipart` | the HTTP API and file uploads |
 | `pydantic-settings` | the `YOGAN_`-prefixed configuration |
-| `pypdf` | merge, split, rotate, remove/extract/organize pages |
-| `pikepdf` | protect, unlock, repair, compression structure (bundles libqpdf) |
-| `PyMuPDF` | rendering: PDF to JPG, crop, watermark placement |
-| `Pillow` | image encode/decode, JPG to PDF, GIF output checks |
-| `ocrmypdf` | OCR PDF and PDF to PDF/A (calls tesseract and ghostscript) |
+| `pypdf` | merge, split, rotate, crop, remove/extract/organize pages; lays the page number and watermark overlays onto pages |
+| `pikepdf` | protect, unlock, repair, Compress PDF structure and in-place image replacement (bundles libqpdf) |
+| `pypdfium2` | rendering: PDF to JPG (Google PDFium, Apache-2.0 / BSD-3-Clause) |
+| `reportlab` | draws the overlays for Add page numbers and Add watermark |
+| `Pillow` | image encode/decode, JPG to PDF, PDF to JPG encoding, Compress PDF JPEG re-encoding, GIF output checks |
 | `imageio-ffmpeg` | the eleven video tools and the YouTube mux; bundles a static ffmpeg 7.x |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening; bundles its own libs, no system package |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service`. Arrives with opencv anyway; declared because the code imports it directly |
 | `yt-dlp` | YouTube download, the one networked tool (section 13) |
 | `pytest`, `httpx` | dev group: test runner and the API test client |
 
-Everything else in `uv.lock` is transitive — `pydantic`, `starlette`, `pdfminer.six`,
-`img2pdf` and friends arrive through the packages above. Do not install any of
+Everything else in `uv.lock` is transitive - `pydantic`, `starlette` and friends
+arrive through the packages above. Do not install any of
 them by hand.
 
 Frontend (`frontend/package.json`, pinned by `frontend/package-lock.json`):
@@ -127,14 +110,10 @@ document processing — is fully offline.
 ### Verify the install before trusting it
 
 ```bash
-cd backend  && uv run pytest -q                 # expect: 364 passed, 1 skipped
+cd backend  && uv run pytest -q                 # expect: 413 passed, 1 skipped
 cd ../frontend && npx tsc --noEmit && npm run build
 curl -s localhost:8000/health                   # expect: {"status":"ok"}
 ```
-
-The suite is not gated on the system packages: if tesseract or ghostscript is
-missing, the OCR and PDF/A tests **fail** rather than skip. That is the signal to
-rerun `scripts/install-system-deps.sh`.
 
 ## 3. Run locally
 
@@ -205,7 +184,7 @@ Abandoned files still expire on schedule.
 ## 5. Tests
 
 ```bash
-cd backend  && uv run pytest                 # 364 processor + API tests, 1 skipped (networked YouTube test)
+cd backend  && uv run pytest                 # 413 processor + API tests pass, 1 skipped (networked YouTube test)
 cd frontend && npm run lint && npx tsc --noEmit
 cd frontend && npm run build                 # catches build-only failures
 ```
@@ -242,29 +221,24 @@ output validation, so a file that plays is the proof.
 
 ## 7. Moving the project to another machine
 
-The repo is the whole product. Copy it, install four things, run two package
+The repo is the whole product. Copy it, install three things, run two package
 managers, start it. No database to migrate, no config file to hand-edit, no
 secrets to provision: settings are env vars with working defaults (section 4),
 so an untouched machine runs correctly.
 
 ### 7.1 What the target machine needs before the code arrives
 
-Install these four by hand. Nothing else is a prerequisite.
+Install these three by hand. Nothing else is a prerequisite.
 
 | Install | How | Needed for |
 |---|---|---|
 | **uv** (0.12+) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` — or `pipx install uv` | every backend dependency, and the venv itself |
 | **Python 3.12+** | not a separate step: `uv sync` downloads a matching interpreter if the box has none | the backend |
 | **Node.js 20.9+ / npm** | `nvm install 24`, or the distro package | the frontend |
-| **tesseract + ghostscript** | `sudo ./scripts/install-system-deps.sh` (Debian/Ubuntu) | OCR PDF and PDF to PDF/A **only**. Skip it and the other 36 tools still work |
 
-Non-Debian equivalents of that last one: Fedora
-`sudo dnf install tesseract tesseract-langpack-eng ghostscript qpdf`, Arch
-`sudo pacman -S tesseract tesseract-data-eng ghostscript qpdf`, macOS
-`brew install tesseract ghostscript qpdf`.
-
-Explicitly **not** needed: ffmpeg, OpenCV, qpdf (`pikepdf` bundles `libqpdf`;
-the CLI is for manual debugging only), any database, any broker, any API key.
+Explicitly **not** needed: any system package at all. That covers ffmpeg,
+OpenCV, qpdf (`pikepdf` bundles `libqpdf`) and PDFium (`pypdfium2` bundles it),
+plus any database, any broker, any API key.
 
 ### 7.2 Everything uv installs, and why
 
@@ -279,13 +253,13 @@ you know what landed on the box.
 | `uvicorn[standard]` | the ASGI server that runs it |
 | `python-multipart` | multipart file uploads |
 | `pydantic-settings` | the `YOGAN_`-prefixed configuration |
-| `pypdf` | merge, split, rotate, remove/extract/organize pages, page numbers |
-| `pikepdf` | protect, unlock, repair, compression structure — bundles `libqpdf` |
-| `PyMuPDF` | PDF to JPG, crop, watermark placement, thumbnails |
-| `Pillow` | image encode/decode; JPG to PDF and the Pillow-backed image tools |
+| `pypdf` | merge, split, rotate, crop, remove/extract/organize pages; merges the page number and watermark overlays |
+| `pikepdf` | protect, unlock, repair, Compress PDF structure and image replacement - bundles `libqpdf` |
+| `pypdfium2` | PDF to JPG rendering - bundles Google's PDFium (Apache-2.0 / BSD-3-Clause) |
+| `reportlab` | draws the page number and watermark overlays |
+| `Pillow` | image encode/decode; JPG to PDF, PDF to JPG encoding, Compress PDF re-encoding and the Pillow-backed image tools |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service` |
-| `ocrmypdf` | OCR PDF and PDF to PDF/A — the only packages that shell out to system binaries |
 | `imageio-ffmpeg` | all eleven video tools, plus the YouTube mux. Ships a static ffmpeg 7.x |
 | `yt-dlp` | YouTube download (section 13) |
 | `pytest`, `httpx` | dev group, installed by default: the test suite and its API client |
@@ -343,19 +317,14 @@ zip -r YOGAN-toolz.zip YOGAN-Toolz \
 ```bash
 unzip YOGAN-toolz.zip && cd YOGAN-Toolz     # or: cd ~/YOGAN-Toolz after rsync
 
-sudo ./scripts/install-system-deps.sh       # only if OCR / PDF-A are wanted
 cd backend && uv sync                       # builds .venv, installs the 7.2 list
 cd ../frontend && npm ci                    # installs exactly what the lockfile pins
 cd ..
 
-cd backend && uv run pytest -q               # expect: 364 passed, 1 skipped
+cd backend && uv run pytest -q               # expect: 413 passed, 1 skipped
 cd ../frontend && npx tsc --noEmit && npm run build
 cd .. && ./scripts/start.sh                  # http://localhost:3000
 ```
-
-If the test run reports failures in the OCR or PDF/A tests and nothing else, the
-system packages are missing: rerun `scripts/install-system-deps.sh`. The suite
-does not skip those, by design.
 
 ### 7.5 Network
 
@@ -392,12 +361,12 @@ Pick the mature library for the operation rather than forcing everything through
 
 | Operation | Library |
 |---|---|
-| Merge, Split, Rotate, Remove/Extract/Organize pages | `pypdf` |
-| Protect, Unlock, Repair, compression structure | `pikepdf` |
-| PDF to JPG, image recompression, thumbnails | `PyMuPDF` |
+| Merge, Split, Rotate, Crop, Remove/Extract/Organize pages | `pypdf` |
+| Protect, Unlock, Repair | `pikepdf` |
+| Compress PDF | `pikepdf` (lossless qpdf structure pass); balanced/maximum also downsample 8-bit RGB/grey images to JPEG with `Pillow`, written back in place via `pikepdf` |
+| PDF to JPG | `pypdfium2` renders (behind a module-level lock: PDFium is not thread-safe), `Pillow` encodes JPG/PNG/WEBP |
+| Add page numbers, Add watermark | `reportlab` draws a one-page overlay per target page, `pypdf` merges it on, via the shared `overlay_service` |
 | Image encoding (WEBP) | `Pillow` |
-| OCR PDF | `ocrmypdf` + tesseract |
-| PDF to PDF/A | `ocrmypdf` + ghostscript, OCR disabled |
 | Video to GIF | `imageio-ffmpeg` (bundled static ffmpeg), two-pass palette |
 | Trim, Compress, Convert, Extract audio, Merge, Rotate, Crop, Reverse, Speed control (video) | `imageio-ffmpeg` (bundled static ffmpeg), via the shared `ffmpeg_service` runner |
 | Resize, Compress, Convert, Crop, Rotate & flip (image) | `Pillow`, via the shared `image_service` load/save helpers |
@@ -438,8 +407,6 @@ Do not add a dependency if one already present handles the operation reliably.
 | `No 'pyproject.toml' found` from `uv sync` | run from the repo root | run it from `backend/` |
 | npm install fails on an engine check | Node older than 20.9 | install Node 20.9+ (24 is what this was tested on) |
 | Build fails fetching fonts | no network on first build | see section 2: `next/font/google` downloads Geist once |
-| `OCR is unavailable: tesseract or ghostscript is not installed.` | system packages missing | `sudo ./scripts/install-system-deps.sh` |
-| OCR fails only for one language | that language pack is missing | `sudo apt-get install tesseract-ocr-<lang>` |
 | Backend imports fail after a `git pull` | new dependency in the lockfile | `cd backend && uv sync` |
 | Frontend behaves oddly after a pull | stale build output or deps | `rm -rf frontend/.next && npm ci` |
 | `KeyError: "Attempt to overwrite 'filename' in LogRecord"` | reserved key in `extra=` | rename the key |
@@ -450,7 +417,6 @@ Do not add a dependency if one already present handles the operation reliably.
 | Port 3000 taken by another project | e.g. a Grafana container | run the web half on another port and add that origin to `YOGAN_CORS_ORIGINS` |
 | Uploads fail but the page loads | same: the API is down, the UI is not | the UI is static; it needs the API on :8000 |
 | `ModuleNotFoundError: app` | running uvicorn without `--app-dir src` | add the flag |
-| OCR or PDF/A fails on a dependency | system package missing | `sudo ./scripts/install-system-deps.sh` |
 | Frontend can't reach API | wrong base URL | set `NEXT_PUBLIC_API_BASE` |
 | Stale page after a code change | an old dev server still holds :3000 | `ss -ltnp \| grep :3000`, then kill that PID |
 | Ctrl+V does nothing on an upload page | focus is in a field, the file type is not accepted, or the browser blocks folder paste | click the page body first, paste a supported file, or drag and drop |
@@ -489,10 +455,12 @@ the formatter scrubs any key named password/secret/token as a backstop.
 
 ## 12. Current status
 
-38 tools, all working end-to-end. The catalog is closed: every card does
+39 tools, all working end-to-end. The catalog is closed: every card does
 something. Office conversions, Scan to PDF, and the LLM tools (AI Summarizer,
 Translate) were removed — the last two because they would have sent documents to
-a third-party API.
+a third-party API. OCR PDF and PDF to PDF/A were removed later, along with the
+AGPL dependencies and system packages they relied on; their old URLs redirect to
+`/pdf`.
 
 | Tool | Verified behaviour |
 |---|---|
@@ -501,11 +469,9 @@ a third-party API.
 | Remove pages | removing 2-4 of 8 leaves pages 1, 5, 6, 7, 8 |
 | Extract pages | "1, 5-6" yields exactly those three pages |
 | Organize PDF | drag-reorder and delete, verified by page labels |
-| Compress PDF | 57 KB scan -> 37 KB (34.8%) at maximum |
+| Compress PDF | 6.2 MB two-page 300 DPI scan -> 434 KB (93.2%) at balanced, 92 KB (98.6%) at maximum |
 | Repair PDF | chopped xref table -> all 8 pages recovered |
-| OCR PDF | image-only scan becomes searchable ("" -> "INVOICE 2026") |
 | PDF to JPG | 1 page -> bare image; many -> ZIP; 300 DPI -> 2480x3509 px |
-| PDF to PDF/A | output carries pdfaid part=2 conformance=B; text preserved |
 | Rotate PDF | /Rotate set per page; two 90 turns accumulate to 180 |
 | Protect PDF | AES-256 verified (bits=256, aesv3, R=6); wrong password refused |
 | Unlock PDF | encryption removed, pages intact; wrong password rejected |

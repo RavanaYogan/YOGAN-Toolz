@@ -1,6 +1,6 @@
 # Dokumentz: the complete tool reference
 
-38 tools across three hubs: **PDF**, **Images**, **Videos**. No cloud, no API
+39 tools across three hubs: **PDF**, **Images**, **Videos**. No cloud, no API
 keys, no telemetry, no account — the files you process never leave the computer
 they were opened on.
 
@@ -19,7 +19,7 @@ Served at `/TOOLS.md` while the app is running.
 ## How every tool behaves
 
 These hold across the whole catalog, so they are stated once rather than
-repeated in all 38 entries.
+repeated in all 39 entries.
 
 - **The output is always verified.** Every result is reopened and checked
   before you are told it worked — a PDF must parse, an image must decode, a
@@ -44,7 +44,7 @@ repeated in all 38 entries.
 
 ---
 
-## PDF tools (17)
+## PDF tools (15)
 
 ### Organize
 
@@ -60,9 +60,8 @@ repeated in all 38 entries.
 
 | Tool | What it does | Options |
 |---|---|---|
-| **Compress PDF** | Reduces file size by recompressing the images inside and tidying the document structure. Text stays sharp because it is never rasterised. | Level: low / balanced / maximum |
+| **Compress PDF** | Reduces file size by tidying the document structure losslessly. Balanced and maximum also shrink high-resolution photos and scans inside (balanced: above 200 DPI down to 150; maximum: above 120 DPI down to 96) and re-save them as JPEG. Plain colour and greyscale pictures are the ones touched; CMYK, indexed and specially encoded images are left as they are, and transparency is kept. Text stays sharp because it is never rasterised. | Level: low / balanced / maximum |
 | **Repair PDF** | Recovers a damaged or corrupt PDF — a chopped cross-reference table, a truncated download. The only tool that accepts a file which fails the normal readable-PDF check, since that is the whole reason it needs repairing. | — |
-| **OCR PDF** | Makes a scanned, image-only PDF searchable by adding an invisible text layer under the picture. The page looks identical; the text becomes selectable. Needs the `tesseract` system package. | Language (`eng`, `fra`, `deu`, …), force re-OCR, deskew |
 
 ### Convert
 
@@ -70,7 +69,6 @@ repeated in all 38 entries.
 |---|---|---|
 | **JPG to PDF** | Lays images out as PDF pages, one per image. Honours EXIF rotation, so phone photos are not sideways. | 1–100 images, page size (auto/A4/Letter), orientation, margin |
 | **PDF to JPG** | Renders each page to a raster image. One page comes back as a bare image; several come back zipped. | Format (JPG/PNG/WEBP), DPI 20–600, quality, page range |
-| **PDF to PDF/A** | Converts to the ISO-standardised archival format, which embeds everything needed to render the file identically decades from now. Needs `ghostscript`. | Variant: PDF/A-1, PDF/A-2, PDF/A-3 |
 
 ### Edit
 
@@ -158,6 +156,10 @@ aspirational. Three things were removed rather than shipped:
 - **Office conversions** and **Scan to PDF**, which needed a headless office
   suite and scanner drivers respectively — neither of which could be made to
   work reliably offline on every machine.
+
+**OCR PDF** and **PDF to PDF/A** shipped once and have since been retired. They
+depended on AGPL-licensed components and system packages that every other tool
+manages without. Old links to them now open the PDF hub.
 
 ## Known limits, stated plainly
 

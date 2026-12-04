@@ -68,9 +68,7 @@ def test_watermark_empty_text_is_422(client, make_pdf):
     assert response.status_code == 422
 
 
-def test_page_numbers_roundtrip(client, make_pdf, tmp_path: Path):
-    import fitz
-
+def test_page_numbers_roundtrip(client, make_pdf, tmp_path: Path, page_texts):
     stored = _upload(client, make_pdf("doc.pdf", pages=3))
 
     body = client.post(
@@ -81,8 +79,8 @@ def test_page_numbers_roundtrip(client, make_pdf, tmp_path: Path):
     assert body["page_count"] == 3
     saved = tmp_path / "n.pdf"
     saved.write_bytes(client.get(f"/api/v1/results/{body['result_id']}/download").content)
-    with fitz.open(saved) as doc:
-        assert "1" in doc[0].get_text()
+    texts = page_texts(saved)
+    assert "1" in texts[0]
 
 
 def test_page_numbers_bad_position_is_422(client, make_pdf):
