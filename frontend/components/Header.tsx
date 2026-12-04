@@ -101,9 +101,9 @@ export default function Header() {
             src="/brand/dokumentz-logo.png"
             alt={SITE_NAME}
             width={960}
-            height={198}
+            height={210}
             loading="eager"
-            className="h-8 w-auto sm:h-9"
+            className="h-9 w-auto sm:h-11"
           />
         </Link>
 

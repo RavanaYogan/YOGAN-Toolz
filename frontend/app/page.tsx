@@ -172,7 +172,7 @@ export default function Home() {
           src="/brand/dokumentz-logo.png"
           alt={`${SITE_NAME} logo`}
           width={960}
-          height={198}
+          height={210}
           preload
           className="mx-auto mb-8 h-auto w-72 sm:w-[26rem]"
         />
