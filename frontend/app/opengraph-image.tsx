@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { ImageResponse } from "next/og";
 
 export const alt = "Dokumentz: free online PDF, image and video tools";
@@ -5,7 +8,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /** The link preview card for every page that has no image of its own. */
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const logo = await readFile(join(process.cwd(), "public/brand/dokumentz-logo.png"));
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -20,7 +26,7 @@ export default function OpengraphImage() {
           color: "#1e1b4b",
         }}
       >
-        <div style={{ fontSize: 34, color: "#7c3aed", letterSpacing: 4, fontWeight: 700 }}>DOKUMENTZ</div>
+        <img src={logoSrc} alt="" width={480} height={99} />
         <div style={{ marginTop: 24, fontSize: 76, fontWeight: 700, lineHeight: 1.05 }}>
           Free PDF tools online
         </div>

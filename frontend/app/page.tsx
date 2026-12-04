@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Cpu, Gift, ShieldCheck, Zap } from "lucide-react";
 
@@ -140,6 +141,14 @@ export default function Home() {
     },
     {
       "@context": "https://schema.org",
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: absoluteUrl("/"),
+      logo: absoluteUrl("/brand/dokumentz-mark.png"),
+      sameAs: ["https://github.com/RavanaYogan/YOGAN-Toolz"],
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "WebApplication",
       name: SITE_NAME,
       url: absoluteUrl("/"),
@@ -166,6 +175,14 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 
       <section className="rise text-center">
+        <Image
+          src="/brand/dokumentz-logo.png"
+          alt={`${SITE_NAME} logo`}
+          width={960}
+          height={198}
+          preload
+          className="mx-auto mb-8 h-auto w-72 sm:w-[26rem]"
+        />
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
           {available.length} free tools, all working end-to-end

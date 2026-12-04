@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 import AccountMenu from "@/components/AccountMenu";
-import { HOSTED } from "@/lib/site";
+import { HOSTED, SITE_NAME } from "@/lib/site";
 import { DOMAINS, DOMAIN_META, TOOLS_BY_CATEGORY, tileStyle } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
@@ -93,16 +94,17 @@ export default function Header() {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="mr-1 flex shrink-0 items-center gap-2 whitespace-nowrap pl-1 text-base font-bold tracking-tight sm:mr-3 sm:text-lg"
+          aria-label={`${SITE_NAME} home`}
+          className="mr-1 flex shrink-0 items-center pl-1 sm:mr-3"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- the site mark, a tiny static SVG. */}
-          <img src="/icon.svg" alt="" width={30} height={30} className="h-[30px] w-[30px] -rotate-3" />
-          <span>
-            Dokument
-            <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">
-              z
-            </span>
-          </span>
+          <Image
+            src="/brand/dokumentz-logo.png"
+            alt={SITE_NAME}
+            width={960}
+            height={198}
+            loading="eager"
+            className="h-8 w-auto sm:h-9"
+          />
         </Link>
 
         {DOMAINS.map((domain) => {
