@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+
+import { HOSTED, RETENTION_MINUTES, SITE_NAME, SITE_URL } from "@/lib/site";
+import { TOOLS } from "@/lib/tools";
+import type { Tool } from "@/lib/tools";
+
+/**
+ * Search titles for the tools people actually search for. Each leads with the
+ * exact query ("compress pdf") and stays under ~60 characters so Google shows it whole.
+ */
+const SEARCH_TITLES: Record<string, string> = {
+  "compress-pdf": "Compress PDF Online Free: Reduce PDF File Size",
+  "merge-pdf": "Merge PDF Online Free: Combine PDF Files",
+  "split-pdf": "Split PDF Online Free: Separate PDF Pages",
+  "remove-pages": "Delete PDF Pages Online Free",
+  "extract-pages": "Extract Pages from PDF Online Free",
+  "organize-pdf": "Organize PDF Pages Online: Reorder and Sort",
+  "repair-pdf": "Repair PDF Online Free: Fix Corrupted PDF",
+  "ocr-pdf": "OCR PDF Online Free: Make Scanned PDF Searchable",
+  "jpg-to-pdf": "JPG to PDF Converter Online Free",
+  "pdf-to-jpg": "PDF to JPG Converter Online Free",
+  "pdf-to-pdfa": "PDF to PDF/A Converter Online Free",
+  "rotate-pdf": "Rotate PDF Online Free: Turn PDF Pages",
+  "page-numbers": "Add Page Numbers to PDF Online Free",
+  "watermark-pdf": "Add Watermark to PDF Online Free",
+  "crop-pdf": "Crop PDF Online Free: Trim PDF Margins",
+  "unlock-pdf": "Unlock PDF Online Free: Remove PDF Password",
+  "protect-pdf": "Password Protect PDF Online Free (AES-256)",
+  "resize-image": "Resize Image Online Free: Change Image Size",
+  "compress-image": "Compress Image Online Free: JPG, PNG, WebP",
+  "convert-image": "Convert Image Online Free: JPG, PNG, WebP",
+  "crop-image": "Crop Image Online Free",
+  "rotate-flip-image": "Rotate and Flip Image Online Free",
+  "upscale-image": "Upscale Image Online Free: Enlarge Photos",
+  "remove-background": "Remove Background from Image Online Free",
+  "remove-watermark": "Remove Watermark from Image Online Free",
+  "auto-enhance": "Enhance Photo Quality Online Free",
+  "compare-images": "Compare Two Images Side by Side Online",
+  "denoise-image": "Denoise Image Online Free: Remove Photo Noise",
+  "youtube-download": "YouTube Video Downloader",
+  "video-to-gif": "Video to GIF Converter Online Free",
+  "trim-video": "Trim Video Online Free: Cut Video Clips",
+  "compress-video": "Compress Video Online Free: Reduce MP4 Size",
+  "convert-video": "Convert Video Online Free: MP4, MOV, WebM",
+  "extract-audio": "Extract Audio from Video Online: MP4 to MP3",
+  "merge-video": "Merge Videos Online Free: Join Video Clips",
+  "rotate-video": "Rotate Video Online Free",
+  "crop-video": "Crop Video Online Free",
+  "reverse-video": "Reverse Video Online Free",
+  "speed-video": "Change Video Speed Online: Speed Up or Slow Down",
+  "folder-to-zip": "Folder to ZIP Online Free: Zip a Folder",
+  "files-to-zip": "Create ZIP File Online Free",
+};
+
+/** Extra phrasings people type for the same job. */
+const EXTRA_KEYWORDS: Record<string, string[]> = {
+  "compress-pdf": ["compress pdf", "reduce pdf size", "pdf compressor", "shrink pdf", "compress pdf to 100kb"],
+  "merge-pdf": ["merge pdf", "combine pdf", "join pdf", "pdf merger"],
+  "split-pdf": ["split pdf", "separate pdf pages", "pdf splitter"],
+  "jpg-to-pdf": ["jpg to pdf", "image to pdf", "png to pdf", "photo to pdf"],
+  "pdf-to-jpg": ["pdf to jpg", "pdf to image", "pdf to png", "convert pdf to jpg"],
+  "ocr-pdf": ["ocr pdf", "scanned pdf to text", "searchable pdf"],
+  "unlock-pdf": ["unlock pdf", "remove pdf password", "pdf password remover"],
+  "protect-pdf": ["protect pdf", "password protect pdf", "encrypt pdf", "lock pdf"],
+  "watermark-pdf": ["edit pdf", "add watermark to pdf", "pdf watermark"],
+  "page-numbers": ["edit pdf", "add page numbers to pdf", "number pdf pages"],
+  "rotate-pdf": ["edit pdf", "rotate pdf", "rotate pdf pages"],
+  "crop-pdf": ["edit pdf", "crop pdf", "trim pdf"],
+  "remove-background": ["remove background", "background remover", "transparent background"],
+  "compress-image": ["compress image", "reduce image size", "compress jpg", "compress png"],
+  "video-to-gif": ["video to gif", "mp4 to gif", "gif maker"],
+  "compress-video": ["compress video", "reduce video size", "compress mp4"],
+};
+
+export function findTool(slug: string): Tool | undefined {
+  return TOOLS.find((tool) => tool.slug === slug);
+}
+
+export function searchTitle(tool: Tool): string {
+  return SEARCH_TITLES[tool.slug] ?? `${tool.title} Online Free`;
+}
+
+export function searchDescription(tool: Tool): string {
+  const privacy = HOSTED
+    ? `Private to your account, files deleted after ${RETENTION_MINUTES} minutes.`
+    : "Runs on your own machine, files never leave it.";
+  return `${tool.description} Free, no watermark, no ads. ${privacy}`;
+}
+
+export function toolMetadata(slug: string): Metadata {
+  const tool = findTool(slug);
+  if (!tool) return {};
+  const title = searchTitle(tool);
+  const description = searchDescription(tool);
+  return {
+    title,
+    description,
+    keywords: [tool.title.toLowerCase(), ...(EXTRA_KEYWORDS[slug] ?? []), "free", "online", SITE_NAME],
+    alternates: { canonical: `/${slug}` },
+    openGraph: { title, description, url: `/${slug}`, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+/** Same-category tools, for internal links under each tool. */
+export function relatedTools(tool: Tool, limit = 6): Tool[] {
+  return TOOLS.filter((other) => other.category === tool.category && other.slug !== tool.slug)
+    .concat(TOOLS.filter((other) => other.domain === tool.domain && other.category !== tool.category))
+    .slice(0, limit);
+}
+
+/** Script-safe JSON-LD: `<` escaped so content can never close the script tag. */
+export function jsonLd(data: unknown): { __html: string } {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}
+
+export function absoluteUrl(path: string): string {
+  return `${SITE_URL}${path}`;
+}

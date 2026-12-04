@@ -3,8 +3,10 @@ import ToolGrid from "@/components/ToolGrid";
 import { toolsInDomain } from "@/lib/tools";
 
 export const metadata = {
-  title: "Video tools · YOGAN-Toolz",
-  description: "Turn footage into something you can drop into a document or a chat.",
+  title: "Free Video Tools Online: Compress, Trim, Convert, Video to GIF",
+  description:
+    "Free online video tools: compress, trim, convert, merge, rotate, crop, reverse and speed up videos, extract audio and make GIFs.",
+  alternates: { canonical: "/videos" },
 };
 
 export default function VideoHub() {

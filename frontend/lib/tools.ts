@@ -35,6 +35,8 @@ import {
 import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
 
+import { YOUTUBE_ENABLED } from "@/lib/site";
+
 export const CATEGORIES = [
   "Organize PDF",
   "Optimize PDF",
@@ -164,7 +166,7 @@ export type Tool = {
   isNew?: boolean;
 };
 
-export const TOOLS: Tool[] = [
+const ALL_TOOLS: Tool[] = [
   // --- Organize PDF ---
   {
     slug: "merge-pdf",
@@ -589,6 +591,11 @@ export const TOOLS: Tool[] = [
     isNew: true,
   },
 ];
+
+/** Every tool this deployment offers. */
+export const TOOLS: Tool[] = ALL_TOOLS.filter(
+  (tool) => YOUTUBE_ENABLED || tool.slug !== "youtube-download",
+);
 
 export const TOOLS_BY_CATEGORY = CATEGORIES.map((category) => ({
   category,

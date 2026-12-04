@@ -44,13 +44,17 @@ In scope, for example:
 - The YouTube download tool fetching anything other than YouTube hosts.
 - Bypassing output validation, so a broken or unexpected file is offered for
   download.
+- In hosted mode: one user reaching another user's uploads or results, using the
+  API without a valid Supabase session, forging or reusing download tokens, or
+  bypassing the rate limit.
 - Weakening of Protect PDF encryption (expected: AES-256).
 
 Out of scope, by design (see [Confidentiality](README.md#confidentiality)):
 
-- **No authentication.** The API trusts any process running as your user, which is
-  why it binds to `127.0.0.1`. Exposing it with `--host 0.0.0.0` or a reverse proxy
-  is unsupported.
+- **No authentication when self-hosted.** Without `YOGAN_AUTH_REQUIRED`, the API
+  trusts any process running as your user, which is why it binds to `127.0.0.1`.
+  Exposing a self-hosted API with `--host 0.0.0.0` or a reverse proxy is unsupported;
+  use hosted mode ([DEPLOY.md](DEPLOY.md)) instead.
 - Deleted files are unlinked, not securely wiped.
 - Passwords stay in browser memory for the session, never in `localStorage` or
   `sessionStorage`.

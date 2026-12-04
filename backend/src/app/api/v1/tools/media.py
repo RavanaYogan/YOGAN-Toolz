@@ -1,7 +1,8 @@
 """Endpoints for the media tools."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
+from app.config import settings
 from app.processors.video_compress import video_compress_processor
 from app.processors.video_convert import video_convert_processor
 from app.processors.video_crop import video_crop_processor
@@ -36,6 +37,12 @@ from app.services.tool_service import resolve_inputs, run_tool
 from app.services.validation_service import ValidationError
 
 router = APIRouter(prefix="/tools", tags=["tools"])
+
+
+def _require_youtube() -> None:
+    """Hosted deployments switch the one networked tool off entirely."""
+    if not settings.enable_youtube:
+        raise HTTPException(status_code=404, detail="Not found")
 
 
 def _get_video(file_id: str):
@@ -179,6 +186,7 @@ def youtube_info(request: YouTubeInfoRequest) -> YouTubeInfoResponse:
     Separate from the download so the page can show a preview and a quality
     list without committing anyone to fetching gigabytes.
     """
+    _require_youtube()
     info = youtube_service.probe(request.url)
 
     return YouTubeInfoResponse(
@@ -200,6 +208,7 @@ def youtube_info(request: YouTubeInfoRequest) -> YouTubeInfoResponse:
 
 @router.post("/youtube-download", response_model=ProcessResponse)
 def youtube_download(request: YouTubeDownloadRequest) -> ProcessResponse:
+    _require_youtube()
     # Named from the video's own title so the saved file is recognisable,
     # rather than from an opaque id.
     info = youtube_service.probe(request.url)

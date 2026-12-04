@@ -1,9 +1,16 @@
 import logging
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
+from app.config import settings
 from app.logging_config import file_label
+from app.services.auth_service import (
+    SIGN_IN_REQUIRED,
+    bearer_owner,
+    current_owner,
+    verify_download_token,
+)
 from app.services.file_service import file_service
 
 logger = logging.getLogger(__name__)
@@ -32,8 +39,29 @@ MEDIA_TYPES = {
 }
 
 
+def _authorize_download(request: Request, result_id: str, token: str | None) -> None:
+    """Hosted mode: accept the owner's bearer token or a valid signed link.
+
+    Not the shared router dependency: a browser following a download link or
+    loading a preview cannot send an Authorization header.
+    """
+    owner = bearer_owner(request)
+    if owner is None and token:
+        result_owner = file_service.result_owner(result_id)
+        if verify_download_token(result_id, result_owner, token):
+            owner = result_owner
+    if owner is None:
+        raise HTTPException(
+            status_code=401,
+            detail=SIGN_IN_REQUIRED,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    current_owner.set(owner)
+
+
 @router.get("/{result_id}/download")
 def download_result(
+    request: Request,
     result_id: str,
     preview: bool = Query(
         default=False,
@@ -43,7 +71,15 @@ def download_result(
             "with downloads the user never asked for."
         ),
     ),
+    token: str | None = Query(
+        default=None,
+        description="Hosted mode: the signed download_token from the tool response.",
+    ),
 ) -> FileResponse:
+    if settings.auth_required:
+        _authorize_download(request, result_id, token)
+    else:
+        current_owner.set(None)
     result = file_service.get_result(result_id)
 
     # The moment data leaves the app. Worth an audit record of its own.

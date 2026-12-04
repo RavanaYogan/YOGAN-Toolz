@@ -3,8 +3,10 @@ import ToolGrid from "@/components/ToolGrid";
 import { toolsInDomain } from "@/lib/tools";
 
 export const metadata = {
-  title: "PDF tools · YOGAN-Toolz",
-  description: "Merge, split, compress, rotate, watermark, unlock and repair PDFs.",
+  title: "Free PDF Tools Online: Compress, Merge, Split, Edit PDF",
+  description:
+    "Free online PDF tools: compress, merge, split, rotate, watermark, OCR, protect, unlock and repair PDF files. No watermark, no ads.",
+  alternates: { canonical: "/pdf" },
 };
 
 export default function PdfHub() {

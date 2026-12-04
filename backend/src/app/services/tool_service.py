@@ -10,6 +10,7 @@ from pathlib import Path
 
 from app.processors.base import PDFProcessor
 from app.schemas.common import ProcessResponse
+from app.services.auth_service import download_token
 from app.services.file_service import file_service
 from app.services.validation_service import ValidationError
 
@@ -46,4 +47,5 @@ def run_tool(
         page_count=result.page_count,
         file_count=result.file_count,
         details=result.details,
+        download_token=download_token(stored.result_id),
     )

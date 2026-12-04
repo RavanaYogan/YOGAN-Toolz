@@ -33,6 +33,8 @@ dependencies = [
     # YouTube download. The ONLY component here that touches the network, and
     # only when that one tool is used. See RUNBOOK.md section 13.
     "yt-dlp>=2024.8.6",
+    # Hosted mode only: verifies Supabase access tokens (HS256 or JWKS keys).
+    "pyjwt[crypto]>=2.10",
 ]
 
 [dependency-groups]

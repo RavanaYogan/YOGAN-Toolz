@@ -1,3 +1,5 @@
+import { getAccessToken } from "@/lib/supabase";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
 export type UploadKind = "pdf" | "image" | "video" | "damaged_pdf" | "any";
@@ -21,6 +23,8 @@ export type ProcessResult = {
   /** Set for ZIP results. */
   file_count: number | null;
   details: Record<string, string | number>;
+  /** Short-lived download permission on the hosted site, where links cannot carry a login header. */
+  download_token?: string | null;
 };
 
 export class ApiError extends Error {}
@@ -32,13 +36,22 @@ export class ApiError extends Error {}
  * The usual cause is simply that the API is not running, so say that.
  */
 async function apiFetch(url: string, init: RequestInit): Promise<Response> {
+  const token = await getAccessToken();
+  const headers = new Headers(init.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  let response: Response;
   try {
-    return await fetch(url, init);
+    response = await fetch(url, { ...init, headers });
   } catch {
     throw new ApiError(
       `Cannot reach the PDF service at ${API_BASE}. Start the backend, then try again.`,
     );
   }
+  if (response.status === 401) {
+    throw new ApiError("Your session has ended. Sign in again to continue.");
+  }
+  return response;
 }
 
 async function readError(response: Response): Promise<string> {
@@ -169,8 +182,9 @@ export function youtubeDownload(
   return runTool("youtube-download", { url, height });
 }
 
-export function downloadUrl(resultId: string): string {
-  return `${API_BASE}/api/v1/results/${resultId}/download`;
+export function downloadUrl(resultId: string, downloadToken?: string | null): string {
+  const url = `${API_BASE}/api/v1/results/${resultId}/download`;
+  return downloadToken ? `${url}?token=${encodeURIComponent(downloadToken)}` : url;
 }
 
 /**
@@ -179,6 +193,7 @@ export function downloadUrl(resultId: string): string {
  * The API audits every result that leaves it. Without this flag, showing a
  * preview would be recorded as a download the user never performed.
  */
-export function previewUrl(resultId: string): string {
-  return `${downloadUrl(resultId)}?preview=true`;
+export function previewUrl(resultId: string, downloadToken?: string | null): string {
+  const url = downloadUrl(resultId, downloadToken);
+  return `${url}${url.includes("?") ? "&" : "?"}preview=true`;
 }

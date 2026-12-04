@@ -3,8 +3,10 @@ import ToolGrid from "@/components/ToolGrid";
 import { toolsInDomain } from "@/lib/tools";
 
 export const metadata = {
-  title: "File tools · YOGAN-Toolz",
-  description: "Pack files or whole folders of anything into a single archive.",
+  title: "Free File Tools Online: Create ZIP Files",
+  description:
+    "Free online file tools: zip whole folders or a set of files into one archive.",
+  alternates: { canonical: "/files" },
 };
 
 export default function FilesHub() {
