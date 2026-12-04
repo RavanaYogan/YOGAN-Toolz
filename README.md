@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-BUSL%201.1-7c3aed.svg" alt="License: BUSL 1.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   <a href="https://github.com/RavanaYogan/YOGAN-Toolz/releases"><img src="https://img.shields.io/github/v/release/RavanaYogan/YOGAN-Toolz" alt="Release"></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-blue.svg" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/FastAPI-backend-009688.svg" alt="FastAPI">
@@ -376,8 +376,8 @@ For the common tasks (merge, split, compress, convert, OCR, protect, unlock), ye
 with no watermarks, quotas or uploads.
 
 **Is the Dokumentz website free?**
-Yes. [Dokumentz](https://yogan-toolz.vercel.app) is free to use. Using this source
-code in production is covered by the [license](#license).
+Yes. [Dokumentz](https://yogan-toolz.vercel.app) is free to use, and the code behind
+it is open source under the MIT License.
 
 ## Contributing
 
@@ -391,6 +391,9 @@ Contributions are welcome: bug fixes, tests, docs and new tools.
 4. Run the checks: `cd backend && uv run pytest`, `cd frontend && npm run lint && npx tsc --noEmit`.
 5. Open a pull request with a short description and, for UI changes, a screenshot.
 
+Improved it in your own fork? Please send the change back here as a pull request,
+so everyone benefits and the project stays the place where it all comes together.
+
 Pull requests are reviewed and merged by the maintainer only. Full guide:
 [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the
 [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -402,23 +405,26 @@ in [SECURITY.md](SECURITY.md).
 
 ## License
 
-From version 1.8, YOGAN-Toolz is released under the
-[Business Source License 1.1](LICENSE). Copyright (c) 2026
-[Ravana Yogan](https://github.com/RavanaYogan).
+YOGAN-Toolz is released under the [MIT License](LICENSE).
+Copyright (c) 2026 [Ravana Yogan](https://github.com/RavanaYogan).
 
-- **Free:** reading, copying, modifying and redistributing the code, and
-  non-production use such as evaluation, development, testing and learning.
-- **Paid:** any production use, including running it for yourself, your team, your
-  company or your customers, needs a commercial license. Contact
-  [Ravana Yogan](https://github.com/RavanaYogan) to buy one.
-- **Change Date:** on 2030-12-04, or four years after a version's release if that
-  comes first, that version becomes available under the Apache License 2.0.
+You are free to use, modify and redistribute it, including commercially, **on the
+condition that the copyright notice and the license text are kept** in every copy or
+substantial portion of the code. Removing them breaks the license.
 
-Versions up to and including 1.7 were released under the MIT License and remain
-available under it.
+**Credit is required.** If you clone, fork, host or build on this project, keep the
+notice and credit it visibly, for example in your README, about page or footer:
 
-Third-party components keep their own licenses. Note that PyMuPDF is licensed under
-AGPL-3.0 (with a commercial option from Artifex); a permissive replacement is planned.
+```markdown
+Based on [YOGAN-Toolz](https://github.com/RavanaYogan/YOGAN-Toolz) by
+[Ravana Yogan](https://github.com/RavanaYogan), MIT License.
+```
+
+**Contribute back.** If you fix or improve something, please open a pull request
+here so the change reaches everyone. See [Contributing](#contributing).
+
+Third-party components keep their own licenses. PyMuPDF, used for rendering, is
+licensed under AGPL-3.0 (with a commercial option from Artifex).
 
 Citation metadata is in [CITATION.cff](CITATION.cff), so GitHub shows a "Cite this
 repository" button. A star on the repo helps others find it too.

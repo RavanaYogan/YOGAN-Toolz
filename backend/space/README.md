@@ -5,7 +5,7 @@ colorTo: purple
 sdk: docker
 app_port: 8000
 pinned: false
-license: other
+license: mit
 short_description: API behind the free YOGAN-Toolz PDF, image and video tools
 ---
 
