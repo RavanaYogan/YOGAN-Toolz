@@ -30,7 +30,7 @@ const FAQ = [
   {
     question: `Is ${SITE_NAME} really free?`,
     answer:
-      "Yes. Every tool is free, with no watermark, no ads, no trial and no paid plan. The project is open source under the MIT License.",
+      "Yes. Every tool is free, with no watermark, no ads, no trial and no paid plan. The source code is public on GitHub under the Business Source License 1.1.",
   },
   {
     question: "How do I compress a PDF?",
@@ -169,10 +169,10 @@ export default function Home() {
 
       <section className="rise text-center">
         <Image
-          src="/brand/dokumentz-logo.png"
+          src="/brand/dokumentz-wordmark.png"
           alt={`${SITE_NAME} logo`}
           width={960}
-          height={210}
+          height={189}
           preload
           className="mx-auto mb-8 h-auto w-72 sm:w-[26rem]"
         />
@@ -275,7 +275,7 @@ export default function Home() {
           {
             icon: Gift,
             title: "Free, for real",
-            text: "No trial, no paid tier, no watermark. Open source under the MIT License.",
+            text: "No trial, no paid tier, no watermark. Source code public on GitHub.",
           },
           {
             icon: ShieldCheck,
