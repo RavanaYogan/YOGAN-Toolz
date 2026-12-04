@@ -29,8 +29,8 @@ export default function ToolShell({ title, description, slug, children }: Props)
 
       <div className="rise mt-7 flex items-start gap-4">
         {Icon && tool && (
-          <span className="tile h-14 w-14 shrink-0" style={tileStyle(tool.category)}>
-            <Icon size={26} strokeWidth={2} aria-hidden />
+          <span className="tile h-16 w-16 shrink-0" style={tileStyle(tool.category)}>
+            <Icon size={54} aria-hidden />
           </span>
         )}
         <div>

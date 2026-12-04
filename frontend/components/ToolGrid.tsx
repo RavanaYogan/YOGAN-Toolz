@@ -25,8 +25,8 @@ function ToolCard({ tool }: { tool: Tool }) {
         </span>
       )}
 
-      <span className="tile relative z-10 h-12 w-12" style={tileStyle(tool.category)}>
-        <Icon size={22} strokeWidth={2} aria-hidden />
+      <span className="tile relative z-10 h-14 w-14" style={tileStyle(tool.category)}>
+        <Icon size={46} aria-hidden />
       </span>
 
       <h3 className="relative z-10 mt-6 flex items-center gap-1.5 font-semibold tracking-tight">

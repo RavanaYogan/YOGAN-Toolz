@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { SignInDoodle } from "@/components/Doodles";
 import { useAuth } from "@/lib/auth";
 import { CONTACT_EMAIL, HOSTED, INVITE_ONLY, RETENTION_MINUTES } from "@/lib/site";
 
@@ -26,7 +26,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   return (
     <div className="glass p-10 text-center">
       <span className="tile mx-auto flex h-16 w-16" aria-hidden>
-        <LogIn size={28} strokeWidth={1.9} />
+        <SignInDoodle size={48} aria-hidden />
       </span>
       <h2 className="mt-6 text-2xl font-semibold tracking-tight">Sign in to use this tool</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted">

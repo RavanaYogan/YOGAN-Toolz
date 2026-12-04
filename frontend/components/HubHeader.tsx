@@ -1,5 +1,5 @@
-import { FileText, Film, FolderArchive, ImageIcon } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { HUB_DOODLES } from "@/components/Doodles";
+import type { DoodleIcon } from "@/components/Doodles";
 
 import { HOSTED } from "@/lib/site";
 import { DOMAIN_META } from "@/lib/tools";
@@ -8,28 +8,28 @@ import type { Domain } from "@/lib/tools";
 /** Icon and hue per hub, matching the tone of the tools each one holds. */
 export const DOMAIN_LOOK: Record<
   Domain,
-  { icon: LucideIcon; tint: string; ink: string; glow: string }
+  { icon: DoodleIcon; tint: string; ink: string; glow: string }
 > = {
   pdf: {
-    icon: FileText,
+    icon: HUB_DOODLES.pdf,
     tint: "#ede9fe",
     ink: "#6d28d9",
     glow: "#c4b5fd",
   },
   image: {
-    icon: ImageIcon,
+    icon: HUB_DOODLES.image,
     tint: "#e0f2fe",
     ink: "#0369a1",
     glow: "#7dd3fc",
   },
   video: {
-    icon: Film,
+    icon: HUB_DOODLES.video,
     tint: "#fce7f3",
     ink: "#be185d",
     glow: "#f9a8d4",
   },
   files: {
-    icon: FolderArchive,
+    icon: HUB_DOODLES.files,
     tint: "#f1f5f9",
     ink: "#334155",
     glow: "#cbd5e1",
@@ -59,7 +59,7 @@ export default function HubHeader({
   return (
     <div className="rise group flex items-start gap-5">
       <span className="tile h-16 w-16 shrink-0" style={domainTileStyle(domain)}>
-        <Icon size={30} strokeWidth={1.9} aria-hidden />
+        <Icon size={48} aria-hidden />
       </span>
       <div>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>

@@ -89,7 +89,7 @@ export default function RootLayout({
         <svg aria-hidden width="0" height="0" className="absolute">
           <filter id="sketchy" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" />
-            <feDisplacementMap in="SourceGraphic" scale="3.2" />
+            <feDisplacementMap in="SourceGraphic" scale="2.2" />
           </filter>
           <filter id="sketchy-fine" x="-10%" y="-10%" width="120%" height="120%">
             <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="3" />
