@@ -1,18 +1,18 @@
 # Deploying the hosted site
 
-The hosted version runs in three places:
+The hosted version runs in three places, all on free tiers (no credit card):
 
 | Part | Service | What it does |
 |---|---|---|
 | Website and UI (Next.js) | Vercel | Public pages, SEO, sign-in screens, the tools |
 | Accounts | Supabase | Google, GitHub and email + password sign-in |
-| API (FastAPI, ffmpeg, tesseract) | Fly.io (Docker) | Processes files. Every request needs a signed-in user, and each user only sees their own files |
+| API (FastAPI, ffmpeg, tesseract) | Hugging Face Spaces (Docker, free CPU) | Processes files. Every request needs a signed-in user, and each user only sees their own files |
 
 Self-hosting with `docker compose up` is unaffected: without the settings below
 there is no login and files stay on the machine.
 
 Do the steps in order. Placeholders: `<project-ref>` is your Supabase project id,
-`<api-app>` your Fly app name, `<site>` your site's domain (for example
+`<hf-user>` your Hugging Face username, `<space>` the Space name, `<site>` your site's domain (for example
 `yogan-toolz.vercel.app`, or a custom domain).
 
 ## 1. Supabase (accounts)
@@ -33,38 +33,50 @@ Do the steps in order. Placeholders: `<project-ref>` is your Supabase project id
    - Site URL: `https://<site>`
    - Redirect URLs: `https://<site>/auth/callback`, `https://<site>/reset-password`,
      and for local testing `http://localhost:3000/**`.
-5. Optional but recommended before launch: **Authentication > Emails > SMTP** with your
-   own email provider. Supabase's built-in sender is limited to a few emails per hour.
+5. Email sending: Supabase's built-in sender only allows a few emails per hour, which
+   covers testing but not a public launch. Free fixes, pick one:
+   - Make Google and GitHub the main sign-in buttons (they need no email), and keep
+     email + password for the few who want it.
+   - Plug a free SMTP service into **Authentication > Emails > SMTP Settings**, for
+     example Brevo (300 emails a day free, verify a single sender address) or Resend
+     (100 a day free, needs your own domain).
+6. Free-tier note: a Supabase free project pauses after 7 days with no activity at all.
+   Any sign-in counts as activity; if it does pause, click **Restore** in the dashboard.
 
-## 2. Fly.io (API)
+## 2. Hugging Face Spaces (API)
 
-```bash
-curl -L https://fly.io/install.sh | sh      # installs flyctl
-fly auth login
-cd backend
-```
+Free CPU Spaces give the Docker API 2 vCPUs and 16 GB of RAM at no cost. A Space
+sleeps after 48 hours without requests and wakes on the next one (about 30-60
+seconds). Files are deleted after 15 minutes anyway, so the lack of a persistent
+disk on the free tier does not matter.
 
-Edit `backend/fly.toml`: set `app` to your app name and `YOGAN_CORS_ORIGINS` to
-`'["https://<site>"]'`. Then:
+1. Create an account at https://huggingface.co/join.
+2. **New Space** (https://huggingface.co/new-space): name `<space>` (for example
+   `yogan-toolz-api`), SDK **Docker**, template **Blank**, hardware **CPU basic (free)**,
+   visibility **Public**. The code is already open source; secrets stay hidden.
+3. In the Space, **Settings > Variables and secrets**:
 
-```bash
-fly apps create <api-app>
-fly volumes create yogan_data --region sin --size 3
-fly secrets set \
-  YOGAN_SUPABASE_URL=https://<project-ref>.supabase.co \
-  YOGAN_DOWNLOAD_TOKEN_SECRET=$(openssl rand -hex 32)
-fly deploy
-curl https://<api-app>.fly.dev/health        # {"status":"ok"}
-```
+   | Type | Name | Value |
+   |---|---|---|
+   | Variable | `YOGAN_AUTH_REQUIRED` | `true` |
+   | Variable | `YOGAN_ENABLE_YOUTUBE` | `false` |
+   | Variable | `YOGAN_MAX_UNCHECKED_UPLOAD_BYTES` | `104857600` |
+   | Variable | `YOGAN_CORS_ORIGINS` | `["https://<site>"]` |
+   | Variable | `YOGAN_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | Secret | `YOGAN_DOWNLOAD_TOKEN_SECRET` | output of `openssl rand -hex 32` |
+   | Secret | `YOGAN_SUPABASE_JWT_SECRET` | only if the project still uses the legacy JWT secret |
 
-Only if your Supabase project still uses the legacy JWT secret (Project Settings >
-JWT Keys shows "Legacy JWT secret" as current), also run
-`fly secrets set YOGAN_SUPABASE_JWT_SECRET=<secret>`. New projects use signing keys,
-which the API fetches by itself.
+4. Create a token at https://huggingface.co/settings/tokens: type **Write** (or
+   fine-grained with write access to this Space only).
+5. In GitHub, repo **Settings > Secrets and variables > Actions**:
+   - Secret `HF_TOKEN`: the token from step 4.
+   - Variable `HF_SPACE`: `<hf-user>/<space>`.
+6. **Actions > Deploy API to Hugging Face > Run workflow**. From now on every push to
+   `main` that changes `backend/` redeploys automatically.
+7. Watch the build in the Space's **Logs** tab, then check
+   `https://<hf-user>-<space>.hf.space/health` returns `{"status":"ok"}`.
 
-The machine stops when idle and starts on the next request (a few seconds of cold
-start). Set `min_machines_running = 1` in `fly.toml` to keep it warm. Keep a single
-machine: the rate limiter is in memory.
+The API URL for the next step is `https://<hf-user>-<space>.hf.space`.
 
 ## 3. Vercel (website)
 
@@ -74,15 +86,15 @@ machine: the rate limiter is in memory.
 
    | Name | Value |
    |---|---|
-   | `NEXT_PUBLIC_API_BASE` | `https://<api-app>.fly.dev` |
+   | `NEXT_PUBLIC_API_BASE` | `https://<hf-user>-<space>.hf.space` |
    | `NEXT_PUBLIC_SITE_URL` | `https://<site>` |
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key |
    | `NEXT_PUBLIC_ENABLE_YOUTUBE` | `false` |
 
 4. Deploy. If the final domain differs from what you used above, update the Supabase
-   URL configuration, `YOGAN_CORS_ORIGINS` (then `fly deploy`) and
-   `NEXT_PUBLIC_SITE_URL` (then redeploy on Vercel).
+   URL configuration, the Space variable `YOGAN_CORS_ORIGINS` (the Space restarts by
+   itself) and `NEXT_PUBLIC_SITE_URL` (then redeploy on Vercel).
 
 All `NEXT_PUBLIC_` values are baked in at build time: change one, redeploy.
 
@@ -104,8 +116,9 @@ Code-side SEO is built in: keyword titles and descriptions per tool, canonical U
 breadcrumbs) and how-to content on every tool page. Ranking then depends on
 off-site signals:
 
-1. **Custom domain**: a short `.com` or `.app` ranks and gets shared better than
-   `*.vercel.app`. Add it in Vercel > Domains, then update every URL above.
+1. **Domain**: the free `<project>.vercel.app` works. A custom domain (about $10 a
+   year, the only optional cost) ranks and gets shared better. Add it in Vercel >
+   Domains, then update every URL above.
 2. **Google Search Console**: add the domain, verify with the HTML-tag method by
    setting `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` on Vercel and redeploying, then
    submit `https://<site>/sitemap.xml`. Use "Request indexing" for `/`,
@@ -120,6 +133,15 @@ off-site signals:
 
 ## Costs
 
-Vercel Hobby and Supabase Free are enough to start. Fly.io `shared-cpu-2x` with 2 GB
-and a 3 GB volume costs roughly $10-15 a month when running full time, less with
-auto-stop.
+$0 a month:
+
+| Service | Free tier | Watch out for |
+|---|---|---|
+| Vercel Hobby | Free hosting, HTTPS, `*.vercel.app` domain | Non-commercial use only: no ads or paid plans on the site |
+| Supabase Free | 50,000 monthly users | Pauses after 7 days of zero activity; built-in email is rate limited |
+| Hugging Face Spaces CPU basic | 2 vCPU, 16 GB RAM | Sleeps after 48 h idle; first request then waits for wake-up |
+| GitHub Actions | Free for public repos | |
+
+If traffic outgrows the free API, `backend/fly.toml` is ready for Fly.io (paid,
+about $10-15 a month): `cd backend && fly launch --copy-config`, set the same
+variables with `fly secrets set`, then `fly deploy`.
