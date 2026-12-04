@@ -74,8 +74,8 @@ function ToolLink({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
   return (
     <Link href={`/${tool.slug}`} className="glass card-lift group flex h-full items-start gap-3.5 p-5">
-      <span className="tile h-11 w-11 shrink-0 rounded-[13px]" style={tileStyle(tool.category)}>
-        <Icon size={20} strokeWidth={2.1} aria-hidden />
+      <span className="tile h-14 w-14 shrink-0" style={tileStyle(tool.category)}>
+        <Icon size={46} aria-hidden />
       </span>
       <span>
         <span className="flex items-center gap-1 font-semibold">
@@ -104,7 +104,7 @@ function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
         className="tile relative z-10 h-14 w-14"
         style={domainTileStyle(domain)}
       >
-        <Icon size={26} strokeWidth={1.9} aria-hidden />
+        <Icon size={40} aria-hidden />
       </span>
 
       <h3 className="relative z-10 mt-6 flex items-center gap-1.5 text-lg font-semibold tracking-tight">

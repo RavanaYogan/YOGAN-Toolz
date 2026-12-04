@@ -155,7 +155,7 @@ body {
 .tile svg {
   position: relative;
   z-index: 1;
-  filter: url(#sketchy-fine) drop-shadow(2px 2px 0 var(--tile-glow, rgb(14 165 233 / 0.45)));
+  filter: url(#sketchy-fine);
 }
 
 .btn-liquid {

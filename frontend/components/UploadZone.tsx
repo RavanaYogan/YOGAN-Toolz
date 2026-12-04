@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { UploadCloud } from "lucide-react";
+
+import { UploadDoodle } from "@/components/Doodles";
 
 type Props = {
   label: string;
@@ -170,7 +171,7 @@ export default function UploadZone({
             ["--tile-glow" as string]: "#c4b5fd",
           }}
         >
-          <UploadCloud size={28} strokeWidth={1.9} aria-hidden />
+          <UploadDoodle size={48} aria-hidden />
         </span>
       </div>
 

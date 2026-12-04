@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Download, RotateCcw } from "lucide-react";
+import { Download, RotateCcw } from "lucide-react";
 
 import BeforeAfter from "@/components/BeforeAfter";
+import { DoneDoodle } from "@/components/Doodles";
 import ZoomableImage from "@/components/ZoomableImage";
 import { downloadUrl, previewUrl } from "@/lib/api";
 import type { ProcessResult } from "@/lib/api";
@@ -74,7 +75,7 @@ export default function CompletedState({
             ["--tile-glow" as string]: "#86efac",
           }}
         >
-          <Check size={30} strokeWidth={2.6} aria-hidden />
+          <DoneDoodle size={48} aria-hidden />
         </span>
       </div>
 

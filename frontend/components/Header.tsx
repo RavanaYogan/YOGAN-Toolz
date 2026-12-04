@@ -16,10 +16,10 @@ function MenuItem({ tool, onNavigate }: { tool: Tool; onNavigate: () => void }) 
   const label = (
     <>
       <span
-        className="tile h-7 w-7 shrink-0 rounded-[9px]"
+        className="tile h-8 w-8 shrink-0"
         style={tileStyle(tool.category)}
       >
-        <Icon size={14} strokeWidth={2.25} aria-hidden />
+        <Icon size={24} aria-hidden />
       </span>
       <span className="min-w-0 truncate text-sm">{tool.title}</span>
       {tool.isNew && (

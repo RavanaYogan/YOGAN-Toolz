@@ -117,8 +117,8 @@ export default function ToolSeo({ tool }: { tool: Tool }) {
               return (
                 <li key={other.slug}>
                   <Link href={`/${other.slug}`} className="glass card-lift flex items-center gap-3 p-4">
-                    <span className="tile h-9 w-9 shrink-0 rounded-[11px]" style={tileStyle(other.category)}>
-                      <Icon size={16} strokeWidth={2.2} aria-hidden />
+                    <span className="tile h-10 w-10 shrink-0" style={tileStyle(other.category)}>
+                      <Icon size={34} aria-hidden />
                     </span>
                     <span className="text-sm font-medium">{other.title}</span>
                   </Link>
