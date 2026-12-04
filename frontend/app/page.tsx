@@ -134,7 +134,9 @@ export default function Home() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
+      alternateName: ["Yogan Toolz", "YOGAN Toolz", "YoganToolz", "Yogan Tools"],
       url: absoluteUrl("/"),
+      sameAs: ["https://github.com/RavanaYogan/YOGAN-Toolz"],
     },
     {
       "@context": "https://schema.org",

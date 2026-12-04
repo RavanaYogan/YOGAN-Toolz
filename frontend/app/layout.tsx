@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    "yogan toolz",
+    "yogan tools",
     "pdf tools",
     "compress pdf",
     "merge pdf",
