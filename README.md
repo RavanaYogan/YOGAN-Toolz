@@ -206,8 +206,8 @@ Stop `./scripts/start.sh` first: both use ports 3000 and 8000.
 ## Hosted mode
 
 The same code runs as a public website with accounts: the UI on Vercel, sign-in
-with Supabase (Google, GitHub, email + password) and the API on Hugging Face Spaces,
-all on free tiers. In hosted
+with Supabase (Google, GitHub, email + password) and the API in Docker on your own
+machine, published with Tailscale Funnel, all free. In hosted
 mode every API request needs a signed-in user, each user only ever sees their own
 files, downloads use short-lived signed links, requests are rate limited per user,
 and YouTube download is off. Files are still deleted after 15 minutes idle.
