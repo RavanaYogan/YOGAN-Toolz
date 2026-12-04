@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.processors.merge_pdf import merge_pdf_processor
 from app.schemas.common import ProcessResponse
 from app.schemas.merge import MergeRequest
+from app.services.auth_service import download_token
 from app.services.file_service import file_service
 
 router = APIRouter(prefix="/tools", tags=["tools"])
@@ -25,4 +26,5 @@ def merge_pdf(request: MergeRequest) -> ProcessResponse:
         result_id=stored.result_id,
         filename=stored.filename,
         page_count=result.page_count,
+        download_token=download_token(stored.result_id),
     )

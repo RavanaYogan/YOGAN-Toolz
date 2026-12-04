@@ -23,6 +23,8 @@ class ProcessResponse(BaseModel):
     file_count: int | None = None
     #: Tool-specific facts, e.g. compression sizes.
     details: dict[str, Any] = {}
+    #: Hosted mode only: signs the download link, which cannot carry a header.
+    download_token: str | None = None
 
 
 class ErrorResponse(BaseModel):

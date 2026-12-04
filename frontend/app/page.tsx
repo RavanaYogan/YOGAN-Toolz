@@ -1,14 +1,91 @@
 import Link from "next/link";
-import { ArrowUpRight, Cpu, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Cpu, Gift, ShieldCheck, Zap } from "lucide-react";
 
 import { DOMAIN_LOOK, domainTileStyle } from "@/components/HubHeader";
-import { DOMAINS, DOMAIN_META, TOOLS, toolsInDomain } from "@/lib/tools";
+import { absoluteUrl, jsonLd } from "@/lib/seo";
+import { HOSTED, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
+import { DOMAINS, DOMAIN_META, TOOLS, tileStyle, toolsInDomain } from "@/lib/tools";
+import type { Tool } from "@/lib/tools";
+
+const POPULAR_SLUGS = [
+  "compress-pdf",
+  "merge-pdf",
+  "split-pdf",
+  "pdf-to-jpg",
+  "jpg-to-pdf",
+  "watermark-pdf",
+  "protect-pdf",
+  "unlock-pdf",
+  "ocr-pdf",
+  "remove-background",
+  "compress-image",
+  "video-to-gif",
+];
+
+const EDIT_SLUGS = ["rotate-pdf", "page-numbers", "watermark-pdf", "crop-pdf", "organize-pdf", "remove-pages"];
 
 const PROMISES = [
-  { icon: ShieldCheck, label: "Your files never leave" },
+  { icon: Gift, label: "100% free, no watermark" },
+  { icon: ShieldCheck, label: HOSTED ? "Private to your account" : "Your files never leave" },
   { icon: Cpu, label: "Real libraries, not a wrapper" },
   { icon: Zap, label: "Output checked before you get it" },
 ];
+
+const FAQ = [
+  {
+    question: `Is ${SITE_NAME} really free?`,
+    answer:
+      "Yes. Every tool is free, with no watermark, no ads, no trial and no paid plan. The project is open source under the MIT License.",
+  },
+  {
+    question: "How do I compress a PDF?",
+    answer:
+      "Open Compress PDF, upload your file, pick a compression level (low, balanced or maximum) and download the smaller PDF. Text stays sharp and the result is checked before you get it.",
+  },
+  {
+    question: "Can I edit a PDF online for free?",
+    answer:
+      "Yes. You can rotate pages, add page numbers, add a watermark, crop margins, reorder, delete or extract pages, and protect or unlock a PDF, all free.",
+  },
+  {
+    question: `Is ${SITE_NAME} a free alternative to iLovePDF and Smallpdf?`,
+    answer: `Yes. ${SITE_NAME} covers the everyday PDF jobs those services offer (compress, merge, split, convert, OCR, protect, unlock) plus image and video tools, without a paid tier.`,
+  },
+  {
+    question: "Are my files safe?",
+    answer: HOSTED
+      ? `Yes. Every file is tied to your account, no one else can open it, and it is deleted automatically after ${RETENTION_MINUTES} minutes. Files are never shared, sold or analysed.`
+      : "Yes. Everything runs on your own computer, so your files never leave it.",
+  },
+  {
+    question: "Does it work on my phone?",
+    answer: "Yes. It works in any modern browser on Windows, macOS, Linux, Android and iPhone. Nothing to install.",
+  },
+];
+
+function pick(slugs: string[]): Tool[] {
+  return slugs
+    .map((slug) => TOOLS.find((tool) => tool.slug === slug))
+    .filter((tool): tool is Tool => Boolean(tool?.available));
+}
+
+function ToolLink({ tool }: { tool: Tool }) {
+  const Icon = tool.icon;
+  return (
+    <Link href={`/${tool.slug}`} className="glass card-lift group flex h-full items-start gap-3.5 p-5">
+      <span className="tile h-11 w-11 shrink-0 rounded-[13px]" style={tileStyle(tool.category)}>
+        <Icon size={20} strokeWidth={2.1} aria-hidden />
+      </span>
+      <span>
+        <span className="flex items-center gap-1 font-semibold">
+          {tool.title}
+          <ArrowUpRight size={14} aria-hidden className="opacity-0 transition-opacity group-hover:opacity-70" />
+        </span>
+        <span className="mt-1 block text-sm leading-snug text-muted">{tool.description}</span>
+      </span>
+    </Link>
+  );
+}
 
 /** One pane per hub. The whole catalog is two clicks from here. */
 function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
@@ -29,14 +106,14 @@ function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
         <Icon size={26} strokeWidth={1.9} aria-hidden />
       </span>
 
-      <h2 className="relative z-10 mt-6 flex items-center gap-1.5 text-lg font-semibold tracking-tight">
+      <h3 className="relative z-10 mt-6 flex items-center gap-1.5 text-lg font-semibold tracking-tight">
         {title}
         <ArrowUpRight
           size={16}
           aria-hidden
           className="-translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-70"
         />
-      </h2>
+      </h3>
       <p className="relative z-10 mt-1.5 text-sm leading-relaxed text-foreground/72">
         {blurb}
       </p>
@@ -48,25 +125,74 @@ function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
 }
 
 export default function Home() {
+  const available = TOOLS.filter((tool) => tool.available);
+  const popular = pick(POPULAR_SLUGS);
+  const editTools = pick(EDIT_SLUGS);
+
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: absoluteUrl("/"),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: SITE_NAME,
+      url: absoluteUrl("/"),
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: available.map((tool) => tool.title),
+      author: { "@type": "Person", name: "Ravana Yogan", url: "https://github.com/RavanaYogan" },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((entry) => ({
+        "@type": "Question",
+        name: entry.question,
+        acceptedAnswer: { "@type": "Answer", text: entry.answer },
+      })),
+    },
+  ];
+
   return (
     <main className="mx-auto w-full max-w-7xl px-6 pb-20 pt-16 sm:pt-24">
-      <div className="rise text-center">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
+
+      <section className="rise text-center">
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          {TOOLS.filter((tool) => tool.available).length} tools, all working
-          end-to-end
+          {available.length} free tools, all working end-to-end
         </span>
 
         <h1 className="mt-7 text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
-          Time to modify
+          Free PDF tools online
           <br />
-          <span className="text-accent">your documents</span>
+          <span className="text-accent">compress, merge, edit</span>
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-muted">
-          Merge, split, compress, convert, rotate, unlock and watermark PDFs — and
-          turn a video into a looping GIF — in a few clicks.
+          Every tool you need to work with PDFs in one place. Compress, merge, split, edit,
+          convert, OCR, protect and unlock PDF files in a few clicks, plus image and video
+          tools. Free, no watermark, no ads.
         </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link href="/compress-pdf" className="btn-liquid inline-flex w-full max-w-xs items-center justify-center gap-2 px-7 py-3.5 font-semibold sm:w-auto">
+            Compress PDF
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+          <Link href="/merge-pdf" className="btn-ghost w-full max-w-xs px-6 py-3.5 text-center font-medium sm:w-auto">
+            Merge PDF
+          </Link>
+          <Link href="/pdf" className="btn-ghost w-full max-w-xs px-6 py-3.5 text-center font-medium sm:w-auto">
+            All PDF tools
+          </Link>
+        </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           {PROMISES.map(({ icon: Icon, label }) => (
@@ -79,26 +205,92 @@ export default function Home() {
             </span>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {DOMAINS.map((domain, index) => (
-          <div
-            key={domain}
-            className="rise h-full"
-            style={{ animationDelay: `${index * 70}ms` }}
-          >
-            <HubCard domain={domain} />
+      <section className="mt-20" aria-labelledby="popular">
+        <h2 id="popular" className="text-center text-3xl font-bold tracking-tight">
+          Most popular tools
+        </h2>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {popular.map((tool) => (
+            <ToolLink key={tool.slug} tool={tool} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-20" aria-labelledby="hubs">
+        <h2 id="hubs" className="text-center text-3xl font-bold tracking-tight">
+          Browse by file type
+        </h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {DOMAINS.map((domain, index) => (
+            <div
+              key={domain}
+              className="rise h-full"
+              style={{ animationDelay: `${index * 70}ms` }}
+            >
+              <HubCard domain={domain} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-20" aria-labelledby="edit-pdf">
+        <h2 id="edit-pdf" className="text-center text-3xl font-bold tracking-tight">
+          Edit PDF online, free
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-muted">
+          Rotate pages, number them, stamp a watermark, crop margins, reorder or delete pages.
+          No sign-up fee, no watermark on your output.
+        </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {editTools.map((tool) => (
+            <ToolLink key={tool.slug} tool={tool} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-20 grid gap-5 md:grid-cols-3" aria-label="Why choose us">
+        {[
+          {
+            icon: Gift,
+            title: "Free, for real",
+            text: "No trial, no paid tier, no watermark. Open source under the MIT License.",
+          },
+          {
+            icon: ShieldCheck,
+            title: "Private by design",
+            text: HOSTED
+              ? `Files are tied to your account and deleted after ${RETENTION_MINUTES} minutes. Never shared or analysed.`
+              : "Everything runs on your machine. Files never leave it.",
+          },
+          {
+            icon: BadgeCheck,
+            title: "Quality checked",
+            text: "Every output is reopened and validated before you can download it, so you never get a broken file.",
+          },
+        ].map(({ icon: Icon, title, text }) => (
+          <div key={title} className="glass p-6">
+            <Icon size={22} className="text-accent" aria-hidden />
+            <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* No grid here. Every tool lives on the hub for the file you bring it,
-          and the front page is the choice between them. */}
-      <p className="mt-10 text-center text-sm text-faint">
-        Every tool processes your files locally. Pick a hub, or open{" "}
-        <span className="text-muted">All tools</span> in the bar for the full list.
-      </p>
+      <section className="mx-auto mt-20 max-w-3xl" aria-labelledby="faq">
+        <h2 id="faq" className="text-center text-3xl font-bold tracking-tight">
+          Frequently asked questions
+        </h2>
+        <div className="mt-8 space-y-3">
+          {FAQ.map((entry) => (
+            <details key={entry.question} className="glass p-5">
+              <summary className="cursor-pointer list-none font-medium">{entry.question}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{entry.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }

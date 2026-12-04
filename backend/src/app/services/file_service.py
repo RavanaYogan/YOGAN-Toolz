@@ -8,6 +8,7 @@ from typing import BinaryIO
 
 from app.config import settings
 from app.logging_config import file_label
+from app.services.auth_service import current_owner
 from app.services.validation_service import ValidationError, validation_service
 from app.services.workspace_service import RESULTS, UPLOADS, workspace_service
 
@@ -42,6 +43,11 @@ def safe_filename(name: str, fallback: str = "document.pdf") -> str:
     return cleaned[:120] or fallback
 
 
+def _owned(meta: dict) -> bool:
+    """True when the entry belongs to the caller. Both None when auth is off."""
+    return meta.get("owner") == current_owner.get()
+
+
 class FileService:
     def __init__(self):
         self.workspace = workspace_service
@@ -70,7 +76,11 @@ class FileService:
         clean_name = safe_filename(filename, fallback="upload")
         target = entry_dir / clean_name
 
-        limit = None if kind == "any" else settings.max_upload_bytes
+        limit = (
+            settings.max_unchecked_upload_bytes
+            if kind == "any"
+            else settings.max_upload_bytes
+        )
         try:
             written = 0
             # secure_open creates the file owner-only from the outset.
@@ -120,6 +130,7 @@ class FileService:
                     "encrypted": encrypted,
                     "kind": kind,
                     "details": details,
+                    "owner": current_owner.get(),
                 },
             )
         except Exception:
@@ -151,7 +162,8 @@ class FileService:
     def get_upload(self, file_id: str) -> StoredFile:
         entry_dir = self.workspace.entry_path(UPLOADS, file_id)
         meta = self.workspace.read_meta(entry_dir) if entry_dir else None
-        if entry_dir is None or meta is None:
+        # Someone else's file reads exactly like a missing one: no existence leak.
+        if entry_dir is None or meta is None or not _owned(meta):
             raise ValidationError("File not found or expired.")
 
         path = entry_dir / meta["filename"]
@@ -177,13 +189,23 @@ class FileService:
         entry_dir = self.workspace.entry_path(RESULTS, result_id)
         if entry_dir is None:
             raise ValidationError("Result not found or expired.")
-        self.workspace.write_meta(entry_dir, {"filename": path.name})
+        self.workspace.write_meta(
+            entry_dir, {"filename": path.name, "owner": current_owner.get()}
+        )
         return StoredResult(result_id=result_id, filename=path.name, path=path)
+
+    def result_owner(self, result_id: str) -> str | None:
+        """Who a result belongs to, for checking a signed download link."""
+        entry_dir = self.workspace.entry_path(RESULTS, result_id, touch=False)
+        meta = self.workspace.read_meta(entry_dir) if entry_dir else None
+        if meta is None:
+            raise ValidationError("Result not found or expired.")
+        return meta.get("owner")
 
     def get_result(self, result_id: str) -> StoredResult:
         entry_dir = self.workspace.entry_path(RESULTS, result_id)
         meta = self.workspace.read_meta(entry_dir) if entry_dir else None
-        if entry_dir is None or meta is None:
+        if entry_dir is None or meta is None or not _owned(meta):
             raise ValidationError("Result not found or expired.")
 
         path = entry_dir / meta["filename"]

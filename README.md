@@ -26,6 +26,7 @@ videos are never uploaded to a third-party server.
 - [For developers](#for-developers)
 - [Quick start](#quick-start)
 - [Docker](#docker)
+- [Hosted mode](#hosted-mode)
 - [Architecture](#architecture)
 - [Confidentiality](#confidentiality)
 - [API](#api)
@@ -201,6 +202,17 @@ change `NEXT_PUBLIC_API_BASE` under `web.build.args` in `docker-compose.yml`, se
 `YOGAN_CORS_ORIGINS` on `api` to match the UI's origin, and rebuild.
 
 Stop `./scripts/start.sh` first: both use ports 3000 and 8000.
+
+## Hosted mode
+
+The same code runs as a public website with accounts: the UI on Vercel, sign-in
+with Supabase (Google, GitHub, email + password) and the API on Fly.io. In hosted
+mode every API request needs a signed-in user, each user only ever sees their own
+files, downloads use short-lived signed links, requests are rate limited per user,
+and YouTube download is off. Files are still deleted after 15 minutes idle.
+
+It is off unless configured, so `docker compose up` keeps working exactly as above.
+Step-by-step setup: [DEPLOY.md](DEPLOY.md).
 
 ## Paste to upload
 

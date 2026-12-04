@@ -1,0 +1,49 @@
+# Fly.io deployment of the API in hosted mode: sign-in required, files
+# isolated per user, YouTube download off.
+#
+# Placeholders to change: app, YOGAN_CORS_ORIGINS (your Vercel domain).
+# Secrets are set once, never written here:
+#
+#   fly volumes create yogan_data --region sin --size 3
+#   fly secrets set \
+#     YOGAN_SUPABASE_URL=https://<project-ref>.supabase.co \
+#     YOGAN_DOWNLOAD_TOKEN_SECRET=$(openssl rand -hex 32)
+#   # Only for projects still on the legacy HS256 JWT secret:
+#   fly secrets set YOGAN_SUPABASE_JWT_SECRET=<Supabase JWT secret>
+#   fly deploy
+
+app = "yogan-toolz-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  YOGAN_AUTH_REQUIRED = "true"
+  YOGAN_ENABLE_YOUTUBE = "false"
+  YOGAN_MAX_UNCHECKED_UPLOAD_BYTES = "104857600"
+  YOGAN_CORS_ORIGINS = '["https://yogan-toolz.vercel.app"]'
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "15s"
+    timeout = "3s"
+    grace_period = "15s"
+
+# Uploads, results and the audit log. The in-memory rate limiter assumes one
+# machine; scale out only after moving it to shared storage.
+[mounts]
+  source = "yogan_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"

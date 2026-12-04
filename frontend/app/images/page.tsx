@@ -3,8 +3,10 @@ import ToolGrid from "@/components/ToolGrid";
 import { toolsInDomain } from "@/lib/tools";
 
 export const metadata = {
-  title: "Image tools · YOGAN-Toolz",
-  description: "Move between pictures and pages, in either direction.",
+  title: "Free Image Tools Online: Resize, Compress, Remove Background",
+  description:
+    "Free online image tools: resize, compress, convert, crop, upscale, remove background and watermark, enhance and denoise photos.",
+  alternates: { canonical: "/images" },
 };
 
 export default function ImageHub() {

@@ -2,7 +2,7 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -23,6 +23,7 @@ from app.api.v1.tools import (
 )
 from app.config import settings
 from app.logging_config import configure_logging
+from app.services.auth_service import require_user
 from app.services.validation_service import OutputValidationError, ValidationError
 from app.services.workspace_service import workspace_service
 
@@ -92,9 +93,11 @@ async def _output_error(request: Request, exc: OutputValidationError) -> JSONRes
     )
 
 
+# Results authorize themselves: a download link cannot carry a bearer token.
+app.include_router(results.router, prefix="/api/v1")
+
 for router in (
     files.router,
-    results.router,
     archive.router,
     merge.router,
     split.router,
@@ -107,7 +110,7 @@ for router in (
     media.router,
     security.router,
 ):
-    app.include_router(router, prefix="/api/v1")
+    app.include_router(router, prefix="/api/v1", dependencies=[Depends(require_user)])
 
 
 @app.get("/health")

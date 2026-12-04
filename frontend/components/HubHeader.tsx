@@ -1,6 +1,7 @@
 import { FileText, Film, FolderArchive, ImageIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { HOSTED } from "@/lib/site";
 import { DOMAIN_META } from "@/lib/tools";
 import type { Domain } from "@/lib/tools";
 
@@ -64,7 +65,7 @@ export default function HubHeader({
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
         <p className="mt-2.5 max-w-xl text-muted">{blurb}</p>
         <p className="mt-1 text-sm text-faint">
-          {count} {count === 1 ? "tool" : "tools"}, all running on this machine.
+          {count} {count === 1 ? "tool" : "tools"}, {HOSTED ? "free and private to your account" : "all running on this machine"}.
         </p>
       </div>
     </div>

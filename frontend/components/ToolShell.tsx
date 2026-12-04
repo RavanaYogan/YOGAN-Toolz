@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
+import AuthGate from "@/components/AuthGate";
 import { TOOLS, tileStyle } from "@/lib/tools";
 
 type Props = {
@@ -38,7 +39,9 @@ export default function ToolShell({ title, description, slug, children }: Props)
         </div>
       </div>
 
-      <div className="mt-10">{children}</div>
+      <div className="mt-10">
+        <AuthGate>{children}</AuthGate>
+      </div>
     </main>
   );
 }

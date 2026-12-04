@@ -21,6 +21,27 @@ class Settings(BaseSettings):
     #: and logs get copied around. When off, logs carry a short digest instead.
     log_filenames: bool = False
 
+    #: Hosted mode. Off by default, so a self-hosted install needs no account:
+    #: on, every /api/v1 request must carry a Supabase access token, and each
+    #: user only ever sees the files they uploaded.
+    auth_required: bool = False
+    #: The Supabase project URL, e.g. https://abcd.supabase.co. Tokens must be
+    #: issued by it, and its JWKS endpoint verifies them.
+    supabase_url: str | None = None
+    #: Legacy HS256 JWT secret. When unset, tokens are verified against the
+    #: project's published signing keys instead.
+    supabase_jwt_secret: str | None = None
+    #: Requests per user per minute in hosted mode. Downloads do not count.
+    rate_limit_per_minute: int = 60
+    #: YouTube download is the one networked tool. Hosted deployments turn it off.
+    enable_youtube: bool = True
+    #: Cap for kind=any uploads (Folder to ZIP). None keeps them unlimited,
+    #: which only makes sense on your own machine.
+    max_unchecked_upload_bytes: int | None = None
+    #: Signs short-lived download links. A random one is made at startup when
+    #: unset, which only invalidates links that were live during a restart.
+    download_token_secret: str | None = None
+
     model_config = {"env_prefix": "YOGAN_"}
 
 

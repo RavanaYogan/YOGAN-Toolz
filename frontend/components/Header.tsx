@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Sparkles } from "lucide-react";
 
+import AccountMenu from "@/components/AccountMenu";
+import { HOSTED } from "@/lib/site";
 import { DOMAINS, DOMAIN_META, TOOLS_BY_CATEGORY, tileStyle } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
@@ -91,7 +93,7 @@ export default function Header() {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="mr-3 flex items-center gap-2 pl-1 text-lg font-bold tracking-tight"
+          className="mr-1 flex shrink-0 items-center gap-2 whitespace-nowrap pl-1 text-base font-bold tracking-tight sm:mr-3 sm:text-lg"
         >
           <span
             className="tile h-8 w-8 rounded-[11px]"
@@ -132,7 +134,7 @@ export default function Header() {
           aria-expanded={open}
           aria-haspopup="true"
           onClick={() => setOpen((value) => !value)}
-          className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition-colors sm:px-3 ${
             open
               ? "bg-white/[0.1] text-foreground"
               : "text-foreground/75 hover:bg-white/[0.07] hover:text-foreground"
@@ -146,13 +148,17 @@ export default function Header() {
           />
         </button>
 
-        <span className="ml-auto hidden items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] md:flex">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        {HOSTED ? (
+          <AccountMenu />
+        ) : (
+          <span className="ml-auto hidden items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] md:flex">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            </span>
+            Files stay local
           </span>
-          Files stay local
-        </span>
+        )}
       </header>
 
       {open && (
