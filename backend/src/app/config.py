@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     #: Entries are exact addresses or "@domain.com" for a whole domain, given as
     #: a JSON list: YOGAN_ALLOWED_EMAILS='["a@x.com", "@team.org"]'.
     allowed_emails: list[str] = []
+    #: Seats beyond allowed_emails, taken first come, first served, for emails
+    #: matching seat_emails (same format; empty means any). 0 turns them off.
+    open_seats: int = 0
+    seat_emails: list[str] = []
+    #: Who holds an open seat, so seats survive restarts. Created 0600.
+    seat_file: Path = _default_workspace().parent / "seats.json"
 
     model_config = {"env_prefix": "YOGAN_"}
 

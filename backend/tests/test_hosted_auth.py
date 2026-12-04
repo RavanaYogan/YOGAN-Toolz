@@ -334,3 +334,45 @@ def test_uninvited_account_cannot_download(hosted, monkeypatch, client, make_pdf
         headers=_invited_auth("user-x", "stranger@example.com"),
     )
     assert stranger.status_code == 403
+
+
+@pytest.fixture
+def seats(hosted, monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "allowed_emails", ["friend@example.com"])
+    monkeypatch.setattr(settings, "open_seats", 2)
+    monkeypatch.setattr(settings, "seat_emails", ["@gmail.com"])
+    monkeypatch.setattr(settings, "seat_file", tmp_path / "seats.json")
+    auth_service.seat_registry.reset()
+    yield tmp_path / "seats.json"
+    auth_service.seat_registry.reset()
+
+
+def test_open_seats_go_first_come_first_served(seats, client, make_pdf):
+    first = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-a", "a@gmail.com"))
+    second = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-b", "b@gmail.com"))
+    late = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-c", "c@gmail.com"))
+    again = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-a", "a@gmail.com"))
+    invited = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-y", "friend@example.com"))
+
+    assert [first.status_code, second.status_code, late.status_code] == [200, 200, 403]
+    assert again.status_code == 200
+    assert invited.status_code == 200
+    assert json.loads(seats.read_text()) == {"user-a": "a@gmail.com", "user-b": "b@gmail.com"}
+    assert seats.stat().st_mode & 0o777 == 0o600
+
+
+def test_open_seats_only_take_matching_emails(seats, client, make_pdf):
+    refused = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-x", "x@outlook.com"))
+    assert refused.status_code == 403
+    assert not seats.exists()
+
+
+def test_open_seats_survive_a_restart(seats, client, make_pdf):
+    _upload(client, make_pdf("doc.pdf"), _invited_auth("user-a", "a@gmail.com"))
+    _upload(client, make_pdf("doc.pdf"), _invited_auth("user-b", "b@gmail.com"))
+    auth_service.seat_registry.reset()
+
+    late = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-c", "c@gmail.com"))
+    holder = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-b", "b@gmail.com"))
+    assert late.status_code == 403
+    assert holder.status_code == 200
