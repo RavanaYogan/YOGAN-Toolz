@@ -1,4 +1,4 @@
-# YOGAN-Toolz — the complete tool reference
+# Dokumentz: the complete tool reference
 
 38 tools across three hubs: **PDF**, **Images**, **Videos**. No cloud, no API
 keys, no telemetry, no account — the files you process never leave the computer

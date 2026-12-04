@@ -177,15 +177,15 @@ export default function SingleFileTool({
               <img
                 src={inputUrl}
                 alt=""
-                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]"
+                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(30_27_75/0.19)]"
               />
             ) : (
               <span
                 className="tile h-11 w-11 shrink-0"
                 style={{
-                  ["--tile-tint" as string]: "rgb(16 231 168 / 0.18)",
-                  ["--tile-ink" as string]: "#9ff5d8",
-                  ["--tile-glow" as string]: "rgb(16 231 168 / 0.5)",
+                  ["--tile-tint" as string]: "#dcfce7",
+                  ["--tile-ink" as string]: "#15803d",
+                  ["--tile-glow" as string]: "#86efac",
                 }}
               >
                 <FileCheck2 size={20} aria-hidden />

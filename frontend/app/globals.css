@@ -1,48 +1,57 @@
 @import "tailwindcss";
 
 /*
-  Flat and dark. No blur, no backdrop filters, no looping animation: panels are
-  solid surfaces with a hairline edge, so nothing repaints while the page sits
-  still.
+  Light and hand-drawn. White paper, violet and sky-blue ink. Outlines wobble
+  through the #sketchy SVG filter defined once in the root layout, so every
+  card and icon looks inked by hand while staying a static, cheap paint.
 */
 
 :root {
-  --void: #0b0c10;
-  --surface: #14161c;
-  --surface-hover: #1a1d25;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.16);
+  --void: #fbfaff;
+  --surface: #ffffff;
+  --surface-hover: #faf7ff;
+  --line: rgb(30 27 75 / 0.22);
+  --line-strong: rgb(124 58 237 / 0.45);
 
-  --ink: #eef0f7;
-  --ink-muted: rgb(238 240 247 / 0.58);
-  --ink-faint: rgb(238 240 247 / 0.36);
+  --ink: #1e1b4b;
+  --ink-muted: rgb(30 27 75 / 0.66);
+  --ink-faint: rgb(30 27 75 / 0.46);
 
-  --accent: #ff3d6e;
-  --accent-2: #b14cff;
-  --accent-3: #37e0ff;
+  --accent: #7c3aed;
+  --accent-strong: #6d28d9;
+  --accent-2: #0ea5e9;
+  --accent-3: #38bdf8;
 
-  --radius-pane: 14px;
+  --radius-pane: 18px;
+  /* Uneven corners read as a hand-drawn box. */
+  --radius-sketch: 22% 34% 26% 38% / 36% 24% 38% 22%;
 }
 
 @theme inline {
   --color-background: var(--void);
   --color-foreground: var(--ink);
+  --color-ink: var(--ink);
   --color-muted: var(--ink-muted);
   --color-faint: var(--ink-faint);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-2: var(--accent-2);
   --color-accent-3: var(--accent-3);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-hand: var(--font-caveat);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
 body {
-  background: var(--void);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgb(124 58 237 / 0.07), transparent 60%),
+    radial-gradient(900px 420px at 95% 0%, rgb(14 165 233 / 0.08), transparent 60%),
+    var(--void);
   color: var(--ink);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -50,8 +59,8 @@ body {
 }
 
 ::selection {
-  background: rgb(255 61 110 / 0.32);
-  color: #fff;
+  background: rgb(124 58 237 / 0.18);
+  color: var(--ink);
 }
 
 ::-webkit-scrollbar {
@@ -64,64 +73,112 @@ body {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 99px;
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(30 27 75 / 0.18);
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 255 255 / 0.3);
+  background: rgb(124 58 237 / 0.4);
   background-clip: content-box;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-3);
+  outline: 2px solid var(--accent-2);
   outline-offset: 3px;
   border-radius: 6px;
 }
 
-/* Panels. `.glass` keeps its name so every page picks up the flat style. */
+/* Panels: white paper with a hand-inked outline. `.glass` keeps its name. */
 .glass,
 .panel-solid {
   position: relative;
   border-radius: var(--radius-pane);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: 0 10px 30px -22px rgb(76 29 149 / 0.35);
+}
+
+.glass::before,
+.panel-solid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.6px solid var(--line);
+  border-radius: inherit;
+  filter: url(#sketchy);
+  pointer-events: none;
+  transition: border-color 0.15s ease;
 }
 
 .card-lift,
 .glass-hover {
   transition:
     background-color 0.15s ease,
+    transform 0.15s ease,
     box-shadow 0.15s ease;
 }
 
 .card-lift:hover,
 .glass-hover:hover {
   background: var(--surface-hover);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transform: translateY(-2px) rotate(-0.25deg);
+  box-shadow: 4px 6px 0 -1px rgb(14 165 233 / 0.18);
 }
 
-/* Icon tiles: a flat square in the tool's hue. */
+.card-lift:hover::before,
+.glass-hover:hover::before {
+  border-color: var(--line-strong);
+}
+
+/* Icon tiles: a pastel, hand-drawn box with the icon inked over a colour offset. */
 .tile {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 28%;
-  background: var(--tile-tint, rgb(255 255 255 / 0.06));
-  color: var(--tile-ink, #fff);
+  border-radius: var(--radius-sketch);
+  border: 1.8px solid var(--tile-ink, var(--accent));
+  background: var(--tile-tint, rgb(124 58 237 / 0.08));
+  color: var(--tile-ink, var(--accent));
+}
+
+/* A second, slightly turned pencil line, as when a box is sketched twice. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: -3px -2px -2px -3px;
+  border: 1.4px solid var(--tile-glow, rgb(14 165 233 / 0.5));
+  border-radius: 34% 22% 38% 26% / 24% 36% 22% 38%;
+  transform: rotate(-4deg);
+  filter: url(#sketchy);
+  pointer-events: none;
+}
+
+.tile svg {
+  position: relative;
+  z-index: 1;
+  filter: url(#sketchy-fine) drop-shadow(2px 2px 0 var(--tile-glow, rgb(14 165 233 / 0.45)));
 }
 
 .btn-liquid {
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--accent);
   color: #fff;
+  box-shadow: 3px 4px 0 0 rgb(14 165 233 / 0.55);
   transition:
     background-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
     opacity 0.15s ease;
 }
 
 .btn-liquid:hover:not(:disabled) {
-  background: #e8315f;
+  background: var(--accent-strong);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 0 rgb(14 165 233 / 0.7);
+}
+
+.btn-liquid:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 rgb(14 165 233 / 0.6);
 }
 
 .btn-liquid:disabled {
@@ -130,14 +187,43 @@ body {
 }
 
 .btn-ghost {
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: background-color 0.15s ease;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn-ghost:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(124 58 237 / 0.06);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+/* Handwritten accent text, for short labels and highlights only. */
+.hand {
+  font-family: var(--font-caveat), "Comic Sans MS", cursive;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* A marker-pen underline under a highlighted word. */
+.scribble {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+}
+
+.scribble::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.12em;
+  height: 0.38em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 14 C 40 4, 80 18, 120 8 S 180 6, 197 11' fill='none' stroke='%230ea5e9' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  z-index: -1;
 }
 
 /* The segmented filter control. */
@@ -157,7 +243,7 @@ body {
   top: 5px;
   left: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(124 58 237 / 0.12);
   transition:
     transform 0.2s ease,
     width 0.2s ease,

@@ -12,27 +12,27 @@ export const DOMAIN_LOOK: Record<
 > = {
   pdf: {
     icon: FileText,
-    tint: "rgb(255 61 110 / 0.20)",
-    ink: "#ffb3c6",
-    glow: "rgb(255 61 110 / 0.55)",
+    tint: "#ede9fe",
+    ink: "#6d28d9",
+    glow: "#c4b5fd",
   },
   image: {
     icon: ImageIcon,
-    tint: "rgb(56 189 248 / 0.20)",
-    ink: "#b6e6ff",
-    glow: "rgb(56 189 248 / 0.55)",
+    tint: "#e0f2fe",
+    ink: "#0369a1",
+    glow: "#7dd3fc",
   },
   video: {
     icon: Film,
-    tint: "rgb(139 92 246 / 0.22)",
-    ink: "#dcc9ff",
-    glow: "rgb(139 92 246 / 0.6)",
+    tint: "#fce7f3",
+    ink: "#be185d",
+    glow: "#f9a8d4",
   },
   files: {
     icon: FolderArchive,
-    tint: "rgb(250 204 21 / 0.20)",
-    ink: "#fde68a",
-    glow: "rgb(250 204 21 / 0.5)",
+    tint: "#f1f5f9",
+    ink: "#334155",
+    glow: "#cbd5e1",
   },
 };
 

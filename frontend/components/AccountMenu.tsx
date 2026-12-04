@@ -52,7 +52,7 @@ export default function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-white/[0.07] hover:text-foreground"
+        className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-accent/[0.07] hover:text-foreground"
       >
         <UserRound size={16} aria-hidden />
         <span className="hidden max-w-40 truncate sm:inline">{user.email}</span>
@@ -63,7 +63,7 @@ export default function AccountMenu() {
           <button
             type="button"
             onClick={signOut}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground/85 hover:bg-white/[0.07]"
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground/85 hover:bg-accent/[0.07]"
           >
             <LogOut size={15} aria-hidden />
             Sign out

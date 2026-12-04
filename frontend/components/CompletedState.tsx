@@ -69,9 +69,9 @@ export default function CompletedState({
         <span
           className="tile h-16 w-16"
           style={{
-            ["--tile-tint" as string]: "rgb(16 231 168 / 0.22)",
-            ["--tile-ink" as string]: "#a7f7dd",
-            ["--tile-glow" as string]: "rgb(16 231 168 / 0.6)",
+            ["--tile-tint" as string]: "#dcfce7",
+            ["--tile-ink" as string]: "#15803d",
+            ["--tile-glow" as string]: "#86efac",
           }}
         >
           <Check size={30} strokeWidth={2.6} aria-hidden />
@@ -85,7 +85,7 @@ export default function CompletedState({
       </p>
 
       {still && (
-        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]">
+        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(30_27_75/0.15)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- an inlined
               data URI from our own API, not a build-time asset. */}
           <img
@@ -121,7 +121,7 @@ export default function CompletedState({
       )}
 
       {previewableVideo && (
-        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl bg-black/40 p-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]">
+        <div className="mx-auto mt-7 max-w-sm overflow-hidden rounded-2xl bg-ink/[0.04] p-2 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.15)]">
           <video src={output} controls className="mx-auto max-h-72 w-auto rounded-xl" />
         </div>
       )}
@@ -137,7 +137,7 @@ export default function CompletedState({
           {details.map(([label, value]) => (
             <div
               key={label}
-              className="flex justify-between gap-4 rounded-xl bg-white/[0.04] px-3.5 py-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]"
+              className="flex justify-between gap-4 rounded-xl bg-ink/[0.04] px-3.5 py-2 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.11)]"
             >
               <dt className="text-muted">{label}</dt>
               <dd className="font-medium tabular-nums">{value}</dd>

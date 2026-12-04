@@ -150,14 +150,14 @@ export default function UploadZone({
         }
       }}
       className={`glass relative overflow-hidden p-12 text-center transition-colors ${
-        dragging ? "bg-white/[0.06]" : ""
+        dragging ? "bg-ink/[0.06]" : ""
       } ${disabled ? "opacity-60" : ""}`}
     >
       {/* Only drawn while a file is over the pane: the target is unmistakable. */}
       <span
         aria-hidden
         className={`pointer-events-none absolute inset-3 rounded-[18px] border-2 border-dashed transition-all duration-300 ${
-          dragging ? "border-accent/70 opacity-100" : "border-white/12 opacity-60"
+          dragging ? "border-accent/70 opacity-100" : "border-ink/20 opacity-60"
         }`}
       />
 
@@ -165,9 +165,9 @@ export default function UploadZone({
         <span
           className="tile h-16 w-16"
           style={{
-            ["--tile-tint" as string]: "rgb(255 61 110 / 0.22)",
-            ["--tile-ink" as string]: "#ffc2d2",
-            ["--tile-glow" as string]: "rgb(255 61 110 / 0.6)",
+            ["--tile-tint" as string]: "#ede9fe",
+            ["--tile-ink" as string]: "#6d28d9",
+            ["--tile-glow" as string]: "#c4b5fd",
           }}
         >
           <UploadCloud size={28} strokeWidth={1.9} aria-hidden />

@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import Link from "next/link";
@@ -18,6 +18,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
 const DEFAULT_TITLE = "Free PDF Tools Online: Compress, Merge, Edit and Convert PDF";
 const DEFAULT_DESCRIPTION =
   "41 free online tools to compress, merge, split, edit, convert, OCR, protect and unlock PDFs, plus image and video tools. No watermark, no ads, private by design.";
@@ -28,8 +34,10 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    "dokumentz",
+    "dokumentz pdf",
+    "dokuments",
     "yogan toolz",
-    "yogan tools",
     "pdf tools",
     "compress pdf",
     "merge pdf",
@@ -59,6 +67,10 @@ export const metadata: Metadata = {
     : undefined,
 };
 
+export const viewport: Viewport = {
+  themeColor: "#7c3aed",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -70,9 +82,20 @@ export default function RootLayout({
       // Next needs this marker to suppress smooth scrolling during route
       // transitions; without it every navigation animates the scroll reset.
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* One shared wobble for every hand-drawn outline and icon (see globals.css). */}
+        <svg aria-hidden width="0" height="0" className="absolute">
+          <filter id="sketchy" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="3.2" />
+          </filter>
+          <filter id="sketchy-fine" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="3" />
+            <feDisplacementMap in="SourceGraphic" scale="1.6" />
+          </filter>
+        </svg>
         <AuthProvider>
           <Header />
           {children}
@@ -99,6 +122,17 @@ export default function RootLayout({
               Open source on GitHub
             </a>
           </nav>
+          <p className="mt-3">
+            Built on{" "}
+            <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="font-medium text-accent hover:underline">
+              YOGAN-Toolz
+            </a>{" "}
+            by{" "}
+            <a href="https://github.com/RavanaYogan" className="hover:text-foreground hover:underline">
+              Ravana Yogan
+            </a>
+            , MIT License.
+          </p>
         </footer>
       </body>
     </html>

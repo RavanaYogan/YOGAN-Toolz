@@ -190,7 +190,7 @@ export default function OrganizePdfPage() {
             type="button"
             onClick={organize}
             disabled={busy || pages.length === 0}
-            className="mt-8 w-full rounded-lg bg-red-600 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-8 w-full rounded-lg bg-accent px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Working…" : "ORGANIZE PDF"}
           </button>

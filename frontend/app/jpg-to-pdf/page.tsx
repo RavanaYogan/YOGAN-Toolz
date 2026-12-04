@@ -221,7 +221,7 @@ export default function JpgToPdfPage() {
             type="button"
             onClick={convert}
             disabled={busy}
-            className="mt-2 w-full rounded-lg bg-red-600 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-2 w-full rounded-lg bg-accent px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Working…" : "CONVERT TO PDF"}
           </button>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import AccountMenu from "@/components/AccountMenu";
 import { HOSTED } from "@/lib/site";
@@ -45,7 +45,7 @@ function MenuItem({ tool, onNavigate }: { tool: Tool; onNavigate: () => void }) 
     <Link
       href={`/${tool.slug}`}
       onClick={onNavigate}
-      className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 font-medium text-foreground/85 transition-colors hover:bg-white/[0.07] hover:text-foreground"
+      className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 font-medium text-foreground/85 transition-colors hover:bg-accent/[0.07] hover:text-foreground"
     >
       {label}
     </Link>
@@ -95,16 +95,12 @@ export default function Header() {
           onClick={() => setOpen(false)}
           className="mr-1 flex shrink-0 items-center gap-2 whitespace-nowrap pl-1 text-base font-bold tracking-tight sm:mr-3 sm:text-lg"
         >
-          <span
-            className="tile h-8 w-8 rounded-[11px]"
-            style={tileStyle("Organize PDF")}
-          >
-            <Sparkles size={15} strokeWidth={2.4} aria-hidden />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the site mark, a tiny static SVG. */}
+          <img src="/icon.svg" alt="" width={30} height={30} className="h-[30px] w-[30px] -rotate-3" />
           <span>
-            YOGAN
+            Dokument
             <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">
-              -Toolz
+              z
             </span>
           </span>
         </Link>
@@ -120,8 +116,8 @@ export default function Header() {
               aria-current={current ? "page" : undefined}
               className={`hidden rounded-xl px-3 py-2 text-sm font-medium transition-colors sm:block ${
                 current
-                  ? "bg-white/[0.1] text-foreground"
-                  : "text-foreground/75 hover:bg-white/[0.07] hover:text-foreground"
+                  ? "bg-accent/[0.1] text-foreground"
+                  : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
               }`}
             >
               {label}
@@ -136,8 +132,8 @@ export default function Header() {
           onClick={() => setOpen((value) => !value)}
           className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition-colors sm:px-3 ${
             open
-              ? "bg-white/[0.1] text-foreground"
-              : "text-foreground/75 hover:bg-white/[0.07] hover:text-foreground"
+              ? "bg-accent/[0.1] text-foreground"
+              : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
           }`}
         >
           All tools
@@ -151,7 +147,7 @@ export default function Header() {
         {HOSTED ? (
           <AccountMenu />
         ) : (
-          <span className="ml-auto hidden items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] md:flex">
+          <span className="ml-auto hidden items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(30_27_75/0.13)] md:flex">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />

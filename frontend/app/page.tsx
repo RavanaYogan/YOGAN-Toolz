@@ -134,7 +134,7 @@ export default function Home() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
-      alternateName: ["Yogan Toolz", "YOGAN Toolz", "YoganToolz", "Yogan Tools"],
+      alternateName: ["Dokumentz PDF Tools", "Dokuments", "YOGAN-Toolz", "Yogan Toolz"],
       url: absoluteUrl("/"),
       sameAs: ["https://github.com/RavanaYogan/YOGAN-Toolz"],
     },
@@ -174,7 +174,9 @@ export default function Home() {
         <h1 className="mt-7 text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
           Free PDF tools online
           <br />
-          <span className="text-accent">compress, merge, edit</span>
+          <span className="hand scribble mt-2 inline-block text-6xl text-accent sm:text-8xl">
+            compress, merge, edit
+          </span>
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-muted">
@@ -211,7 +213,7 @@ export default function Home() {
 
       <section className="mt-20" aria-labelledby="popular">
         <h2 id="popular" className="text-center text-3xl font-bold tracking-tight">
-          Most popular tools
+          Most <span className="scribble">popular</span> tools
         </h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {popular.map((tool) => (
@@ -222,7 +224,7 @@ export default function Home() {
 
       <section className="mt-20" aria-labelledby="hubs">
         <h2 id="hubs" className="text-center text-3xl font-bold tracking-tight">
-          Browse by file type
+          Browse by <span className="scribble">file type</span>
         </h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {DOMAINS.map((domain, index) => (
@@ -239,7 +241,7 @@ export default function Home() {
 
       <section className="mt-20" aria-labelledby="edit-pdf">
         <h2 id="edit-pdf" className="text-center text-3xl font-bold tracking-tight">
-          Edit PDF online, free
+          Edit PDF online, <span className="scribble">free</span>
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-muted">
           Rotate pages, number them, stamp a watermark, crop margins, reorder or delete pages.
@@ -282,7 +284,7 @@ export default function Home() {
 
       <section className="mx-auto mt-20 max-w-3xl" aria-labelledby="faq">
         <h2 id="faq" className="text-center text-3xl font-bold tracking-tight">
-          Frequently asked questions
+          Frequently asked <span className="scribble">questions</span>
         </h2>
         <div className="mt-8 space-y-3">
           {FAQ.map((entry) => (

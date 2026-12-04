@@ -21,7 +21,7 @@ export default function OcrPdfPage() {
         <>
           <Field label="Options">
             <div className="space-y-2">
-              <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white/[0.04] p-3.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)] transition-colors hover:bg-white/[0.07]">
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-ink/[0.04] p-3.5 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] transition-colors hover:bg-accent/[0.07]">
                 <input
                   type="checkbox"
                   checked={deskew}
@@ -30,7 +30,7 @@ export default function OcrPdfPage() {
                 />
                 <span className="text-sm">Straighten crooked scans</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white/[0.04] p-3.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)] transition-colors hover:bg-white/[0.07]">
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-ink/[0.04] p-3.5 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] transition-colors hover:bg-accent/[0.07]">
                 <input
                   type="checkbox"
                   checked={force}
