@@ -52,55 +52,19 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 
 /**
- * Per-category glass tint. Each entry sets the tile's inner colour and the
- * glow it throws, so a card is identifiable by hue before its title is read.
+ * Per-category pastel fill, ink and offset colour, so a card is identifiable
+ * by hue before its title is read.
  */
 export const CATEGORY_TINTS: Record<Category, { tint: string; ink: string; glow: string }> = {
-  "Organize PDF": {
-    tint: "rgb(255 61 110 / 0.20)",
-    ink: "#ffb3c6",
-    glow: "rgb(255 61 110 / 0.55)",
-  },
-  "Optimize PDF": {
-    tint: "rgb(16 231 168 / 0.18)",
-    ink: "#9ff5d8",
-    glow: "rgb(16 231 168 / 0.5)",
-  },
-  "Convert to PDF": {
-    tint: "rgb(255 176 46 / 0.20)",
-    ink: "#ffdca6",
-    glow: "rgb(255 176 46 / 0.5)",
-  },
-  "Convert from PDF": {
-    tint: "rgb(56 189 248 / 0.20)",
-    ink: "#b6e6ff",
-    glow: "rgb(56 189 248 / 0.5)",
-  },
-  "Edit PDF": {
-    tint: "rgb(217 70 239 / 0.20)",
-    ink: "#f2c2ff",
-    glow: "rgb(217 70 239 / 0.5)",
-  },
-  "PDF Security": {
-    tint: "rgb(99 102 241 / 0.22)",
-    ink: "#c3c6ff",
-    glow: "rgb(99 102 241 / 0.55)",
-  },
-  Image: {
-    tint: "rgb(45 212 191 / 0.20)",
-    ink: "#a5f3e4",
-    glow: "rgb(45 212 191 / 0.55)",
-  },
-  Media: {
-    tint: "rgb(139 92 246 / 0.22)",
-    ink: "#dcc9ff",
-    glow: "rgb(139 92 246 / 0.6)",
-  },
-  Files: {
-    tint: "rgb(250 204 21 / 0.20)",
-    ink: "#fde68a",
-    glow: "rgb(250 204 21 / 0.5)",
-  },
+  "Organize PDF": { tint: "#ede9fe", ink: "#6d28d9", glow: "#c4b5fd" },
+  "Optimize PDF": { tint: "#e0f2fe", ink: "#0369a1", glow: "#7dd3fc" },
+  "Convert to PDF": { tint: "#e0e7ff", ink: "#4338ca", glow: "#a5b4fc" },
+  "Convert from PDF": { tint: "#cffafe", ink: "#0e7490", glow: "#67e8f9" },
+  "Edit PDF": { tint: "#fae8ff", ink: "#a21caf", glow: "#f0abfc" },
+  "PDF Security": { tint: "#dbeafe", ink: "#1d4ed8", glow: "#93c5fd" },
+  Image: { tint: "#f3e8ff", ink: "#7e22ce", glow: "#d8b4fe" },
+  Media: { tint: "#fce7f3", ink: "#be185d", glow: "#f9a8d4" },
+  Files: { tint: "#f1f5f9", ink: "#334155", glow: "#cbd5e1" },
 };
 
 /** The same tints as inline style props, for the tile element. */

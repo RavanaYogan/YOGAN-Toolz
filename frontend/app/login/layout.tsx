@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in or create a free YOGAN-Toolz account.",
+  description: "Sign in or create a free Dokumentz account.",
   robots: { index: false, follow: true },
 };
 

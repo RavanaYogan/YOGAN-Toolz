@@ -20,7 +20,7 @@ function ToolCard({ tool }: { tool: Tool }) {
         </span>
       )}
       {!tool.available && !tool.isNew && (
-        <span className="absolute right-4 top-4 z-10 rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-faint">
+        <span className="absolute right-4 top-4 z-10 rounded-full bg-ink/[0.07] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-faint">
           Soon
         </span>
       )}

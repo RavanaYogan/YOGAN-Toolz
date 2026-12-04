@@ -190,7 +190,7 @@ export default function ImageCropper({
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          className="relative inline-block max-h-[420px] touch-none select-none overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]"
+          className="relative inline-block max-h-[420px] touch-none select-none overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(30_27_75/0.15)]"
           style={{ cursor: dragging ? "crosshair" : "crosshair" }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a local blob
@@ -262,7 +262,7 @@ export default function ImageCropper({
                 if (Number.isNaN(next)) return;
                 commit({ ...value, [field.key]: Math.round(next) });
               }}
-              className="w-full rounded-xl bg-white/[0.05] px-2 py-2 text-center font-mono text-sm tabular-nums text-foreground shadow-[inset_0_0_0_1px_rgb(255_255_255/0.09)] outline-none transition-all focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(255_61_110/0.6)]"
+              className="w-full rounded-xl bg-ink/[0.05] px-2 py-2 text-center font-mono text-sm tabular-nums text-foreground shadow-[inset_0_0_0_1px_rgb(30_27_75/0.14)] outline-none transition-all focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(124_58_237/0.6)]"
             />
           </label>
         ))}

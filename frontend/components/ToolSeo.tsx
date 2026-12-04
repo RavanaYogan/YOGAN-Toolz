@@ -1,26 +1,38 @@
 import Link from "next/link";
 
-import { absoluteUrl, jsonLd, relatedTools, searchDescription } from "@/lib/seo";
+import { absoluteUrl, howTo, jsonLd, relatedTools, searchDescription } from "@/lib/seo";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
 import { DOMAIN_META, tileStyle } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
+
+const FILE_NOUNS: Record<Tool["domain"], string> = {
+  pdf: "PDF",
+  image: "image",
+  video: "video",
+  files: "files",
+};
 
 /**
  * The indexable part of a tool page: how-to steps, FAQ, related tools and
  * structured data. Rendered on the server under the interactive tool.
  */
 export default function ToolSeo({ tool }: { tool: Tool }) {
-  const verb = tool.title.toLowerCase();
+  const task = howTo(tool);
   const hub = DOMAIN_META[tool.domain];
+  const fileNoun = FILE_NOUNS[tool.domain];
   const related = relatedTools(tool);
 
   const steps = [
-    { name: "Upload your file", text: `Choose or drop the file you want to ${verb.split(" ")[0]}, or paste it with Ctrl+V.` },
+    { name: "Upload your file", text: `Choose or drop your ${fileNoun}, or paste it with Ctrl+V.` },
     { name: "Pick your options", text: "Adjust the settings if you need to. Sensible defaults are already selected." },
     { name: "Download the result", text: "The output is checked automatically, then it is ready to download." },
   ];
 
   const faq = [
+    {
+      question: `How do I ${task} online?`,
+      answer: `Open ${tool.title} on ${SITE_NAME}, upload your ${fileNoun}, adjust the options if you need to, then download the result. It takes a few seconds and works in any browser.`,
+    },
     {
       question: `Is ${tool.title} on ${SITE_NAME} free?`,
       answer: `Yes. ${tool.title} is completely free, with no watermark, no ads and no limit on how often you use it.`,
@@ -74,7 +86,7 @@ export default function ToolSeo({ tool }: { tool: Tool }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 
       <h2 id="how-to" className="text-2xl font-semibold tracking-tight">
-        How to {verb} online
+        How to {task} online
       </h2>
       <ol className="mt-5 grid gap-3 sm:grid-cols-3">
         {steps.map((step, index) => (

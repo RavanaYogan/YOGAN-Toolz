@@ -40,7 +40,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         </Link>
         {INVITE_ONLY ? (
           <a
-            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("YOGAN-Toolz invite request")}`}
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Dokumentz invite request")}`}
             className="btn-ghost px-6 py-3 text-sm font-medium"
           >
             Request an invite

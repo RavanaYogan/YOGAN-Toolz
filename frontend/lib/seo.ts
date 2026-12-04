@@ -70,6 +70,36 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "compress-image": ["compress image", "reduce image size", "compress jpg", "compress png"],
   "video-to-gif": ["video to gif", "mp4 to gif", "gif maker"],
   "compress-video": ["compress video", "reduce video size", "compress mp4"],
+  "organize-pdf": ["edit pdf", "reorder pdf pages", "rearrange pdf pages"],
+  "remove-pages": ["edit pdf", "delete pdf pages", "remove pages from pdf"],
+  "extract-pages": ["extract pdf pages", "save pdf pages separately"],
+  "repair-pdf": ["repair pdf", "fix corrupted pdf", "recover pdf"],
+  "pdf-to-pdfa": ["pdf to pdf/a", "pdf/a converter", "archive pdf"],
+  "resize-image": ["resize image", "change image size", "image resizer", "resize photo"],
+  "convert-image": ["convert image", "png to jpg", "jpg to png", "webp to jpg"],
+  "crop-image": ["crop image", "crop photo online", "image cropper"],
+  "upscale-image": ["upscale image", "increase image resolution", "enlarge image"],
+  "remove-watermark": ["remove watermark", "watermark remover", "remove logo from photo"],
+  "trim-video": ["trim video", "cut video", "video cutter"],
+  "convert-video": ["convert video", "mov to mp4", "webm to mp4"],
+  "extract-audio": ["extract audio", "mp4 to mp3", "video to mp3"],
+  "merge-video": ["merge video", "join videos", "combine videos"],
+  "folder-to-zip": ["zip folder", "folder to zip", "compress folder"],
+};
+
+/** "How to ..." wording for tools whose name is not already a verb phrase. */
+const HOW_TO: Record<string, string> = {
+  "ocr-pdf": "make a scanned PDF searchable",
+  "jpg-to-pdf": "convert JPG to PDF",
+  "pdf-to-jpg": "convert PDF to JPG",
+  "pdf-to-pdfa": "convert PDF to PDF/A",
+  "rotate-flip-image": "rotate and flip an image",
+  "auto-enhance": "enhance a photo",
+  "youtube-download": "download a YouTube video",
+  "video-to-gif": "convert a video to GIF",
+  "speed-video": "change video speed",
+  "folder-to-zip": "zip a folder",
+  "files-to-zip": "zip files",
 };
 
 export function findTool(slug: string): Tool | undefined {
@@ -80,9 +110,14 @@ export function searchTitle(tool: Tool): string {
   return SEARCH_TITLES[tool.slug] ?? `${tool.title} Online Free`;
 }
 
+/** The task as a phrase that reads after "How to": "compress PDF", "convert a video to GIF". */
+export function howTo(tool: Tool): string {
+  return HOW_TO[tool.slug] ?? tool.title.charAt(0).toLowerCase() + tool.title.slice(1);
+}
+
 export function searchDescription(tool: Tool): string {
   const privacy = HOSTED
-    ? `Private to your account, files deleted after ${RETENTION_MINUTES} minutes.`
+    ? `Private files, deleted after ${RETENTION_MINUTES} min.`
     : "Runs on your own machine, files never leave it.";
   return `${tool.description} Free, no watermark, no ads. ${privacy}`;
 }

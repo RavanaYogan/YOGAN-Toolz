@@ -157,9 +157,9 @@ function LoginForm() {
             </button>
           </div>
           <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.14em] text-faint">
-            <span className="h-px flex-1 bg-white/10" />
+            <span className="h-px flex-1 bg-ink/10" />
             or with email
-            <span className="h-px flex-1 bg-white/10" />
+            <span className="h-px flex-1 bg-ink/10" />
           </div>
         </>
       )}
@@ -212,7 +212,7 @@ function LoginForm() {
           <>
             No invite yet?{" "}
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("YOGAN-Toolz invite request")}`}
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Dokumentz invite request")}`}
               className="font-medium text-foreground hover:underline"
             >
               Request one

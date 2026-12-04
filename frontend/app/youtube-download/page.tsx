@@ -178,8 +178,8 @@ export default function YouTubeDownloadPage() {
                       onClick={() => setHeight(quality.height)}
                       className={`flex flex-col items-center gap-1 rounded-2xl px-3 py-3.5 transition-all duration-300 ${
                         height === quality.height
-                          ? "bg-white/[0.1] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(255_61_110/0.5),0_14px_30px_-20px_rgb(255_61_110/0.9)]"
-                          : "bg-white/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)] hover:bg-white/[0.07]"
+                          ? "bg-accent/[0.1] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(124_58_237/0.5),0_14px_30px_-20px_rgb(124_58_237/0.9)]"
+                          : "bg-ink/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] hover:bg-accent/[0.07]"
                       }`}
                     >
                       <span className="text-sm font-semibold">{quality.label}</span>
@@ -212,9 +212,9 @@ export default function YouTubeDownloadPage() {
               <span
                 className="tile h-14 w-14"
                 style={{
-                  ["--tile-tint" as string]: "rgb(255 61 110 / 0.2)",
-                  ["--tile-ink" as string]: "#ffc2d2",
-                  ["--tile-glow" as string]: "rgb(255 61 110 / 0.55)",
+                  ["--tile-tint" as string]: "#ede9fe",
+                  ["--tile-ink" as string]: "#6d28d9",
+                  ["--tile-glow" as string]: "#c4b5fd",
                 }}
               >
                 <CloudDownload size={26} strokeWidth={1.9} aria-hidden />

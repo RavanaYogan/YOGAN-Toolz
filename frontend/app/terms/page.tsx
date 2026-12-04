@@ -25,6 +25,14 @@ export default function TermsPage() {
         and the service may be paused or discontinued at any time.
       </p>
 
+      <h2>Credits</h2>
+      <p>
+        {SITE_NAME} is built on{" "}
+        <a href="https://github.com/RavanaYogan/YOGAN-Toolz">YOGAN-Toolz</a>, the open-source PDF,
+        image and video toolkit by <a href="https://github.com/RavanaYogan">Ravana Yogan</a>,
+        released under the MIT License.
+      </p>
+
       <h2>Your account</h2>
       <ul>
         <li>You are responsible for keeping your sign-in details safe.</li>

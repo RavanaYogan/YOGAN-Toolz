@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import AccountMenu from "@/components/AccountMenu";
-import { HOSTED } from "@/lib/site";
+import { HOSTED, SITE_NAME } from "@/lib/site";
 import { DOMAINS, DOMAIN_META, TOOLS_BY_CATEGORY, tileStyle } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
@@ -45,7 +46,7 @@ function MenuItem({ tool, onNavigate }: { tool: Tool; onNavigate: () => void }) 
     <Link
       href={`/${tool.slug}`}
       onClick={onNavigate}
-      className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 font-medium text-foreground/85 transition-colors hover:bg-white/[0.07] hover:text-foreground"
+      className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 font-medium text-foreground/85 transition-colors hover:bg-accent/[0.07] hover:text-foreground"
     >
       {label}
     </Link>
@@ -93,20 +94,17 @@ export default function Header() {
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="mr-1 flex shrink-0 items-center gap-2 whitespace-nowrap pl-1 text-base font-bold tracking-tight sm:mr-3 sm:text-lg"
+          aria-label={`${SITE_NAME} home`}
+          className="mr-1 flex shrink-0 items-center pl-1 sm:mr-3"
         >
-          <span
-            className="tile h-8 w-8 rounded-[11px]"
-            style={tileStyle("Organize PDF")}
-          >
-            <Sparkles size={15} strokeWidth={2.4} aria-hidden />
-          </span>
-          <span>
-            YOGAN
-            <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">
-              -Toolz
-            </span>
-          </span>
+          <Image
+            src="/brand/dokumentz-logo.png"
+            alt={SITE_NAME}
+            width={960}
+            height={198}
+            loading="eager"
+            className="h-8 w-auto sm:h-9"
+          />
         </Link>
 
         {DOMAINS.map((domain) => {
@@ -120,8 +118,8 @@ export default function Header() {
               aria-current={current ? "page" : undefined}
               className={`hidden rounded-xl px-3 py-2 text-sm font-medium transition-colors sm:block ${
                 current
-                  ? "bg-white/[0.1] text-foreground"
-                  : "text-foreground/75 hover:bg-white/[0.07] hover:text-foreground"
+                  ? "bg-accent/[0.1] text-foreground"
+                  : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
               }`}
             >
               {label}
@@ -136,8 +134,8 @@ export default function Header() {
           onClick={() => setOpen((value) => !value)}
           className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition-colors sm:px-3 ${
             open
-              ? "bg-white/[0.1] text-foreground"
-              : "text-foreground/75 hover:bg-white/[0.07] hover:text-foreground"
+              ? "bg-accent/[0.1] text-foreground"
+              : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
           }`}
         >
           All tools
@@ -151,7 +149,7 @@ export default function Header() {
         {HOSTED ? (
           <AccountMenu />
         ) : (
-          <span className="ml-auto hidden items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] md:flex">
+          <span className="ml-auto hidden items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(30_27_75/0.13)] md:flex">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
