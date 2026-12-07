@@ -157,7 +157,7 @@ function Controls({
               className={`flex flex-col items-center gap-2 rounded-2xl px-3 py-4 text-xs font-medium transition-all duration-300 ${
                 motion === value
                   ? "bg-accent/[0.1] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(124_58_237/0.5),0_14px_30px_-20px_rgb(124_58_237/0.9)]"
-                  : "bg-ink/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] hover:bg-accent/[0.07]"
+                  : "bg-ink/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)] hover:bg-accent/[0.07]"
               }`}
             >
               <Icon size={17} aria-hidden />

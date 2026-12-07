@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const AUTH_INPUT_CLASS =
-  "w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(30_27_75/0.17),inset_0_0_0_1px_rgb(30_27_75/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(124_58_237/0.6),0_0_0_4px_rgb(124_58_237/0.12)]";
+  "w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.17),inset_0_0_0_1px_rgb(var(--ink-rgb)/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(124_58_237/0.6),0_0_0_4px_rgb(124_58_237/0.12)]";
 
 /** The centred pane every sign-in screen sits in. */
 export default function AuthCard({
