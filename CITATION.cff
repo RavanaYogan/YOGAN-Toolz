@@ -14,7 +14,7 @@ authors:
     website: "https://github.com/RavanaYogan"
 repository-code: "https://github.com/RavanaYogan/YOGAN-Toolz"
 url: "https://github.com/RavanaYogan/YOGAN-Toolz"
-license: BUSL-1.1
+license: MIT
 version: "1.8"
 date-released: "2026-12-04"
 keywords:

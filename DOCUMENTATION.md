@@ -78,8 +78,8 @@ None. Every tool runs on what the Python wheels bundle: `pikepdf` carries
 backend Docker image installs no apt packages.
 
 Dropping PyMuPDF and the ghostscript binary also removed the last AGPL
-components, which matters because the project itself is under the Business
-Source License 1.1 from v1.8 (see [LICENSE](LICENSE)).
+components, so anyone building on this MIT-licensed project (see
+[LICENSE](LICENSE)) takes on no AGPL obligations.
 
 **Explicitly not needed:** a system qpdf, a system ffmpeg (the wheel's static build is used and
 a system copy is ignored), a system OpenCV (the headless wheel bundles its own

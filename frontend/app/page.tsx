@@ -30,7 +30,7 @@ const FAQ = [
   {
     question: `Is ${SITE_NAME} really free?`,
     answer:
-      "Yes. Every tool is free, with no watermark, no ads, no trial and no paid plan. The source code is public on GitHub under the Business Source License 1.1.",
+      "Yes. Every tool is free, with no watermark, no ads, no trial and no paid plan. The project is open source under the MIT License.",
   },
   {
     question: "How do I compress a PDF?",
@@ -275,7 +275,7 @@ export default function Home() {
           {
             icon: Gift,
             title: "Free, for real",
-            text: "No trial, no paid tier, no watermark. Source code public on GitHub.",
+            text: "No trial, no paid tier, no watermark. Open source under the MIT License.",
           },
           {
             icon: ShieldCheck,

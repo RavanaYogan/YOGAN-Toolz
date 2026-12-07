@@ -103,7 +103,7 @@ export default function Header() {
             width={960}
             height={189}
             loading="eager"
-            className="h-9 w-auto sm:h-11"
+            className="h-6 w-auto min-[360px]:h-7 sm:h-11"
           />
         </Link>
 
@@ -138,7 +138,8 @@ export default function Header() {
               : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
           }`}
         >
-          All tools
+          <span className="sm:hidden">Tools</span>
+          <span className="hidden sm:inline">All tools</span>
           <ChevronDown
             size={15}
             className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
