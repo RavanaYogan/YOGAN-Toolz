@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 SIGN_IN_REQUIRED = "Sign in to use this tool."
 NOT_INVITED = "This account does not have access yet. Ask the site owner for an invite."
+SEAT_EXPIRED = "Your access time has ended. Sign in again to continue."
 TOO_MANY_REQUESTS = "Too many requests. Wait a minute and try again."
 RATE_WINDOW_SECONDS = 60
 
@@ -55,6 +56,23 @@ def _issuer() -> str:
 
 class AccessDenied(Exception):
     """A valid sign-in whose email is not on the invite list."""
+
+
+class SeatExpired(Exception):
+    """A sign-in older than the end of its open seat: the user must sign in again."""
+
+
+def _signed_in_at(claims: dict) -> float:
+    """When the session behind a token was signed in, from Supabase's amr claim.
+
+    Refreshed tokens keep it, so it only moves on a real sign-in. 0 when absent.
+    """
+    timestamps = [
+        entry.get("timestamp", 0)
+        for entry in claims.get("amr") or []
+        if isinstance(entry, dict) and isinstance(entry.get("timestamp"), (int, float))
+    ]
+    return float(max(timestamps, default=0))
 
 
 def _email_matches(email: str, entries: list[str]) -> bool:
@@ -84,15 +102,26 @@ class SeatRegistry:
         self._lock = threading.Lock()
         self._holders: dict[str, str] | None = None
 
-    def _load(self) -> dict[str, str]:
+    def _load(self) -> dict[str, dict]:
         if self._holders is None:
             try:
-                self._holders = json.loads(settings.seat_file.read_text())
+                stored = json.loads(settings.seat_file.read_text())
             except FileNotFoundError:
-                self._holders = {}
+                stored = {}
+            # Older files hold a bare email per seat, with no start time: treat as ended.
+            self._holders = {
+                owner: seat if isinstance(seat, dict) else {"email": seat, "taken_at": 0}
+                for owner, seat in stored.items()
+            }
         return self._holders
 
-    def _save(self, holders: dict[str, str]) -> None:
+    @staticmethod
+    def _seat_end(seat: dict) -> float:
+        if settings.seat_hours <= 0:
+            return float("inf")
+        return seat["taken_at"] + settings.seat_hours * 3600
+
+    def _save(self, holders: dict[str, dict]) -> None:
         settings.seat_file.parent.mkdir(parents=True, exist_ok=True)
         staging = settings.seat_file.with_suffix(".tmp")
         descriptor = os.open(staging, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -100,24 +129,38 @@ class SeatRegistry:
             json.dump(holders, handle, indent=1)
         os.replace(staging, settings.seat_file)
 
-    def admit(self, owner: str, email: str | None) -> bool:
-        """True when this user holds a seat, or takes one of those still free."""
+    def admit(self, owner: str, email: str | None, signed_in_at: float) -> bool:
+        """True when this user holds a live seat, or takes one of those still free.
+
+        Raises SeatExpired when the seat ended and this session began before that.
+        """
         if settings.open_seats <= 0 or not email:
             return False
         if settings.seat_emails and not _email_matches(email, settings.seat_emails):
             return False
+        now = time.time()
         with self._lock:
             holders = self._load()
-            if owner in holders:
-                return True
-            if len(holders) >= settings.open_seats:
+            seat = holders.get(owner)
+            if seat is not None:
+                seat_end = self._seat_end(seat)
+                if now < seat_end:
+                    return True
+                if signed_in_at < seat_end:
+                    raise SeatExpired(owner)
+            seats_used = sum(
+                1
+                for holder, held in holders.items()
+                if holder != owner and now < self._seat_end(held)
+            )
+            if seats_used >= settings.open_seats:
                 return False
-            holders = {**holders, owner: email.strip().lower()}
+            holders = {**holders, owner: {"email": email.strip().lower(), "taken_at": int(now)}}
             self._save(holders)
             self._holders = holders
         logger.info(
             "Open seat taken",
-            extra={"event": "auth.seat_taken", "owner": owner, "seats_used": len(holders)},
+            extra={"event": "auth.seat_taken", "owner": owner, "seats_used": seats_used + 1},
         )
         return True
 
@@ -132,7 +175,8 @@ seat_registry = SeatRegistry()
 def verify_access_token(token: str) -> str:
     """Return the user id in a Supabase access token.
 
-    Raises jwt.PyJWTError for a bad token and AccessDenied for an uninvited email.
+    Raises jwt.PyJWTError for a bad token, AccessDenied for an uninvited email and
+    SeatExpired when an open seat has run out for this sign-in.
     """
     if settings.supabase_jwt_secret:
         key = settings.supabase_jwt_secret
@@ -154,13 +198,18 @@ def verify_access_token(token: str) -> str:
         options={"require": ["exp", "sub"]},
     )
     email = claims.get("email")
-    if not email_allowed(email) and not seat_registry.admit(claims["sub"], email):
+    if not email_allowed(email) and not seat_registry.admit(
+        claims["sub"], email, _signed_in_at(claims)
+    ):
         raise AccessDenied(claims["sub"])
     return claims["sub"]
 
 
 def bearer_owner(request: Request) -> str | None:
-    """The user id from a valid Authorization header, or None. Raises AccessDenied."""
+    """The user id from a valid Authorization header, or None.
+
+    Raises AccessDenied or SeatExpired from verify_access_token.
+    """
     header = request.headers.get("authorization", "")
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer" or not token:
@@ -216,6 +265,16 @@ async def require_user(request: Request) -> None:
             extra={"event": "auth.not_invited", "owner": str(denied)},
         )
         raise HTTPException(status_code=403, detail=NOT_INVITED) from denied
+    except SeatExpired as expired:
+        logger.info(
+            "Open seat ended, sign-in required",
+            extra={"event": "auth.seat_expired", "owner": str(expired)},
+        )
+        raise HTTPException(
+            status_code=401,
+            detail=SEAT_EXPIRED,
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from expired
     if owner is None:
         raise HTTPException(
             status_code=401,
