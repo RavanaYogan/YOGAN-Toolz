@@ -7,8 +7,8 @@
 <h1 align="center">YOGAN-Toolz: Self-Hosted PDF, Image and Video Tools</h1>
 
 <p align="center">
-  <b>Merge, split, compress, OCR, convert, protect and unlock PDFs on your own machine.</b><br>
-  41 document, image and video tools. No uploads, no account, no tracking.<br>
+  <b>Merge, split, compress, convert, watermark, protect and unlock PDFs on your own machine.</b><br>
+  39 document, image and video tools. No uploads, no account, no tracking.<br>
   A private, self-hosted alternative to iLovePDF, Smallpdf and online converters.
 </p>
 
@@ -29,7 +29,7 @@
   <img src="https://img.shields.io/badge/FastAPI-backend-009688.svg" alt="FastAPI">
   <img src="https://img.shields.io/badge/Next.js-16-black.svg" alt="Next.js 16">
   <a href="#docker"><img src="https://img.shields.io/badge/Docker-compose-2496ED.svg" alt="Docker"></a>
-  <a href="#tests"><img src="https://img.shields.io/badge/tests-417%20passing-brightgreen.svg" alt="Tests"></a>
+  <a href="#tests"><img src="https://img.shields.io/badge/tests-413%20passing-brightgreen.svg" alt="Tests"></a>
   <a href="https://github.com/RavanaYogan/YOGAN-Toolz/stargazers"><img src="https://img.shields.io/github/stars/RavanaYogan/YOGAN-Toolz?style=social" alt="GitHub stars"></a>
 </p>
 
@@ -59,9 +59,9 @@
 
 **People who work with documents.** Lawyers, accountants, HR and finance teams,
 teachers, students and anyone who handles contracts, invoices, payslips, scans or
-ID copies. Compress a PDF for email, merge scanned pages, make a scan searchable with
-OCR, convert to PDF/A for archiving, or password-protect a file, without sending
-it to someone else's server.
+ID copies. Compress a PDF for email, merge scanned pages, add page numbers or a
+watermark, turn pages into JPGs, or password-protect a file, without sending it to
+someone else's server.
 
 **Developers and IT teams.** A clean FastAPI + Next.js codebase where every tool is a
 small, tested vertical slice. Run it in Docker on a laptop or an internal server,
@@ -72,7 +72,7 @@ of Python.
 
 | Category | Tools |
 |---|---|
-| **PDF tools** (17) | Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF, Compress PDF, Repair PDF, OCR PDF (searchable PDF), Rotate PDF, Add page numbers, Add watermark, Crop PDF, Protect PDF (AES-256 password), Unlock PDF, PDF to PDF/A, PDF to JPG, JPG to PDF |
+| **PDF tools** (15) | Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF, Compress PDF, Repair PDF, Rotate PDF, Add page numbers, Add watermark, Crop PDF, Protect PDF (AES-256 password), Unlock PDF, PDF to JPG, JPG to PDF |
 | **Image tools** (11) | Resize image, Compress image, Convert image (JPG, PNG, WebP, TIFF, BMP), Crop image, Rotate and flip, Upscale image, Remove background, Remove watermark, Auto enhance, Denoise image, Compare images |
 | **Video tools** (11) | Video to GIF, Trim video, Compress video, Convert video (MP4, MOV, MKV, WebM, AVI), Extract audio (MP3, WAV, AAC, M4A), Merge video, Rotate video, Crop video, Reverse video, Speed control, YouTube download |
 | **File tools** (2) | Folder to ZIP, Files to ZIP |
@@ -89,7 +89,7 @@ download, automatic cleanup of temporary files, and a JSON audit log.
 - **Private by design.** Files are processed on your machine. No cloud, no API keys,
   no telemetry, no sign-up.
 - **Real libraries, not wrappers around a web service.** pypdf, pikepdf (qpdf),
-  PyMuPDF, OCRmyPDF + tesseract, ghostscript, Pillow, OpenCV and ffmpeg.
+  PDFium (pypdfium2), reportlab, Pillow, OpenCV and ffmpeg.
 - **Every output checked.** Each result is reopened and validated before you can
   download it, so a tool cannot hand you a broken file.
 - **One command to run.** `docker compose up -d --build`, then open
@@ -118,17 +118,16 @@ Then, from the repo root:
 Open http://localhost:3000. Ctrl-C stops both halves. If uploads fail with "Cannot
 reach the PDF service", the backend is not running.
 
-Thirty-nine of the forty-one tools need nothing extra. OCR PDF and PDF to PDF/A need
-tesseract and ghostscript: `sudo ./scripts/install-system-deps.sh`. The video tools
-use the static ffmpeg shipped by `imageio-ffmpeg`, and the image tools use the
-self-contained `opencv-python-headless` wheel.
+No system packages are needed. The PDF libraries ship as self-contained wheels,
+the video tools use the static ffmpeg shipped by `imageio-ffmpeg`, and the image
+tools use the self-contained `opencv-python-headless` wheel.
 
 Setting up another machine, or hitting anything unexpected? [RUNBOOK.md](RUNBOOK.md)
 section 1 lists every prerequisite and section 7 covers moving the project.
 
 ## Docker
 
-Two containers, `api` (FastAPI, with tesseract and ghostscript built in) and `web`
+Two containers, `api` (FastAPI and the processing libraries) and `web`
 (Next.js), run by one compose file. Nothing to install but Docker.
 
 ```bash
@@ -157,11 +156,11 @@ vertical slice, so adding one means writing one processor, not learning a framew
 | Layer | Stack |
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic v2, uv |
-| PDF | pypdf, pikepdf (qpdf), PyMuPDF, OCRmyPDF + tesseract, ghostscript |
+| PDF | pypdf, pikepdf (qpdf), pypdfium2 (PDFium), reportlab |
 | Image | Pillow, OpenCV (headless) |
 | Video and audio | ffmpeg via imageio-ffmpeg (static binary, no system install) |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, pdf.js |
-| Ops | Docker Compose, JSON audit log, pytest (417 tests) |
+| Ops | Docker Compose, JSON audit log, pytest (413 tests) |
 
 ### API first
 
@@ -177,8 +176,8 @@ RESULT_ID=$(curl -s -X POST http://localhost:8000/api/v1/tools/compress \
 curl -s -o report_small.pdf "http://localhost:8000/api/v1/results/$RESULT_ID/download"
 ```
 
-Batch-compress a folder of invoices, OCR every scan that lands in a shared drive, or
-convert a document archive to PDF/A from a cron job.
+Batch-compress a folder of invoices, stamp page numbers on every report, or turn a
+document archive into JPG previews from a cron job.
 
 ### A tool is about 20 lines of logic
 
@@ -233,7 +232,7 @@ Step-by-step setup: [DEPLOY.md](DEPLOY.md).
 backend/src/app/
   processors/          one module per operation, never one generic processor
     base.py            shared contract: logging + mandatory output validation
-    merge_pdf.py  split_pdf.py  compress_pdf.py  ocr_pdf.py  pdf_to_pdfa.py ...
+    merge_pdf.py  split_pdf.py  compress_pdf.py  page_numbers.py  watermark_pdf.py ...
     image_resize.py  image_upscale.py  image_remove_background.py ...
     video_to_gif.py  video_trim.py  video_compress.py ...
     youtube_download.py  folder_to_zip.py
@@ -243,6 +242,7 @@ backend/src/app/
     ffmpeg_service.py      shared ffmpeg subprocess runner for the video tools
     image_service.py       image load/save: EXIF orientation, alpha, encoder settings
     youtube_service.py     the only networked code, restricted to YouTube hosts
+    overlay_service.py     draws page numbers and watermarks onto pages
     workspace_service.py   disk layout, TTL purge
     page_selection.py      the "1-5, 8" range syntax, shared by every page tool
     tool_service.py        runs a processor into a result slot
@@ -311,9 +311,7 @@ POST /api/v1/tools/extract-pages     {file_id, pages}
 POST /api/v1/tools/organize          {file_id, order}
 POST /api/v1/tools/compress          {file_id, level}
 POST /api/v1/tools/repair            {file_id}
-POST /api/v1/tools/ocr               {file_id, language, force, deskew}
 POST /api/v1/tools/pdf-to-image      {file_id, image_format, dpi, quality, pages?}
-POST /api/v1/tools/pdf-to-pdfa       {file_id, variant}
 POST /api/v1/tools/rotate            {file_id, rotation, pages?}
 POST /api/v1/tools/protect           {file_id, password}
 POST /api/v1/tools/unlock            {file_id, password}
@@ -353,7 +351,7 @@ docs at http://localhost:8000/docs.
 ## Tests
 
 ```bash
-cd backend  && uv run pytest                     # 417 passed, 1 skipped
+cd backend  && uv run pytest                     # 413 passed, 1 skipped
 cd frontend && npm run lint && npx tsc --noEmit
 ```
 
@@ -365,14 +363,16 @@ Yes. Self-hosted, every file is processed on your own machine and never sent any
 **Does it work offline?**
 Yes. Apart from YouTube download, no tool makes a network call.
 
-**Can it make a scanned PDF searchable?**
-Yes. OCR PDF uses OCRmyPDF and tesseract to add a text layer, with optional deskew.
+**Can I add page numbers or a watermark to a PDF?**
+Yes. Pick the corner, starting number and pages, or the watermark text, angle and
+opacity. Rotated pages are stamped upright, as you see them.
 
-**Can I convert PDFs to PDF/A for long-term archiving?**
-Yes. PDF to PDF/A uses ghostscript and validates the result.
+**How much does Compress PDF shrink a scan?**
+Balanced brings page images down to 150 DPI and maximum to 96 DPI; a photo-heavy
+scan typically shrinks by 90% or more. Text-only PDFs are compressed losslessly.
 
 **Is it a replacement for iLovePDF or Smallpdf?**
-For the common tasks (merge, split, compress, convert, OCR, protect, unlock), yes,
+For the common tasks (merge, split, compress, convert, watermark, protect, unlock), yes,
 with no watermarks, quotas or uploads.
 
 **Is the Dokumentz website free?**
@@ -423,8 +423,10 @@ Based on [YOGAN-Toolz](https://github.com/RavanaYogan/YOGAN-Toolz) by
 **Contribute back.** If you fix or improve something, please open a pull request
 here so the change reaches everyone. See [Contributing](#contributing).
 
-Third-party components keep their own licenses. PyMuPDF, used for rendering, is
-licensed under AGPL-3.0 (with a commercial option from Artifex).
+Third-party components keep their own licenses. Every Python dependency is
+permissive or weak-copyleft (MIT, BSD, Apache-2.0, MPL-2.0); none is AGPL or GPL.
+The video tools run the static ffmpeg binary shipped by `imageio-ffmpeg`, a GPL-3.0
+build, as a separate program; it is not linked into this code.
 
 Citation metadata is in [CITATION.cff](CITATION.cff), so GitHub shows a "Cite this
 repository" button. A star on the repo helps others find it too.

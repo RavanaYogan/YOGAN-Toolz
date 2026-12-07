@@ -1,7 +1,25 @@
 from pathlib import Path
 
+import pypdfium2 as pdfium
 import pytest
+from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfWriter
+from reportlab.pdfgen.canvas import Canvas
+
+
+def _page_texts(path: Path) -> list[str]:
+    """Extract each page's text with PDFium, which reads text at any angle."""
+    document = pdfium.PdfDocument(path)
+    try:
+        texts = []
+        for page in document:
+            text_page = page.get_textpage()
+            texts.append(text_page.get_text_range())
+            text_page.close()
+            page.close()
+        return texts
+    finally:
+        document.close()
 
 
 @pytest.fixture
@@ -30,15 +48,13 @@ def make_labelled_pdf(tmp_path: Path):
     """
 
     def _make(name: str, pages: int = 3) -> Path:
-        import fitz
-
-        doc = fitz.open()
-        for number in range(1, pages + 1):
-            page = doc.new_page(width=595, height=842)
-            page.insert_text((72, 72), f"PAGE {number}", fontsize=36)
         path = tmp_path / name
-        doc.save(path)
-        doc.close()
+        canvas = Canvas(str(path), pagesize=(595, 842))
+        for number in range(1, pages + 1):
+            canvas.setFont("Helvetica", 36)
+            canvas.drawString(72, 842 - 72, f"PAGE {number}")
+            canvas.showPage()
+        canvas.save()
         return path
 
     return _make
@@ -49,28 +65,22 @@ def read_labels():
     """Read back the PAGE labels in document order."""
 
     def _read(path: Path) -> list[str]:
-        import fitz
-
-        with fitz.open(path) as doc:
-            return [page.get_text().strip() for page in doc]
+        return [text.strip() for text in _page_texts(path)]
 
     return _read
 
 
 @pytest.fixture
-def make_scan_pdf(tmp_path: Path):
-    """Build a PDF whose pages are images with no text layer, like a real scan.
+def page_texts():
+    """Read back every page's extracted text, in document order."""
+    return _page_texts
 
-    Text drawn into the image is visible but not extractable, which is exactly
-    what OCR has to fix.
-    """
+
+@pytest.fixture
+def make_scan_pdf(tmp_path: Path):
+    """Build a PDF whose pages are A4 images at 150 DPI with no text layer, like a scan."""
 
     def _make(name: str, pages: int = 1, text: str = "SCANNED DOCUMENT") -> Path:
-        import io
-
-        import fitz
-        from PIL import Image, ImageDraw, ImageFont
-
         try:
             font = ImageFont.truetype(
                 "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 96
@@ -78,21 +88,19 @@ def make_scan_pdf(tmp_path: Path):
         except OSError:  # pragma: no cover - depends on host fonts
             font = ImageFont.load_default()
 
-        doc = fitz.open()
+        images = []
         for _ in range(pages):
             image = Image.new("RGB", (1240, 1754), "white")
             draw = ImageDraw.Draw(image)
             draw.text((120, 200), text, fill="black", font=font)
-            buffer = io.BytesIO()
-            image.save(buffer, "JPEG", quality=95)
-            image.close()
-
-            page = doc.new_page(width=595, height=842)
-            page.insert_image(fitz.Rect(0, 0, 595, 842), stream=buffer.getvalue())
+            images.append(image)
 
         path = tmp_path / name
-        doc.save(path)
-        doc.close()
+        images[0].save(
+            path, "PDF", resolution=150, quality=95, save_all=True, append_images=images[1:]
+        )
+        for image in images:
+            image.close()
         return path
 
     return _make

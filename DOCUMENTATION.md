@@ -15,7 +15,7 @@ Companion documents:
 ## 1. What this is
 
 A local-first document, image and video toolkit. A browser UI on `:3000`, a
-FastAPI service on `:8000`, and 38 tools that process files entirely on the
+FastAPI service on `:8000`, and 39 tools that process files entirely on the
 machine they were opened on.
 
 The design thesis is one sentence: **your files never leave your machine.** No
@@ -36,9 +36,9 @@ PDF" processor.
 
 | | |
 |---|---|
-| Tools | 38 — 15 PDF, 12 image, 11 video |
+| Tools | 39 - 15 PDF, 11 image, 11 video, 2 file |
 | Backend | Python 3.12, FastAPI, ~6,400 lines in `backend/src` |
-| Tests | 365 collected, 364 pass + 1 skipped, ~4,300 lines |
+| Tests | 414 collected, 413 pass + 1 skipped, ~4,300 lines |
 | Frontend | Next.js 16, React 19, ~3,600 lines, 44 static routes |
 | External services | none |
 | Outbound network calls | one tool, opt-in |
@@ -60,30 +60,28 @@ transitive and must not be installed by hand.
 | `uvicorn[standard]` | 0.34+ | the ASGI server |
 | `python-multipart` | 0.0.20+ | multipart upload parsing |
 | `pydantic-settings` | 2.7+ | `YOGAN_`-prefixed configuration |
-| `pypdf` | 6.0+ | merge, split, rotate, remove/extract/organize pages, page numbers |
-| `pikepdf` | 10.0+ | protect, unlock, repair, compression structure. Bundles `libqpdf`, so no system qpdf is needed |
-| `PyMuPDF` | 1.25+ | rendering: PDF to JPG, crop, watermark placement, text extraction |
-| `Pillow` | 12.3 | all image encode/decode; JPG to PDF; GIF output checks |
+| `pypdf` | 6.0+ | merge, split, rotate, crop, remove/extract/organize pages; merges the page number and watermark overlays onto pages |
+| `pikepdf` | 10.10+ | protect, unlock, repair, Compress PDF structure and in-place image replacement. Bundles `libqpdf`, so no system qpdf is needed |
+| `pypdfium2` | 5.0+ | rendering: PDF to JPG. Google's PDFium engine, Apache-2.0 / BSD-3-Clause, bundled in the wheel |
+| `reportlab` | 4.2+ | BSD. Draws the one-page overlays for Add page numbers and Add watermark |
+| `Pillow` | 12.3 | all image encode/decode; JPG to PDF; PDF to JPG encoding; Compress PDF JPEG re-encoding; GIF output checks |
 | `opencv-python-headless` | 5.0 | GrabCut, inpainting, CLAHE, non-local-means denoise, upscale sharpening |
 | `numpy` | 2.5 | the array bridge between Pillow and OpenCV in `image_service` |
-| `ocrmypdf` | 16.0+ | OCR PDF and PDF to PDF/A — the only package that shells out to system binaries |
 | `imageio-ffmpeg` | 0.6+ | ships a **static ffmpeg 7.0.2**; drives all 11 video tools and the YouTube mux |
 | `yt-dlp` | 2026.07 | YouTube metadata and download |
 | `pytest`, `httpx` | dev group | test runner and API test client, installed by `uv sync` by default |
 
 ### 2.2 System packages
 
-Only two tools need anything outside the Python wheels.
+None. Every tool runs on what the Python wheels bundle: `pikepdf` carries
+`libqpdf`, `pypdfium2` carries PDFium, `imageio-ffmpeg` carries ffmpeg. The
+backend Docker image installs no apt packages.
 
-| Package | Needed by | Installed via |
-|---|---|---|
-| `tesseract-ocr` + a language pack | OCR PDF | `sudo ./scripts/install-system-deps.sh` |
-| `ghostscript` | OCR PDF, PDF to PDF/A | same script |
-| `qpdf` | nothing at runtime — CLI for manual debugging only | same script |
+Dropping PyMuPDF and the ghostscript binary also removed the last AGPL
+components, so anyone building on this MIT-licensed project (see
+[LICENSE](LICENSE)) takes on no AGPL obligations.
 
-Confirmed on this machine: tesseract 5.3.4 with leptonica 1.82.0.
-
-**Explicitly not needed:** a system ffmpeg (the wheel's static build is used and
+**Explicitly not needed:** a system qpdf, a system ffmpeg (the wheel's static build is used and
 a system copy is ignored), a system OpenCV (the headless wheel bundles its own
 libraries and needs no `libgl1`/`libglib2.0`), any database, any broker, any key.
 
@@ -129,7 +127,6 @@ Declared in [frontend/package.json](frontend/package.json), pinned by
 | `pytest` | the whole backend suite; hermetic by default |
 | `ruff` (via `uvx`) | optional lint pass; not wired into CI |
 | `scripts/start.sh` | starts both halves, waits for API health, stops both on Ctrl-C |
-| `scripts/install-system-deps.sh` | the two OCR system packages, Debian/Ubuntu |
 
 ---
 
@@ -162,15 +159,17 @@ backend/src/app/
     youtube_service.py     the only networked code: host allowlist, probe,
                            exact-quality format selection
     page_selection.py      the "1-5, 8" range syntax, shared by every page tool
+    overlay_service.py     reportlab-drawn overlays merged onto pages with pypdf,
+                           shared by Add page numbers and Add watermark
     tool_service.py        runs a processor into a result slot
 
-  processors/          one module per operation — 34 of them
+  processors/          one module per operation - 38 of them
     base.py            the shared contract: logging + mandatory validation
 
 frontend/
   app/page.tsx              landing: choose a hub
   app/pdf|images|videos/    one hub per domain
-  app/<slug>/page.tsx       one page per tool, 38 of them
+  app/<slug>/page.tsx       one page per tool, 39 of them
   app/globals.css           the liquid-glass design system (713 lines)
   components/               shared UI
   lib/tools.ts              the tool registry that drives all navigation
@@ -291,7 +290,7 @@ raises `KeyError` at runtime.
 
 ---
 
-## 5. The 38 tools
+## 5. The 39 tools
 
 Every row is a shipped vertical: processor, tests, schema, endpoint, page and
 registry entry. A tool lives on the hub for the file you *bring* it, not the file
@@ -306,21 +305,42 @@ it returns — JPG to PDF starts from an image, so it sits under Images.
 | Remove pages | `POST /tools/remove-pages` | pypdf | removing 2-4 of 8 leaves 1, 5, 6, 7, 8 |
 | Extract pages | `POST /tools/extract-pages` | pypdf | "1, 5-6" yields exactly those three pages |
 | Organize PDF | `POST /tools/organize` | pypdf | drag-reorder and delete, verified by page labels |
-| Compress PDF | `POST /tools/compress` | pikepdf + PyMuPDF | 57 KB scan to 37 KB at maximum |
+| Compress PDF | `POST /tools/compress` | pikepdf + Pillow | 6.2 MB two-page 300 DPI scan to 434 KB at balanced, 92 KB at maximum |
 | Repair PDF | `POST /tools/repair` | pikepdf | chopped xref table, all 8 pages recovered |
-| OCR PDF | `POST /tools/ocr` | ocrmypdf + tesseract | image-only scan becomes searchable |
-| PDF to JPG | `POST /tools/pdf-to-image` | PyMuPDF | 1 page to a bare image, many to a ZIP; 300 DPI gives 2480x3509 |
-| PDF to PDF/A | `POST /tools/pdf-to-pdfa` | ocrmypdf + ghostscript | output carries pdfaid part=2 conformance=B |
+| PDF to JPG | `POST /tools/pdf-to-image` | pypdfium2 + Pillow | 1 page to a bare image, many to a ZIP; 300 DPI gives 2480x3509 |
 | Rotate PDF | `POST /tools/rotate` | pypdf | `/Rotate` per page; two 90 turns accumulate to 180 |
-| Add page numbers | `POST /tools/page-numbers` | PyMuPDF | position and start number honoured on every page |
-| Add watermark | `POST /tools/watermark` | PyMuPDF | text stamped at the chosen opacity, angle and size |
-| Crop PDF | `POST /tools/crop` | PyMuPDF | margins trimmed on one page or the whole document |
+| Add page numbers | `POST /tools/page-numbers` | reportlab + pypdf | position and start number honoured on every page |
+| Add watermark | `POST /tools/watermark` | reportlab + pypdf | text stamped at the chosen opacity, angle and size |
+| Crop PDF | `POST /tools/crop` | pypdf | margins trimmed on one page or the whole document |
 | Protect PDF | `POST /tools/protect` | pikepdf | AES-256 verified (bits=256, aesv3, R=6) |
 | Unlock PDF | `POST /tools/unlock` | pikepdf | encryption removed, pages intact, wrong password rejected |
 
 Unlock is **not a cracker**. It removes protection from a PDF the user can
 already open, and its wrong-password error is vague on purpose so it confirms
 nothing about the password.
+
+**Compress PDF** always runs a lossless qpdf pass through pikepdf. The balanced
+and maximum levels also downsample page images above a DPI threshold (balanced:
+above 200 DPI to 150 DPI at JPEG quality 75; maximum: above 120 DPI to 96 DPI at
+quality 50), re-encoding them with Pillow and writing them back in place via
+pikepdf. Only 8-bit RGB or grey images (DeviceRGB, DeviceGray, ICCBased with 1
+or 3 components) without `/Mask` or `/Decode` are touched; soft masks
+(`/SMask`) are kept, and CMYK, indexed, JBIG2, JPX and CCITT images are left
+as they are.
+
+**PDF to JPG** renders with pypdfium2 behind a module-level lock, because PDFium
+is not thread-safe and sync endpoints run on a thread pool. Pillow encodes the
+JPG, PNG or WEBP.
+
+**Add page numbers** and **Add watermark** share
+[overlay_service.py](backend/src/app/services/overlay_service.py): reportlab
+draws a one-page overlay per target page and pypdf merges it on. A rotated
+page has its `/Rotate` baked into the content first, so the stamp lands upright
+as the page is seen.
+
+OCR PDF and PDF to PDF/A were removed together with PyMuPDF, ocrmypdf and the
+system packages they needed. Their old URLs (`/ocr-pdf`, `/pdf-to-pdfa`)
+permanently redirect to `/pdf`.
 
 ### 5.2 Image tools (12)
 
@@ -338,7 +358,7 @@ nothing about the password.
 | Denoise image | `POST /tools/denoise-image` | OpenCV | non-local means measurably lowers pixel-to-pixel roughness |
 | Compare images | `POST /tools/compare-images` | Pillow | taller image scaled down to the shorter's height; small labels in the outer top corners (top-left, top-right), wrapped to fit |
 | JPG to PDF | `POST /tools/jpg-to-pdf` | Pillow | images ordered, oriented and margined into one PDF |
-| PDF to JPG | `POST /tools/pdf-to-image` | PyMuPDF | listed under Images because the output is a picture |
+| PDF to JPG | `POST /tools/pdf-to-image` | pypdfium2 + Pillow | listed under Images because the output is a picture |
 
 All image work goes through
 [image_service.py](backend/src/app/services/image_service.py) so three decisions
@@ -449,9 +469,7 @@ POST /tools/extract-pages      {file_id, pages}
 POST /tools/organize           {file_id, order}
 POST /tools/compress           {file_id, level}
 POST /tools/repair             {file_id}
-POST /tools/ocr                {file_id, language, force, deskew}
 POST /tools/pdf-to-image       {file_id, image_format, dpi, quality, pages?}
-POST /tools/pdf-to-pdfa        {file_id, variant}
 POST /tools/rotate             {file_id, rotation, pages?}
 POST /tools/page-numbers       {file_id, position, start, ...}
 POST /tools/watermark          {file_id, text, opacity, angle, size, ...}
@@ -532,7 +550,7 @@ Three hubs, chosen by **what you bring**, not what you get back:
 | Route | Hub |
 |---|---|
 | `/` | landing — the choice between the three hubs |
-| `/pdf` | 15 PDF tools |
+| `/pdf` | 13 PDF tools |
 | `/images` | 12 image tools |
 | `/videos` | 11 video tools |
 | `/<slug>` | one page per tool |
@@ -608,16 +626,14 @@ download the user did not make. Only the explicit Download button produces
 ## 8. Testing
 
 ```bash
-cd backend  && uv run pytest -q          # 364 passed, 1 skipped
+cd backend  && uv run pytest -q          # 413 passed, 1 skipped
 cd frontend && npm run lint
 cd frontend && npx tsc --noEmit
 cd frontend && npm run build             # catches build-only failures
 ```
 
 The default suite is **hermetic**: yt-dlp is replaced with fakes, so a plain
-`pytest` run makes no network call. It is **not** gated on the system packages —
-if tesseract or ghostscript is missing, the OCR and PDF/A tests fail rather than
-skip, which is the signal to rerun `scripts/install-system-deps.sh`.
+`pytest` run makes no network call. It needs no system packages either.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -626,14 +642,14 @@ skip, which is the signal to rerun `scripts/install-system-deps.sh`.
 | `test_media_processors.py` | 45 | the ten video processors |
 | `test_image_api.py` | 31 | image endpoints |
 | `test_media_api.py` | 26 | video endpoints |
-| `test_edit_convert_processors.py` | 25 | rotate, crop, watermark, page numbers, jpg-to-pdf |
+| `test_edit_convert_processors.py` | 26 | rotate, crop, watermark, page numbers, jpg-to-pdf |
 | `test_edit_security_processors.py` | 21 | protect, unlock |
-| `test_convert_processors.py` | 18 | pdf-to-image, pdf-to-pdfa |
+| `test_convert_processors.py` | 14 | pdf-to-image |
 | `test_split_pdf_processor.py` | 15 | split modes |
-| `test_optimize_processors.py` | 14 | compress, repair, OCR |
+| `test_optimize_processors.py` | 15 | compress, repair |
 | `test_page_tools_processors.py` | 14 | remove, extract, organize |
 | `test_security_hardening.py` | 13 | file modes, redaction, audit coverage, no password leaks |
-| others | 43 | merge, split, convert, edit APIs, workspace service |
+| others | 102 | hosted auth, folder to ZIP, compare images, merge, split, convert, edit APIs, workspace service |
 
 The one skipped test is the live YouTube download, gated behind
 `YOGAN_TEST_YOUTUBE=1`:
@@ -700,29 +716,31 @@ reliably.
 ## 11. Future tools
 
 Everything in section 11.1 is possible with what is **already installed** —
-verified against the probes in section 2.3 and 2.4, not assumed.
+verified against the probes in section 2.3 and 2.4, not assumed. The exceptions
+are entries whose library reads *to be chosen*: the library they were planned
+around has since been removed.
 
 ### 11.1 PDF
 
 | Tool | What | Library |
 |---|---|---|
-| **Redact PDF** | true removal via `add_redact_annot` + `apply_redactions` — deletes the text object, not a black rectangle over it | PyMuPDF |
+| **Redact PDF** | true removal: pypdfium2 locates the text, pikepdf rewrites the content stream to delete the text object, not a black rectangle over it | pypdfium2 + pikepdf |
 | **Strip metadata** | drop `/Info` and XMP: author, producer, dates, edit history | pikepdf |
-| **PDF to text** | one `.txt`, or a ZIP per page | PyMuPDF |
-| **Extract images** | pull every embedded image into a ZIP | PyMuPDF |
-| **Deskew / auto-rotate scan** | `ocrmypdf.api.ocr` already exposes `deskew` and `rotate_pages` with the OCR pass disabled. (Its `clean` flag additionally needs the `unpaper` system package — skip it) | ocrmypdf |
+| **PDF to text** | one `.txt`, or a ZIP per page | pypdfium2 |
+| **Extract images** | pull every embedded image into a ZIP | pikepdf |
+| **Deskew / auto-rotate scan** | straighten skewed scans and turn sideways pages upright | to be chosen |
 | **Flatten PDF** | bake form fields and annotations in so they cannot be edited back | pikepdf |
-| **Grayscale PDF** | strip colour; shrinks print jobs substantially | PyMuPDF |
+| **Grayscale PDF** | strip colour; shrinks print jobs substantially | pikepdf + Pillow |
 | **N-up / booklet** | 2 or 4 pages per sheet | pypdf |
 | **Change page size** | A4 to Letter and back, scaled not cropped | pypdf |
 | **Split by bookmarks** | one PDF per top-level outline entry, ZIP out | pypdf |
-| **Compare two PDFs** | text diff, output an annotated copy | PyMuPDF + difflib |
+| **Compare two PDFs** | text diff, output an annotated copy | pypdfium2 + difflib, reportlab + pypdf for the annotations |
 
 ### 11.2 Image
 
 | Tool | What | Library |
 |---|---|---|
-| **Image to text (OCR)** | tesseract is already installed for OCR PDF; shell out the same way — no new Python package | tesseract |
+| **Image to text (OCR)** | recognise the text in a picture. Needs an OCR engine: none is installed since OCR PDF was removed | to be chosen |
 | **Blur / pixelate region** | faces, plates, ID numbers. Reuses the existing `ImageCropper` region picker | OpenCV |
 | **Add watermark** | text or logo. Closes the asymmetry with Remove watermark. freetype2 and raqm are both present, so real font rendering and shaping work | Pillow |
 | **Strip / view EXIF** | show GPS, camera and timestamp, then remove. Save already strips; this makes it visible and deliberate | Pillow |
@@ -770,12 +788,12 @@ Decide on these deliberately; do not drift into them.
 
 ### 11.5 Recommended next five
 
-All zero new dependencies, and all five are privacy tools — the same reason the
-LLM tools were removed in the first place:
+All but one need zero new dependencies, and all five are privacy tools - the
+same reason the LLM tools were removed in the first place:
 
 1. **Redact PDF** — the most-wanted tool the catalog lacks, and the one most often faked badly elsewhere.
 2. **Blur / pixelate region (image)** — reuses the crop region picker already built.
-3. **Image to text (OCR)** — tesseract is installed and currently serves exactly one tool.
+3. **Image to text (OCR)** - the one exception: it needs an OCR engine chosen first.
 4. **Extract frames (video)** — smallest effort on the list, obvious gap.
 5. **Strip metadata (PDF and image)** — two small tools, high perceived value.
 

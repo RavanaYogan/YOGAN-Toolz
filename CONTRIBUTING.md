@@ -16,9 +16,8 @@ Security problems go through [SECURITY.md](SECURITY.md), never a public issue.
 
 ## Development setup
 
-Prerequisites: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 20.9+.
-OCR PDF and PDF to PDF/A also need tesseract and ghostscript
-(`sudo ./scripts/install-system-deps.sh`). Full list: [RUNBOOK.md, section 1](RUNBOOK.md#1-prerequisites).
+Prerequisites: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 20.9+. No system
+packages are needed. Full list: [RUNBOOK.md, section 1](RUNBOOK.md#1-prerequisites).
 
 ```bash
 git clone https://github.com/<your-username>/YOGAN-Toolz.git

@@ -1,4 +1,4 @@
-"""Tests for the Convert from PDF tools: PDF to JPG, PDF to PDF/A."""
+"""Tests for the Convert from PDF tool: PDF to JPG."""
 
 import io
 import zipfile
@@ -8,11 +8,9 @@ import pytest
 from PIL import Image
 
 from app.processors.pdf_to_image import PDFToImageProcessor
-from app.processors.pdf_to_pdfa import PDFToPDFAProcessor
 from app.services.validation_service import ValidationError
 
 converter = PDFToImageProcessor()
-archiver = PDFToPDFAProcessor()
 
 
 # --- PDF to JPG ---
@@ -138,47 +136,3 @@ def test_leaves_no_output_on_failure(make_pdf, tmp_path: Path):
         converter.process(output, input_path=source, pages="99")
 
     assert not output.exists()
-
-
-# --- PDF to PDF/A ---
-
-
-def test_pdfa_conversion_marks_the_file(make_labelled_pdf, tmp_path: Path):
-    """The real proof: the output declares PDF/A conformance in its metadata."""
-    import fitz
-
-    source = make_labelled_pdf("doc.pdf", pages=2)
-    output = tmp_path / "out.pdf"
-
-    result = archiver.process(output, input_path=source, variant="pdfa-2")
-
-    assert result.page_count == 2
-    with fitz.open(output) as doc:
-        xml = doc.get_xml_metadata()
-    assert "pdfaid" in xml, f"no PDF/A identification in metadata: {xml[:200]}"
-
-
-def test_pdfa_preserves_text(make_labelled_pdf, tmp_path: Path):
-    import fitz
-
-    source = make_labelled_pdf("doc.pdf", pages=2)
-    output = tmp_path / "out.pdf"
-
-    archiver.process(output, input_path=source)
-
-    with fitz.open(output) as doc:
-        assert "PAGE 1" in doc[0].get_text()
-
-
-def test_pdfa_rejects_unknown_variant(make_pdf, tmp_path: Path):
-    source = make_pdf("doc.pdf", pages=1)
-
-    with pytest.raises(ValidationError, match="Unknown PDF/A variant"):
-        archiver.process(tmp_path / "o.pdf", input_path=source, variant="pdfa-9")
-
-
-def test_pdfa_rejects_encrypted(make_pdf, tmp_path: Path):
-    source = make_pdf("locked.pdf", pages=1, password="secret")
-
-    with pytest.raises(ValidationError, match="password protected"):
-        archiver.process(tmp_path / "o.pdf", input_path=source)

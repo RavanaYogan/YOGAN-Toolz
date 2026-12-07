@@ -6,7 +6,7 @@ The hosted version runs in three places, all free (no credit card):
 |---|---|---|
 | Website and UI (Next.js) | Vercel | Public pages, SEO, sign-in screens, the tools |
 | Accounts | Supabase | Google, GitHub and email + password sign-in |
-| API (FastAPI, ffmpeg, tesseract) | Your own PC in Docker, published with Tailscale Funnel | Processes files. Every request needs a signed-in user, and each user only sees their own files |
+| API (FastAPI, ffmpeg) | Your own PC in Docker, published with Tailscale Funnel | Processes files. Every request needs a signed-in user, and each user only sees their own files |
 
 Self-hosting with `docker compose up` is unaffected: without the settings below
 there is no login and files stay on the machine.

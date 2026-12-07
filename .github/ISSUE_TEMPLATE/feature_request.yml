@@ -24,7 +24,7 @@ body:
     id: library
     attributes:
       label: Library or ffmpeg filter (if known)
-      placeholder: PyMuPDF apply_redactions
+      placeholder: pikepdf, pypdfium2, Pillow or an ffmpeg filter
   - type: checkboxes
     id: constraints
     attributes:

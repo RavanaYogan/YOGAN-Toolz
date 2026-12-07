@@ -1,4 +1,4 @@
-"""Add page numbers. Library: PyMuPDF.
+"""Add page numbers. Libraries: reportlab draws the numbers, pypdf lays them on.
 
 Stamps a running number at a chosen corner or centre. The starting number and
 page range are configurable, so a document that begins on "3" can say so.
@@ -7,7 +7,11 @@ page range are configurable, so a document that begins on "3" can say so.
 import logging
 from pathlib import Path
 
+from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfgen.canvas import Canvas
+
 from app.processors.base import Outcome, PDFProcessor
+from app.services.overlay_service import open_readable, stamp_pages
 from app.services.page_selection import parse_page_selection
 from app.services.validation_service import ValidationError
 
@@ -22,6 +26,7 @@ POSITIONS = (
     "bottom-right",
 )
 MARGIN = 32  # points from the page edge
+FONT = "Helvetica"
 
 
 class PageNumbersProcessor(PDFProcessor):
@@ -37,8 +42,6 @@ class PageNumbersProcessor(PDFProcessor):
         font_size: int = 11,
         pages: str | None = None,
     ) -> Outcome:
-        import fitz
-
         if position not in POSITIONS:
             raise ValidationError(
                 f"Unknown position. Use one of: {', '.join(POSITIONS)}."
@@ -48,52 +51,45 @@ class PageNumbersProcessor(PDFProcessor):
         if not 6 <= font_size <= 72:
             raise ValidationError("Font size must be between 6 and 72.")
 
-        doc = fitz.open(input_path)
-        try:
-            if doc.needs_pass:
-                raise ValidationError(
-                    "This PDF is password protected. Unlock it before numbering."
-                )
-            page_count = doc.page_count
-            targets = (
-                parse_page_selection(pages, page_count)
-                if pages
-                else list(range(page_count))
-            )
+        reader = open_readable(input_path, "numbering")
+        page_count = len(reader.pages)
+        targets = (
+            parse_page_selection(pages, page_count)
+            if pages
+            else list(range(page_count))
+        )
 
-            for ordinal, index in enumerate(targets):
-                page = doc.load_page(index)
-                label = str(start_number + ordinal)
-                point = self._anchor(page.rect, position, len(label), font_size)
-                page.insert_text(
-                    point, label, fontsize=font_size, color=(0, 0, 0)
-                )
-            doc.save(output_path, garbage=3, deflate=True)
-        finally:
-            doc.close()
+        def draw(canvas: Canvas, width: float, height: float, ordinal: int) -> None:
+            label = str(start_number + ordinal)
+            x_position, y_position = self._anchor(
+                width, height, position, stringWidth(label, FONT, font_size), font_size
+            )
+            canvas.setFont(FONT, font_size)
+            canvas.setFillColorRGB(0, 0, 0)
+            canvas.drawString(x_position, y_position, label)
+
+        stamp_pages(reader, output_path, targets, draw)
 
         return Outcome(
             expected_pages=page_count,
             details={"Numbered": f"{len(targets)} of {page_count} pages"},
         )
 
-    def _anchor(self, rect, position: str, label_len: int, font_size: int):
-        import fitz
-
+    def _anchor(
+        self, width: float, height: float, position: str, text_width: float, font_size: int
+    ) -> tuple[float, float]:
+        """Baseline start point of the label, in PDF coordinates (origin bottom-left)."""
         vertical, horizontal = position.split("-")
-        # Rough glyph width for centering/right alignment.
-        text_width = label_len * font_size * 0.5
 
         if horizontal == "left":
-            x = MARGIN
+            x_position = MARGIN
         elif horizontal == "right":
-            x = rect.width - MARGIN - text_width
+            x_position = width - MARGIN - text_width
         else:
-            x = rect.width / 2 - text_width / 2
+            x_position = width / 2 - text_width / 2
 
-        # insert_text places the text baseline at y.
-        y = MARGIN + font_size if vertical == "top" else rect.height - MARGIN
-        return fitz.Point(x, y)
+        y_position = height - MARGIN - font_size if vertical == "top" else MARGIN
+        return x_position, y_position
 
 
 page_numbers_processor = PageNumbersProcessor()

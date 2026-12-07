@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 class CompressRequest(BaseModel):
     file_id: str
@@ -9,12 +9,3 @@ class CompressRequest(BaseModel):
 
 class RepairRequest(BaseModel):
     file_id: str
-
-
-class OCRRequest(BaseModel):
-    file_id: str
-    #: tesseract language code, e.g. "eng". Extra languages need their apt package.
-    language: str = Field(default="eng", pattern=r"^[a-z]{3}(\+[a-z]{3})*$")
-    #: Re-OCR pages that already contain text.
-    force: bool = False
-    deskew: bool = True
