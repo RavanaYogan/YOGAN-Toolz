@@ -167,8 +167,8 @@ To also let a limited number of strangers in, first come, first served: turn sig
 back on in Supabase and set `YOGAN_OPEN_SEATS=50` and `YOGAN_SEAT_EMAILS=["@gmail.com"]`
 (`[]` for any email) on the API. The first 50 accounts with a matching email get a
 seat (kept in `/data/seats.json`); while all 50 are live, later ones get 403. A seat
-lasts `YOGAN_SEAT_HOURS` (default 48) from when it is taken. Then the API answers 401,
-the site signs that user out, and signing in again takes a fresh seat if one is free.
+sign-in lasts `YOGAN_SEAT_HOURS` (default 24) counted from the sign-in. Then the site
+signs that user out on its own, and signing in again takes a fresh seat if one is free.
 Invited addresses never use a seat and never time out. Email sign-ups must confirm their address
 first, so a seat always belongs to the real owner of that email. On Google's OAuth
 consent screen, set the publishing status to **In production**, or only its test users

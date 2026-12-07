@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import files, results
+from app.api.v1 import files, results, session
 from app.api.v1.tools import (
     archive,
     convert,
@@ -109,6 +109,7 @@ for router in (
     images.router,
     media.router,
     security.router,
+    session.router,
 ):
     app.include_router(router, prefix="/api/v1", dependencies=[Depends(require_user)])
 
