@@ -53,7 +53,9 @@ The API runs in Docker on a PC that stays on, and Tailscale Funnel gives it a fi
 public HTTPS URL without opening router ports. Cost: $0. The site works only while
 the PC is on and online.
 
-1. Build the image: `docker build -t yogan-toolz-api backend`.
+1. Build the image: `docker build -t yogan-toolz-hosted-api backend`. The `hosted`
+   name keeps it apart from the local `docker compose` stack, whose API image is
+   `yogan-toolz-api`; rebuilding one never replaces the other.
 2. Write the settings to a private file, for example `~/.config/yogan-deploy/api.env`
    (`chmod 600`):
 
@@ -71,9 +73,9 @@ the PC is on and online.
 3. Run it, bound to localhost only (Funnel is the public door):
 
    ```
-   docker run -d --name yogan-toolz-api --restart unless-stopped \
+   docker run -d --name yogan-toolz-hosted-api --restart unless-stopped \
      -p 127.0.0.1:8010:8000 -v yogan-toolz-hosted-data:/data \
-     --env-file ~/.config/yogan-deploy/api.env yogan-toolz-api:latest
+     --env-file ~/.config/yogan-deploy/api.env yogan-toolz-hosted-api:latest
    ```
 
 4. Install Tailscale (https://tailscale.com/download), then once:
@@ -88,6 +90,9 @@ the PC is on and online.
 Keep it running: Docker and `tailscaled` start at boot and Funnel stays on after a
 restart. Turn off automatic suspend on the PC. After changing `api.env`, remove and
 re-run the container (step 3); after code changes, rebuild the image first.
+The local stack (`docker compose`, ports 8000 and 3000, volume `yogan-data`) and the
+hosted container (port 8010, volume `yogan-toolz-hosted-data`) share nothing, so
+either can be rebuilt or stopped without touching the other.
 
 ### Alternative: Hugging Face Spaces
 
