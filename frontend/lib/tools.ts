@@ -13,6 +13,7 @@ export const CATEGORIES = [
   "PDF Security",
   "Image",
   "Media",
+  "Audio",
   "Files",
 ] as const;
 
@@ -31,6 +32,7 @@ export const CATEGORY_TINTS: Record<Category, { tint: string; ink: string; glow:
   "PDF Security": { tint: "#dbeafe", ink: "#1d4ed8", glow: "#93c5fd" },
   Image: { tint: "#f3e8ff", ink: "#7e22ce", glow: "#d8b4fe" },
   Media: { tint: "#fce7f3", ink: "#be185d", glow: "#f9a8d4" },
+  Audio: { tint: "#ffedd5", ink: "#c2410c", glow: "#fdba74" },
   Files: { tint: "#f1f5f9", ink: "#334155", glow: "#cbd5e1" },
 };
 
@@ -49,7 +51,7 @@ export function tileStyle(category: Category) {
  * it, not by what comes out: JPG to PDF starts from images, so it belongs with
  * the image tools even though it writes a PDF.
  */
-export const DOMAINS = ["pdf", "image", "video", "files"] as const;
+export const DOMAINS = ["pdf", "image", "video", "audio", "files"] as const;
 
 export type Domain = (typeof DOMAINS)[number];
 
@@ -77,6 +79,12 @@ export const DOMAIN_META: Record<
     title: "Video tools",
     blurb: "Turn footage into something you can drop into a document or a chat.",
   },
+  audio: {
+    href: "/audio",
+    label: "Audio",
+    title: "Audio tools",
+    blurb: "Cut, join, fade, speed up and level any recording, or set it to pictures and video.",
+  },
   files: {
     href: "/files",
     label: "Files",
@@ -91,6 +99,8 @@ export type Tool = {
   description: string;
   category: Category;
   domain: Domain;
+  /** Other hubs that also list the tool, for tools that sit between two. */
+  alsoIn?: Domain[];
   icon: DoodleIcon;
   /** True only when the whole vertical ships: processor -> tests -> API -> page. */
   available: boolean;
@@ -426,6 +436,7 @@ const ALL_TOOLS: Tool[] = [
     description: "Pull the soundtrack out of a video as MP3, WAV, AAC or M4A.",
     category: "Media",
     domain: "video",
+    alsoIn: ["audio"],
     icon: DOODLES["extract-audio"],
     available: true,
     isNew: true,
@@ -481,6 +492,101 @@ const ALL_TOOLS: Tool[] = [
     isNew: true,
   },
 
+  // --- Audio ---
+  {
+    slug: "cut-audio",
+    title: "Cut audio",
+    description: "Keep just the part of a song or recording you want, in MP3, WAV, M4A or AAC.",
+    category: "Audio",
+    domain: "audio",
+    icon: DOODLES["cut-audio"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "split-audio",
+    title: "Split audio",
+    description: "Break a long recording into equal parts, or one part every few minutes.",
+    category: "Audio",
+    domain: "audio",
+    icon: DOODLES["split-audio"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "merge-audio",
+    title: "Merge audio",
+    description: "Join several songs or recordings into one file, in the order you choose.",
+    category: "Audio",
+    domain: "audio",
+    icon: DOODLES["merge-audio"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "audio-volume",
+    title: "Change volume",
+    description: "Make a recording louder or quieter, from 10% up to 400%.",
+    category: "Audio",
+    domain: "audio",
+    icon: DOODLES["audio-volume"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "fade-audio",
+    title: "Fade in & out",
+    description: "Ease a track in at the start and out at the end.",
+    category: "Audio",
+    domain: "audio",
+    icon: DOODLES["fade-audio"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "audio-speed",
+    title: "Audio speed",
+    description: "Speed audio up or slow it down, from 0.25x to 4x, without changing the pitch.",
+    category: "Audio",
+    domain: "audio",
+    icon: DOODLES["audio-speed"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "images-to-video",
+    title: "Images + audio to video",
+    description: "Set one or more pictures to a trimmed piece of music and get an MP4.",
+    category: "Audio",
+    domain: "audio",
+    alsoIn: ["image", "video"],
+    icon: DOODLES["images-to-video"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "replace-video-audio",
+    title: "Replace video audio",
+    description: "Swap a video's sound for a new song or voice-over.",
+    category: "Audio",
+    domain: "audio",
+    alsoIn: ["video"],
+    icon: DOODLES["replace-video-audio"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "add-audio-to-video",
+    title: "Add audio to video",
+    description: "Mix music into a video over its own sound, each at its own volume.",
+    category: "Audio",
+    domain: "audio",
+    alsoIn: ["video"],
+    icon: DOODLES["add-audio-to-video"],
+    available: true,
+    isNew: true,
+  },
+
   // --- Files ---
   {
     slug: "folder-to-zip",
@@ -515,5 +621,7 @@ export const TOOLS_BY_CATEGORY = CATEGORIES.map((category) => ({
 }));
 
 export function toolsInDomain(domain: Domain): Tool[] {
-  return TOOLS.filter((tool) => tool.domain === domain);
+  return TOOLS.filter(
+    (tool) => tool.domain === domain || tool.alsoIn?.includes(domain),
+  );
 }

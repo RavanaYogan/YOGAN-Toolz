@@ -109,7 +109,7 @@ export default function Header() {
               href={href}
               onClick={() => setOpen(false)}
               aria-current={current ? "page" : undefined}
-              className={`hidden rounded-xl px-3 py-2 text-sm font-medium transition-colors sm:block ${
+              className={`hidden rounded-xl px-3 py-2 text-sm font-medium transition-colors lg:block ${
                 current
                   ? "bg-accent/[0.1] text-foreground"
                   : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
@@ -158,8 +158,8 @@ export default function Header() {
           {/* The outline is drawn on the panel, so the list scrolls inside it rather than with it. */}
           <div className="panel-solid rise overflow-hidden">
             <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6">
-              {/* The hub links in the bar are hidden on phones, so they live here. */}
-              <nav className="mb-5 grid grid-cols-2 gap-2 sm:hidden">
+              {/* The hub links in the bar only fit from lg up, so below that they live here. */}
+              <nav className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-5 lg:hidden">
                 {DOMAINS.map((domain) => {
                   const { href, label } = DOMAIN_META[domain];
                   return (

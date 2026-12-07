@@ -9,6 +9,7 @@ const FILE_NOUNS: Record<Tool["domain"], string> = {
   pdf: "PDF",
   image: "image",
   video: "video",
+  audio: "audio file",
   files: "files",
 };
 

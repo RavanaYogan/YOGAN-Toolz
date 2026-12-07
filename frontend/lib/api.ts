@@ -2,7 +2,7 @@ import { getAccessToken, supabase } from "@/lib/supabase";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
-export type UploadKind = "pdf" | "image" | "video" | "damaged_pdf" | "any";
+export type UploadKind = "pdf" | "image" | "video" | "audio" | "damaged_pdf" | "any";
 
 export type UploadedFile = {
   file_id: string;
