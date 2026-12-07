@@ -60,8 +60,8 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the repository owner, [Ravana Yogan](https://github.com/RavanaYogan),
-who is responsible for enforcement. Send a private message through GitHub rather than
-a public issue.
+who is responsible for enforcement, using the contact details on that GitHub profile
+rather than a public issue.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
