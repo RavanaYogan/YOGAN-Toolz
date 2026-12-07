@@ -155,42 +155,45 @@ export default function Header() {
 
       {open && (
         <div className="mx-auto mt-2 max-w-7xl">
-          <div className="panel-solid rise max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6">
-            {/* The hub links in the bar are hidden on phones, so they live here. */}
-            <nav className="mb-5 grid grid-cols-2 gap-2 sm:hidden">
-              {DOMAINS.map((domain) => {
-                const { href, label } = DOMAIN_META[domain];
-                return (
-                  <Link
-                    key={domain}
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    aria-current={pathname === href ? "page" : undefined}
-                    className="btn-ghost px-3 py-2 text-center text-sm font-medium"
-                  >
-                    {label}
-                  </Link>
-                );
-              })}
-            </nav>
+          {/* The outline is drawn on the panel, so the list scrolls inside it rather than with it. */}
+          <div className="panel-solid rise overflow-hidden">
+            <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6">
+              {/* The hub links in the bar are hidden on phones, so they live here. */}
+              <nav className="mb-5 grid grid-cols-2 gap-2 sm:hidden">
+                {DOMAINS.map((domain) => {
+                  const { href, label } = DOMAIN_META[domain];
+                  return (
+                    <Link
+                      key={domain}
+                      href={href}
+                      onClick={() => setOpen(false)}
+                      aria-current={pathname === href ? "page" : undefined}
+                      className="btn-ghost px-3 py-2 text-center text-sm font-medium"
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+              </nav>
 
-            {/* Columns rather than a grid: categories differ in length, and
-                columns pack them without leaving holes. */}
-            <div className="gap-6 sm:columns-2 lg:columns-3 xl:columns-4">
-              {TOOLS_BY_CATEGORY.map(({ category, tools }) => (
-                <div key={category} className="mb-6 break-inside-avoid">
-                  <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
-                    {category}
-                  </h2>
-                  <ul className="space-y-0.5">
-                    {tools.map((tool) => (
-                      <li key={tool.slug}>
-                        <MenuItem tool={tool} onNavigate={() => setOpen(false)} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              {/* Columns rather than a grid: categories differ in length, and
+                  columns pack them without leaving holes. */}
+              <div className="gap-6 sm:columns-2 lg:columns-3 xl:columns-4">
+                {TOOLS_BY_CATEGORY.map(({ category, tools }) => (
+                  <div key={category} className="mb-6 break-inside-avoid">
+                    <h2 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">
+                      {category}
+                    </h2>
+                    <ul className="space-y-0.5">
+                      {tools.map((tool) => (
+                        <li key={tool.slug}>
+                          <MenuItem tool={tool} onNavigate={() => setOpen(false)} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
