@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     #: matching seat_emails (same format; empty means any). 0 turns them off.
     open_seats: int = 0
     seat_emails: list[str] = []
+    #: Hours an open seat lasts from when it is taken. After that the holder must
+    #: sign in again and takes a fresh seat if one is free. 0 keeps seats forever.
+    seat_hours: int = 48
     #: Who holds an open seat, so seats survive restarts. Created 0600.
     seat_file: Path = _default_workspace().parent / "seats.json"
 

@@ -1,4 +1,4 @@
-import { getAccessToken } from "@/lib/supabase";
+import { getAccessToken, supabase } from "@/lib/supabase";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
@@ -49,7 +49,13 @@ async function apiFetch(url: string, init: RequestInit): Promise<Response> {
     );
   }
   if (response.status === 401) {
-    throw new ApiError("Your session has ended. Sign in again to continue.");
+    // A rejected token (for example a seat whose time ran out) needs a fresh sign-in.
+    if (token) await supabase?.auth.signOut();
+    throw new ApiError(
+      token
+        ? await readError(response)
+        : "Your session has ended. Sign in again to continue.",
+    );
   }
   return response;
 }
