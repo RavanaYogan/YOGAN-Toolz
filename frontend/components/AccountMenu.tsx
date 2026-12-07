@@ -58,16 +58,19 @@ export default function AccountMenu() {
         <span className="hidden max-w-40 truncate sm:inline">{user.email}</span>
       </button>
       {open && (
-        <div className="panel-solid absolute right-0 top-full mt-2 w-56 p-2">
-          <p className="truncate px-3 py-2 text-xs text-faint">{user.email}</p>
-          <button
-            type="button"
-            onClick={signOut}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground/85 hover:bg-accent/[0.07]"
-          >
-            <LogOut size={15} aria-hidden />
-            Sign out
-          </button>
+        // The wrapper places the menu: panel-solid sets position: relative, which beats Tailwind's absolute.
+        <div className="absolute right-0 top-full z-50 mt-2 w-56">
+          <div className="panel-solid p-2">
+            <p className="truncate px-3 py-2 text-xs text-faint">{user.email}</p>
+            <button
+              type="button"
+              onClick={signOut}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground/85 hover:bg-accent/[0.07]"
+            >
+              <LogOut size={15} aria-hidden />
+              Sign out
+            </button>
+          </div>
         </div>
       )}
     </div>
