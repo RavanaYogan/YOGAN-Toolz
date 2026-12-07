@@ -5,16 +5,21 @@ files to merge") belong in the processor or its request schema, not here.
 """
 
 import logging
+import re
+import subprocess
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+import imageio_ffmpeg
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 logger = logging.getLogger(__name__)
 
 PDF_SIGNATURE = b"%PDF-"
+#: Decoding a long recording to a null sink still takes a few seconds.
+AUDIO_DECODE_TIMEOUT_SECONDS = 60
 SUPPORTED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "TIFF", "BMP"}
 
 
@@ -59,6 +64,44 @@ class VideoInfo:
 class AudioInfo:
     #: Seconds. 0.0 when ffmpeg's stderr carried no parseable Duration line.
     duration: float
+
+
+def _decoded_audio_duration(path: Path) -> float | None:
+    """Decode the first audio stream to a null sink and return its length in seconds.
+
+    None when ffmpeg cannot decode one. The length comes from the stderr banner,
+    or the last progress time when the container does not declare one.
+    """
+    try:
+        completed = subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(),
+                "-nostdin",
+                "-hide_banner",
+                "-i",
+                str(path),
+                "-map",
+                "0:a:0",
+                "-f",
+                "null",
+                "-",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=AUDIO_DECODE_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return None
+    if completed.returncode != 0:
+        return None
+    stamps = re.findall(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", completed.stderr)
+    if not stamps:
+        stamps = re.findall(r"time=(\d+):(\d+):(\d+(?:\.\d+)?)", completed.stderr)[-1:]
+    if not stamps:
+        return 0.0
+    hours, minutes, seconds = stamps[0]
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
 class ValidationService:
@@ -153,6 +196,20 @@ class ValidationService:
             codec=str(meta.get("codec") or ""),
         )
 
+    def inspect_audio(self, path: Path) -> AudioInfo:
+        """Validate an uploaded audio file, or any file with a sound track, and measure it.
+
+        Decoding is the validation, as for video: a file that only claims to be audio fails here.
+        """
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValidationError("File is empty or missing.")
+        duration = _decoded_audio_duration(path)
+        if duration is None:
+            raise ValidationError(
+                "File is not readable audio, or its format is unsupported."
+            )
+        return AudioInfo(duration=duration)
+
     def validate_animation_output(self, path: Path, min_frames: int = 2) -> ImageInfo:
         """Verify a produced GIF is readable and actually animated.
 
@@ -200,48 +257,16 @@ class ValidationService:
         """Verify a produced audio file before any success is reported.
 
         There is no bundled ffprobe to ask for stream metadata, so this
-        re-decodes the file to a null output — the same trick ffmpeg_service
-        uses to detect an audio stream — and reads the duration out of
-        ffmpeg's stderr banner.
+        re-decodes the file to a null output and reads the duration ffmpeg reports.
         """
-        import re
-
-        import imageio_ffmpeg
-
         try:
             if not path.is_file():
                 raise OutputValidationError("Output audio was not created.")
             if path.stat().st_size == 0:
                 raise OutputValidationError("Output audio is empty.")
-
-            import subprocess
-
-            completed = subprocess.run(
-                [
-                    imageio_ffmpeg.get_ffmpeg_exe(),
-                    "-nostdin",
-                    "-hide_banner",
-                    "-i",
-                    str(path),
-                    "-f",
-                    "null",
-                    "-",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=30,
-                check=False,
-            )
-            if completed.returncode != 0:
+            duration = _decoded_audio_duration(path)
+            if duration is None:
                 raise OutputValidationError("Output audio is not readable.")
-
-            match = re.search(
-                r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", completed.stderr
-            )
-            duration = 0.0
-            if match:
-                hours, minutes, seconds = match.groups()
-                duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
             return AudioInfo(duration=duration)
         except OutputValidationError:
             path.unlink(missing_ok=True)

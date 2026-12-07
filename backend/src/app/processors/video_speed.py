@@ -9,22 +9,10 @@ from pathlib import Path
 
 from app.processors.base import Outcome, PDFProcessor
 from app.services import ffmpeg_service
+from app.services.audio_service import atempo_chain
 from app.services.validation_service import ValidationError, validation_service
 
 FACTOR_RANGE = (0.25, 4.0)
-
-
-def _atempo_chain(factor: float) -> str:
-    steps = []
-    remaining = factor
-    while remaining > 2.0:
-        steps.append(2.0)
-        remaining /= 2.0
-    while remaining < 0.5:
-        steps.append(0.5)
-        remaining /= 0.5
-    steps.append(remaining)
-    return ",".join(f"atempo={step:.6f}" for step in steps)
 
 
 class VideoSpeedProcessor(PDFProcessor):
@@ -48,7 +36,7 @@ class VideoSpeedProcessor(PDFProcessor):
             f"setpts={1 / factor:.6f}*PTS",
         ]
         if has_audio:
-            args += ["-af", _atempo_chain(factor)]
+            args += ["-af", atempo_chain(factor)]
         args += [
             "-c:v",
             "libx264",
