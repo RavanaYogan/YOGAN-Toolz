@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 import AccountMenu from "@/components/AccountMenu";
+import Wordmark from "@/components/Wordmark";
 import { HOSTED, SITE_NAME } from "@/lib/site";
 import { DOMAINS, DOMAIN_META, TOOLS_BY_CATEGORY, tileStyle } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
@@ -97,14 +97,7 @@ export default function Header() {
           aria-label={`${SITE_NAME} home`}
           className="mr-1 flex shrink-0 items-center pl-1 sm:mr-3"
         >
-          <Image
-            src="/brand/dokumentz-wordmark.png"
-            alt={SITE_NAME}
-            width={960}
-            height={189}
-            loading="eager"
-            className="h-6 w-auto min-[360px]:h-7 sm:h-11"
-          />
+          <Wordmark size="header" />
         </Link>
 
         {DOMAINS.map((domain) => {

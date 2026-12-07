@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Cpu, Gift, ShieldCheck, Zap } from "lucide-react";
 
 import { DOMAIN_LOOK, domainTileStyle } from "@/components/HubHeader";
+import Wordmark from "@/components/Wordmark";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
 import { DOMAINS, DOMAIN_META, TOOLS, tileStyle, toolsInDomain } from "@/lib/tools";
@@ -168,14 +168,9 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 
       <section className="rise text-center">
-        <Image
-          src="/brand/dokumentz-wordmark.png"
-          alt={`${SITE_NAME} logo`}
-          width={960}
-          height={189}
-          preload
-          className="mx-auto mb-8 h-auto w-72 sm:w-[26rem]"
-        />
+        <div className="mb-8 flex justify-center" role="img" aria-label={`${SITE_NAME} logo`}>
+          <Wordmark size="hero" />
+        </div>
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
           {available.length} free tools, all working end-to-end
