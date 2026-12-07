@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api.v1 import files, results, session
 from app.api.v1.tools import (
     archive,
+    audio,
     convert,
     edit,
     edit_more,
@@ -108,6 +109,7 @@ for router in (
     edit_more.router,
     images.router,
     media.router,
+    audio.router,
     security.router,
     session.router,
 ):

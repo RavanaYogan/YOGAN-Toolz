@@ -62,6 +62,7 @@ class FileService:
           pdf           a readable PDF
           image         a readable image (JPG to PDF)
           video         a decodable video (Video to GIF)
+          audio         anything with a decodable sound track: audio files, or a video's sound
           damaged_pdf   claims to be a PDF but need not open — Repair's input,
                         which by definition fails the normal check
           any           taken as-is, with no size limit: one file out of a
@@ -69,7 +70,7 @@ class FileService:
 
         The entry is removed if validation fails, so no unusable file lingers.
         """
-        if kind not in ("pdf", "image", "video", "damaged_pdf", "any"):
+        if kind not in ("pdf", "image", "video", "audio", "damaged_pdf", "any"):
             raise ValueError(f"Unknown upload kind: {kind}")
 
         file_id, entry_dir = self.workspace.create_entry(UPLOADS)
@@ -113,6 +114,13 @@ class FileService:
                     "duration_seconds": f"{video.duration:.2f}",
                     "resolution": f"{video.width}x{video.height}",
                     "fps": f"{video.fps:.2f}",
+                }
+            elif kind == "audio":
+                audio = self.validator.inspect_audio(target)
+                page_count, encrypted = 0, False
+                details = {
+                    "duration_seconds": f"{audio.duration:.2f}",
+                    "format": target.suffix.lstrip(".").upper() or "Audio",
                 }
             elif kind == "any":
                 page_count, encrypted = 0, False

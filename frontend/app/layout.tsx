@@ -27,7 +27,7 @@ const caveat = Caveat({
 
 const DEFAULT_TITLE = "Free PDF Tools Online: Compress, Merge, Edit and Convert PDF";
 const DEFAULT_DESCRIPTION =
-  "39 free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image and video tools. No watermark, no ads, private by design.";
+  "48 free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image, video and audio tools. No watermark, no ads, private by design.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -125,6 +125,7 @@ export default function RootLayout({
             <Link href="/pdf" className="hover:text-foreground">PDF tools</Link>
             <Link href="/images" className="hover:text-foreground">Image tools</Link>
             <Link href="/videos" className="hover:text-foreground">Video tools</Link>
+            <Link href="/audio" className="hover:text-foreground">Audio tools</Link>
             {HOSTED && <Link href="/privacy" className="hover:text-foreground">Privacy</Link>}
             {HOSTED && <Link href="/terms" className="hover:text-foreground">Terms</Link>}
             <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="hover:text-foreground">

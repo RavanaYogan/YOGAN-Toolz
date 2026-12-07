@@ -25,6 +25,7 @@ def run(
     operation: str,
     step: str,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
+    media: str = "video",
 ) -> None:
     """Run ffmpeg with `args`, raising ValidationError on failure.
 
@@ -53,7 +54,7 @@ def run(
         )
     except subprocess.TimeoutExpired as exc:
         raise ValidationError(
-            "The video took too long to process. Try a shorter clip or lower settings."
+            f"The {media} took too long to process. Try a shorter clip or lower settings."
         ) from exc
 
     if completed.returncode != 0:
@@ -67,7 +68,7 @@ def run(
             },
         )
         raise ValidationError(
-            "The video could not be processed. It may use an unsupported codec."
+            f"The {media} could not be processed. It may use an unsupported codec."
         )
 
 

@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     question: `Is ${SITE_NAME} a free alternative to iLovePDF and Smallpdf?`,
-    answer: `Yes. ${SITE_NAME} covers the everyday PDF jobs those services offer (compress, merge, split, convert, protect, unlock) plus image and video tools, without a paid tier.`,
+    answer: `Yes. ${SITE_NAME} covers the everyday PDF jobs those services offer (compress, merge, split, convert, protect, unlock) plus image, video and audio tools, without a paid tier.`,
   },
   {
     question: "Are my files safe?",
@@ -186,7 +186,7 @@ export default function Home() {
 
         <p className="mx-auto mt-6 max-w-2xl text-balance text-lg leading-relaxed text-muted">
           Every tool you need to work with PDFs in one place. Compress, merge, split, edit,
-          convert, protect and unlock PDF files in a few clicks, plus image and video
+          convert, protect and unlock PDF files in a few clicks, plus image, video and audio
           tools. Free, no watermark, no ads.
         </p>
 
@@ -231,7 +231,7 @@ export default function Home() {
         <h2 id="hubs" className="text-center text-3xl font-bold tracking-tight">
           Browse by <span className="scribble">file type</span>
         </h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {DOMAINS.map((domain, index) => (
             <div
               key={domain}

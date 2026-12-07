@@ -34,7 +34,7 @@ export default async function OpengraphImage() {
           Compress, merge, split, edit and convert PDFs. Plus image and video tools.
         </div>
         <div style={{ marginTop: 44, display: "flex", gap: 18, fontSize: 26 }}>
-          {["39 tools", "No watermark", "Private", "Free forever"].map((label) => (
+          {["48 tools", "No watermark", "Private", "Free forever"].map((label) => (
             <div
               key={label}
               style={{
