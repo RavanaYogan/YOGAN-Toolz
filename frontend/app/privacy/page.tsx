@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import LegalPage from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy Policy",
-  description: `How ${SITE_NAME} handles your account and the files you process.`,
-  alternates: { canonical: "/privacy" },
-};
+  description:
+    `How ${SITE_NAME} handles your account and the files you process.`,
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

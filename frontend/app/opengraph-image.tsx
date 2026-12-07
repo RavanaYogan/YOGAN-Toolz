@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
-export const alt = "Dokumentz: free online PDF, image and video tools";
+export const alt = "Dokumentz: free online PDF, image, video and audio tools";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
