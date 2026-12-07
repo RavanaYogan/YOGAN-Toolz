@@ -77,7 +77,7 @@ export default function ResetPasswordPage() {
             className={AUTH_INPUT_CLASS}
           />
         </label>
-        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+        {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p>}
         <button type="submit" disabled={busy} className="btn-liquid w-full px-8 py-3 font-semibold">
           {busy ? "Saving..." : "Save password"}
         </button>

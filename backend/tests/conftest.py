@@ -228,6 +228,37 @@ def make_video(tmp_path: Path):
     return _make
 
 
+@pytest.fixture
+def make_audio(tmp_path: Path):
+    """Build a real audio file holding a tone, encoded by the suffix of `name`."""
+
+    def _make(name: str = "tone.mp3", seconds: float = 4.0, frequency: int = 440) -> Path:
+        import subprocess
+
+        import imageio_ffmpeg
+
+        path = tmp_path / name
+        command = [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"sine=frequency={frequency}:duration={seconds}",
+            "-ac",
+            "2",
+            str(path),
+        ]
+        subprocess.run(command, check=True, capture_output=True)
+        return path
+
+    return _make
+
+
 @pytest.fixture(autouse=True)
 def _isolate_audit_log(tmp_path_factory, monkeypatch):
     """Keep tests out of the real audit trail.

@@ -11,7 +11,7 @@ router = APIRouter(prefix="/files", tags=["files"])
 @router.post("/upload", response_model=FileUploadResponse)
 def upload_file(
     file: UploadFile = File(...),
-    kind: Literal["pdf", "image", "video", "damaged_pdf", "any"] = Query(
+    kind: Literal["pdf", "image", "video", "audio", "damaged_pdf", "any"] = Query(
         default="pdf",
         description=(
             "What the upload is validated as. 'image' for JPG to PDF, "

@@ -7,6 +7,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME, SITE_URL } from "@/lib/site";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +27,7 @@ const caveat = Caveat({
 
 const DEFAULT_TITLE = "Free PDF Tools Online: Compress, Merge, Edit and Convert PDF";
 const DEFAULT_DESCRIPTION =
-  "39 free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image and video tools. No watermark, no ads, private by design.";
+  "48 free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image, video and audio tools. No watermark, no ads, private by design.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -68,7 +69,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#7c3aed" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0c1b" },
+  ],
 };
 
 export default function RootLayout({
@@ -83,7 +87,12 @@ export default function RootLayout({
       // transitions; without it every navigation animates the scroll reset.
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}
+      // The boot script sets the theme class before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {/* One shared wobble for every hand-drawn outline and icon (see globals.css). */}
         <svg aria-hidden width="0" height="0" className="absolute">
@@ -116,6 +125,7 @@ export default function RootLayout({
             <Link href="/pdf" className="hover:text-foreground">PDF tools</Link>
             <Link href="/images" className="hover:text-foreground">Image tools</Link>
             <Link href="/videos" className="hover:text-foreground">Video tools</Link>
+            <Link href="/audio" className="hover:text-foreground">Audio tools</Link>
             {HOSTED && <Link href="/privacy" className="hover:text-foreground">Privacy</Link>}
             {HOSTED && <Link href="/terms" className="hover:text-foreground">Terms</Link>}
             <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="hover:text-foreground">

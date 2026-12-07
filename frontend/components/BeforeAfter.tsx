@@ -146,12 +146,12 @@ export default function BeforeAfter({
               draggingRef.current = false;
               event.currentTarget.releasePointerCapture(event.pointerId);
             }}
-            className="relative h-80 w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(30_27_75/0.15)]"
+            className="relative h-80 w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.15)]"
             style={
               checkerboard
                 ? {
                     backgroundImage:
-                      "repeating-conic-gradient(rgb(30 27 75 / 0.06) 0% 25%, transparent 0% 50%)",
+                      "repeating-conic-gradient(rgb(var(--ink-rgb) / 0.06) 0% 25%, transparent 0% 50%)",
                     backgroundSize: "18px 18px",
                   }
                 : { background: "rgb(0 0 0 / 0.28)" }
@@ -220,12 +220,12 @@ export default function BeforeAfter({
             ).map((pane) => (
               <div key={pane.label}>
                 <div
-                  className="relative h-56 w-full overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(30_27_75/0.15)]"
+                  className="relative h-56 w-full overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.15)]"
                   style={
                     checkerboard
                       ? {
                           backgroundImage:
-                            "repeating-conic-gradient(rgb(30 27 75 / 0.06) 0% 25%, transparent 0% 50%)",
+                            "repeating-conic-gradient(rgb(var(--ink-rgb) / 0.06) 0% 25%, transparent 0% 50%)",
                           backgroundSize: "18px 18px",
                         }
                       : { background: "rgb(0 0 0 / 0.28)" }

@@ -1,0 +1,21 @@
+import HubHeader from "@/components/HubHeader";
+import ToolGrid from "@/components/ToolGrid";
+import { toolsInDomain } from "@/lib/tools";
+
+export const metadata = {
+  title: "Free Audio Tools Online: Cut, Merge, Fade, MP3 Cutter",
+  description:
+    "Free online audio tools: cut, split, merge, fade, change volume and speed of MP3, WAV and M4A, put music on pictures or video, and extract audio.",
+  alternates: { canonical: "/audio" },
+};
+
+export default function AudioHub() {
+  const tools = toolsInDomain("audio");
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-6 pb-20 pt-14">
+      <HubHeader domain="audio" count={tools.length} />
+      <ToolGrid domain="audio" />
+    </main>
+  );
+}

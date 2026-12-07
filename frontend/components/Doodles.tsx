@@ -103,6 +103,15 @@ const FOLDER = (
   </>
 );
 
+const SOUND_OUTLINE =
+  "M3.6 7.4c1.9-1.1 4-1.1 6.1-.9 4.3.2 8.5.1 12.6.3.5 4.1.4 8.3-.1 12.4-6.1.4-12.2.4-18.3 0-.6-3.9-.6-7.9-.3-11.8z";
+const SOUND = (
+  <>
+    <path d={SOUND_OUTLINE} />
+    <path d="M6.4 12.1v2.1M8.9 10v6.4M11.4 8.6v9.1M13.9 10.6v5.2M16.4 9.3v7.8M18.9 11.4v3.3" />
+  </>
+);
+
 /** Two pages fanned out, for the tools that take several documents. */
 const PAGES = (
   <>
@@ -208,6 +217,18 @@ const MARK = {
   gauge: (
     <path d="M19.7 26.7c-.5-2.6.9-5.3 3.4-6.1 2.6-.9 5.4.5 6.1 3 .3 1 .2 2.1-.1 3.1M24 26c.7-1 1.4-2 2.2-3M24.1 26.5h.1" />
   ),
+  split: (
+    <path d="M24 18.9v1.6M24 22.3v1.6M24 25.5v1.6M24 28.6v.6M19.7 24.1c.5-1.3.9-2.4 1.2-3.1.4 1.2.7 2.2 1 3.1M28.3 24c-.4 1.3-.8 2.3-1.2 3.1-.4-1.1-.7-2.1-1-3.1" />
+  ),
+  volume: (
+    <path d="M19.8 22.6c.8-.1 1.6-.1 2.4 0 .9-.9 1.9-1.8 2.9-2.6.2 2.7.2 5.4 0 8.1-1-.8-2-1.7-2.9-2.6-.8.1-1.6.1-2.4 0-.1-1-.1-1.9 0-2.9zM26.7 22.2c.8 1.1.8 2.6 0 3.7M28.4 20.5c1.6 2 1.6 5.1 0 7.1" />
+  ),
+  fade: (
+    <path d="M19.7 28.2c2.2-.3 2.9-7.6 4.3-8.6 1.5 1 2.2 8.3 4.4 8.6M19.6 28.3c2.9.1 5.9.1 8.9 0" />
+  ),
+  mix: (
+    <path d="M19.6 22.5c1.4-1.9 2.8-1.9 4.2 0 1.4 1.9 2.8 1.9 4.4 0M19.6 26.4c1.4-1.9 2.8-1.9 4.2 0 1.4 1.9 2.8 1.9 4.4 0" />
+  ),
   zipper: (
     <path d="M24 19.3c-.1 2.4-.1 4.7 0 7.1M22.7 20.4h2.6M22.7 22.4h2.6M22.7 24.4h2.6M22.9 26.3c.8-.1 1.6-.1 2.3 0 .1.9.1 1.7 0 2.6-.8.1-1.6.1-2.3 0-.1-.9-.1-1.7 0-2.6z" />
   ),
@@ -284,15 +305,25 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "crop-video": doodle("crop-video", withSticker(FILM, MARK.crop)),
   "reverse-video": doodle("reverse-video", withSticker(FILM, MARK.rewind)),
   "speed-video": doodle("speed-video", withSticker(FILM, MARK.gauge)),
+  "cut-audio": doodle("cut-audio", withSticker(SOUND, MARK.scissors)),
+  "split-audio": doodle("split-audio", withSticker(SOUND, MARK.split)),
+  "merge-audio": doodle("merge-audio", withSticker(SOUND, MARK.plus)),
+  "audio-volume": doodle("audio-volume", withSticker(SOUND, MARK.volume)),
+  "fade-audio": doodle("fade-audio", withSticker(SOUND, MARK.fade)),
+  "audio-speed": doodle("audio-speed", withSticker(SOUND, MARK.gauge)),
+  "images-to-video": doodle("images-to-video", withSticker(PICTURE, MARK.note)),
+  "replace-video-audio": doodle("replace-video-audio", withSticker(FILM, MARK.volume)),
+  "add-audio-to-video": doodle("add-audio-to-video", withSticker(FILM, MARK.mix)),
   "folder-to-zip": doodle("folder-to-zip", withSticker(FOLDER, MARK.zipper)),
   "files-to-zip": doodle("files-to-zip", withSticker(PAGES, MARK.zipper)),
 };
 
-/** The four hubs: the bare object, bigger, on its own colour patch. */
+/** The hubs: the bare object, bigger, on its own colour patch. */
 export const HUB_DOODLES = {
   pdf: doodle("pdf", centred(PAGE_OUTLINE, PAGE)),
   image: doodle("image", centred(PICTURE_OUTLINE, PICTURE)),
   video: doodle("video", centred(FILM_OUTLINE, FILM)),
+  audio: doodle("audio", centred(SOUND_OUTLINE, SOUND)),
   files: doodle("files", centred(FOLDER_OUTLINE, FOLDER)),
 } as const;
 

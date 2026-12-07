@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LayoutGrid } from "lucide-react";
 
 import AccountMenu from "@/components/AccountMenu";
+import ThemeToggle from "@/components/ThemeToggle";
 import Wordmark from "@/components/Wordmark";
 import { HOSTED, SITE_NAME } from "@/lib/site";
 import { DOMAINS, DOMAIN_META, TOOLS_BY_CATEGORY, tileStyle } from "@/lib/tools";
@@ -109,7 +110,7 @@ export default function Header() {
               href={href}
               onClick={() => setOpen(false)}
               aria-current={current ? "page" : undefined}
-              className={`hidden rounded-xl px-3 py-2 text-sm font-medium transition-colors sm:block ${
+              className={`hidden rounded-xl px-3 py-2 text-sm font-medium transition-colors lg:block ${
                 current
                   ? "bg-accent/[0.1] text-foreground"
                   : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
@@ -124,33 +125,39 @@ export default function Header() {
           type="button"
           aria-expanded={open}
           aria-haspopup="true"
+          aria-label="All tools"
           onClick={() => setOpen((value) => !value)}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition-colors sm:px-3 ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-medium transition-colors min-[400px]:px-2.5 sm:px-3 ${
             open
               ? "bg-accent/[0.1] text-foreground"
               : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
           }`}
         >
-          <span className="sm:hidden">Tools</span>
+          {/* Below 400px the label gives way to an icon, so Sign in and the theme switch fit. */}
+          <LayoutGrid size={18} className="min-[400px]:hidden" aria-hidden />
+          <span className="hidden min-[400px]:inline sm:hidden">Tools</span>
           <span className="hidden sm:inline">All tools</span>
           <ChevronDown
             size={15}
-            className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            className={`hidden transition-transform duration-300 min-[400px]:block ${open ? "rotate-180" : ""}`}
             aria-hidden
           />
         </button>
 
-        {HOSTED ? (
-          <AccountMenu />
-        ) : (
-          <span className="ml-auto hidden items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(30_27_75/0.13)] md:flex">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2">
+          <ThemeToggle />
+          {HOSTED ? (
+            <AccountMenu />
+          ) : (
+            <span className="hidden items-center gap-2 rounded-full bg-ink/[0.06] px-3 py-1.5 text-[11px] font-medium text-muted shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.13)] md:flex">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              </span>
+              Files stay local
             </span>
-            Files stay local
-          </span>
-        )}
+          )}
+        </div>
       </header>
 
       {open && (
@@ -158,8 +165,8 @@ export default function Header() {
           {/* The outline is drawn on the panel, so the list scrolls inside it rather than with it. */}
           <div className="panel-solid rise overflow-hidden">
             <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6">
-              {/* The hub links in the bar are hidden on phones, so they live here. */}
-              <nav className="mb-5 grid grid-cols-2 gap-2 sm:hidden">
+              {/* The hub links in the bar only fit from lg up, so below that they live here. */}
+              <nav className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-5 lg:hidden">
                 {DOMAINS.map((domain) => {
                   const { href, label } = DOMAIN_META[domain];
                   return (

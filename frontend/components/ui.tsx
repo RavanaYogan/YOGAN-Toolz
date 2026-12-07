@@ -42,7 +42,7 @@ export function RadioRow<T extends string>({
             className={`group flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 transition-all duration-300 ${
               active
                 ? "bg-accent/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(124_58_237/0.5),0_14px_30px_-20px_rgb(124_58_237/0.9)]"
-                : "bg-ink/[0.035] shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] hover:bg-accent/[0.07]"
+                : "bg-ink/[0.035] shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)] hover:bg-accent/[0.07]"
             }`}
           >
             <input
@@ -59,7 +59,7 @@ export function RadioRow<T extends string>({
               className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                 active
                   ? "bg-gradient-to-br from-accent to-accent-2 shadow-[0_6px_14px_-6px_rgb(124_58_237/0.9)]"
-                  : "bg-ink/10 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.23)]"
+                  : "bg-ink/10 shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.23)]"
               }`}
             >
               <Check
@@ -103,7 +103,7 @@ export function TextInput({
       aria-label={ariaLabel}
       placeholder={placeholder}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(30_27_75/0.17),inset_0_0_0_1px_rgb(30_27_75/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(124_58_237/0.6),0_0_0_4px_rgb(124_58_237/0.12)]"
+      className="w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.17),inset_0_0_0_1px_rgb(var(--ink-rgb)/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(124_58_237/0.6),0_0_0_4px_rgb(124_58_237/0.12)]"
     />
   );
 }
@@ -129,7 +129,7 @@ export function Slider({
   const filled = ((value - min) / (max - min)) * 100;
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-ink/[0.04] px-4 py-3 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)]">
+    <div className="flex items-center gap-4 rounded-2xl bg-ink/[0.04] px-4 py-3 shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)]">
       <input
         type="range"
         aria-label={ariaLabel}
@@ -140,7 +140,7 @@ export function Slider({
         onChange={(event) => onChange(Number(event.target.value))}
         className="h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_2px_10px_rgb(0_0_0/0.6)] [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white"
         style={{
-          background: `linear-gradient(90deg, var(--accent) 0%, var(--accent-2) ${filled}%, rgb(30 27 75 / 0.12) ${filled}%)`,
+          background: `linear-gradient(90deg, var(--accent) 0%, var(--accent-2) ${filled}%, rgb(var(--ink-rgb) / 0.12) ${filled}%)`,
         }}
       />
       <span className="w-20 shrink-0 text-right font-mono text-sm tabular-nums text-foreground/90">
@@ -164,7 +164,7 @@ export function Toggle({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-ink/[0.04] px-4 py-3 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] transition-colors hover:bg-accent/[0.07]">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-ink/[0.04] px-4 py-3 shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)] transition-colors hover:bg-accent/[0.07]">
       <span>
         <span className="text-sm font-medium">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
@@ -180,7 +180,7 @@ export function Toggle({
         className={`relative h-6 w-11 shrink-0 rounded-full transition-all duration-300 ${
           checked
             ? "bg-gradient-to-r from-accent to-accent-2 shadow-[0_8px_20px_-10px_rgb(124_58_237/0.9)]"
-            : "bg-ink/15 shadow-[inset_0_0_0_1px_rgb(30_27_75/0.19)]"
+            : "bg-ink/15 shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.19)]"
         }`}
       >
         <span

@@ -28,7 +28,7 @@ type Props = {
     run: (payload: Record<string, unknown>) => void;
     /**
      * Object URL for the upload as the browser already holds it, so a tool can
-     * show the picture it is about to act on. Null for a non-image upload.
+     * show or play what it is about to act on. Null unless an image or audio upload.
      */
     inputUrl: string | null;
   }) => ReactNode;
@@ -39,6 +39,14 @@ type Props = {
     payload: Record<string, unknown>,
   ) => Promise<ProcessResult>;
 };
+
+/** 75.5 -> "1:15.5", short clips stay in plain seconds. */
+export function formatSeconds(seconds: number): string {
+  if (seconds < 60) return `${seconds.toFixed(1)}s`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = (seconds - minutes * 60).toFixed(1).padStart(4, "0");
+  return `${minutes}:${rest}`;
+}
 
 /** What to say about an accepted upload, which differs by what it is. */
 function fileSummary(file: UploadedFile): string {
@@ -57,6 +65,14 @@ function fileSummary(file: UploadedFile): string {
       file.details?.image_format ?? null,
     ].filter(Boolean);
     return parts.join(" · ") || "Image";
+  }
+  if (file.kind === "audio") {
+    const seconds = Number(file.details?.duration_seconds ?? 0);
+    const parts = [
+      seconds ? formatSeconds(seconds) : null,
+      file.details?.format ?? null,
+    ].filter(Boolean);
+    return parts.join(" · ") || "Audio";
   }
   if (file.kind !== "pdf") return "Ready";
   // An encrypted PDF reports 0 pages: they cannot be counted without the
@@ -102,7 +118,7 @@ export default function SingleFileTool({
     try {
       const uploaded = await uploadFile(selected[0], kind);
       releaseInputUrl();
-      if (kind === "image") {
+      if (kind === "image" || kind === "audio") {
         const url = URL.createObjectURL(selected[0]);
         inputUrlRef.current = url;
         setInputUrl(url);
@@ -151,7 +167,7 @@ export default function SingleFileTool({
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-start gap-3 rounded-2xl bg-red-500/12 px-4 py-3.5 text-sm text-red-200 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.35)]"
+          className="mb-6 flex items-start gap-3 rounded-2xl bg-red-500/12 px-4 py-3.5 text-sm text-red-700 dark:text-red-200 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.35)]"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
           {error}
@@ -159,7 +175,11 @@ export default function SingleFileTool({
       )}
 
       {result ? (
-        <CompletedState result={result} onReset={reset} beforeUrl={inputUrl} />
+        <CompletedState
+          result={result}
+          onReset={reset}
+          beforeUrl={kind === "image" ? inputUrl : null}
+        />
       ) : !file ? (
         <UploadZone
           label={busy ? "Uploading…" : uploadLabel}
@@ -171,13 +191,13 @@ export default function SingleFileTool({
       ) : (
         <div className="rise">
           <div className="glass mb-7 flex items-center gap-3.5 p-4">
-            {inputUrl ? (
+            {inputUrl && kind === "image" ? (
               /* eslint-disable-next-line @next/next/no-img-element -- a local
                  blob of the user's own upload, not a build-time asset. */
               <img
                 src={inputUrl}
                 alt=""
-                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(30_27_75/0.19)]"
+                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.19)]"
               />
             ) : (
               <span
@@ -205,6 +225,9 @@ export default function SingleFileTool({
               <X size={15} aria-hidden />
             </button>
           </div>
+          {inputUrl && kind === "audio" && (
+            <audio src={inputUrl} controls preload="metadata" className="mb-7 w-full" />
+          )}
           {controls({ file, busy, run, inputUrl })}
         </div>
       )}

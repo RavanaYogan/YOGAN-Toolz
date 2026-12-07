@@ -94,7 +94,7 @@ export default function YouTubeDownloadPage() {
       {error && (
         <p
           role="alert"
-          className="mb-6 rounded-2xl bg-red-500/12 px-4 py-3.5 text-sm text-red-200 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.35)]"
+          className="mb-6 rounded-2xl bg-red-500/12 px-4 py-3.5 text-sm text-red-700 dark:text-red-200 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.35)]"
         >
           {error}
         </p>
@@ -179,7 +179,7 @@ export default function YouTubeDownloadPage() {
                       className={`flex flex-col items-center gap-1 rounded-2xl px-3 py-3.5 transition-all duration-300 ${
                         height === quality.height
                           ? "bg-accent/[0.1] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(124_58_237/0.5),0_14px_30px_-20px_rgb(124_58_237/0.9)]"
-                          : "bg-ink/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(30_27_75/0.12)] hover:bg-accent/[0.07]"
+                          : "bg-ink/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)] hover:bg-accent/[0.07]"
                       }`}
                     >
                       <span className="text-sm font-semibold">{quality.label}</span>

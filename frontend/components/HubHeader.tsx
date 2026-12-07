@@ -28,6 +28,12 @@ export const DOMAIN_LOOK: Record<
     ink: "#be185d",
     glow: "#f9a8d4",
   },
+  audio: {
+    icon: HUB_DOODLES.audio,
+    tint: "#ffedd5",
+    ink: "#c2410c",
+    glow: "#fdba74",
+  },
   files: {
     icon: HUB_DOODLES.files,
     tint: "#f1f5f9",
