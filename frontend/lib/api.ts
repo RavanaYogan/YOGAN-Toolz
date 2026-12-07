@@ -49,7 +49,7 @@ async function apiFetch(url: string, init: RequestInit): Promise<Response> {
     );
   }
   if (response.status === 401) {
-    // A rejected token (for example a seat whose time ran out) needs a fresh sign-in.
+    // A rejected token (for example a sign-in whose time ran out) needs a fresh sign-in.
     if (token) await supabase?.auth.signOut();
     throw new ApiError(
       token
@@ -58,6 +58,14 @@ async function apiFetch(url: string, init: RequestInit): Promise<Response> {
     );
   }
   return response;
+}
+
+/** When the signed-in user's access ends, in epoch seconds, or null when it does not. */
+export async function getSessionExpiry(): Promise<number | null> {
+  const response = await apiFetch(`${API_BASE}/api/v1/session`, { method: "GET" });
+  if (!response.ok) throw new ApiError(await readError(response));
+  const body: { expires_at: number | null } = await response.json();
+  return body.expires_at;
 }
 
 async function readError(response: Response): Promise<string> {
