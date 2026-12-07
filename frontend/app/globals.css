@@ -280,3 +280,14 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.brand-wordmark {
+  font-weight: 700;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.025em;
+  padding-bottom: 0.08em;
+  background: linear-gradient(100deg, #1e1b4b 0%, #4338ca 45%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
