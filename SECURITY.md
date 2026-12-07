@@ -49,7 +49,7 @@ In scope, for example:
   bypassing the rate limit.
 - Weakening of Protect PDF encryption (expected: AES-256).
 
-Out of scope, by design (see [Confidentiality](README.md#confidentiality)):
+Out of scope, by design (see [the confidentiality model](DOCUMENTATION.md#4-data-and-confidentiality-model)):
 
 - **No authentication when self-hosted.** Without `YOGAN_AUTH_REQUIRED`, the API
   trusts any process running as your user, which is why it binds to `127.0.0.1`.
