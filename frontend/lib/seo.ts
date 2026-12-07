@@ -138,19 +138,56 @@ export function searchDescription(tool: Tool): string {
   return `${tool.description} Free, no watermark, no ads. ${privacy}`;
 }
 
-export function toolMetadata(slug: string): Metadata {
-  const tool = findTool(slug);
-  if (!tool) return {};
-  const title = searchTitle(tool);
-  const description = searchDescription(tool);
+/** The site's share card, from app/opengraph-image.tsx. */
+const SHARE_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: `${SITE_NAME}: free online PDF, image, video and audio tools`,
+};
+
+/**
+ * Full metadata for one page. A page that sets openGraph replaces the layout's
+ * whole openGraph block rather than merging with it, so every field is set here.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  keywords,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  keywords?: string[];
+}): Metadata {
   return {
     title,
     description,
-    keywords: [tool.title.toLowerCase(), ...(EXTRA_KEYWORDS[slug] ?? []), "free", "online", SITE_NAME],
-    alternates: { canonical: `/${slug}` },
-    openGraph: { title, description, url: `/${slug}`, type: "website" },
-    twitter: { card: "summary_large_image", title, description },
+    ...(keywords ? { keywords } : {}),
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "en_US",
+      title,
+      description,
+      url: path,
+      images: [SHARE_IMAGE],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
   };
+}
+
+export function toolMetadata(slug: string): Metadata {
+  const tool = findTool(slug);
+  if (!tool) return {};
+  return pageMetadata({
+    title: searchTitle(tool),
+    description: searchDescription(tool),
+    path: `/${slug}`,
+    keywords: [tool.title.toLowerCase(), ...(EXTRA_KEYWORDS[slug] ?? []), "free", "online", SITE_NAME],
+  });
 }
 
 /** Same-category tools, for internal links under each tool. */

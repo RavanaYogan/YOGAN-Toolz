@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import LegalPage from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/seo";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Terms of Service",
-  description: `The rules for using ${SITE_NAME}.`,
-  alternates: { canonical: "/terms" },
-};
+  description:
+    `The rules for using ${SITE_NAME}.`,
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
