@@ -151,7 +151,7 @@ export default function SingleFileTool({
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-start gap-3 rounded-2xl bg-red-500/12 px-4 py-3.5 text-sm text-red-200 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.35)]"
+          className="mb-6 flex items-start gap-3 rounded-2xl bg-red-500/12 px-4 py-3.5 text-sm text-red-700 dark:text-red-200 shadow-[inset_0_0_0_1px_rgb(248_113_113/0.35)]"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
           {error}
@@ -177,7 +177,7 @@ export default function SingleFileTool({
               <img
                 src={inputUrl}
                 alt=""
-                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(30_27_75/0.19)]"
+                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.19)]"
               />
             ) : (
               <span

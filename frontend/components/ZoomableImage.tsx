@@ -158,14 +158,14 @@ export default function ZoomableImage({
         onPointerUp={endPan}
         onPointerCancel={endPan}
         onDoubleClick={() => (zoomed ? reset() : zoomByStep(2))}
-        className={`relative w-full touch-none overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(30_27_75/0.15)] ${heightClass} ${
+        className={`relative w-full touch-none overflow-hidden rounded-2xl shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.15)] ${heightClass} ${
           zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
         }`}
         style={
           checkerboard
             ? {
                 backgroundImage:
-                  "repeating-conic-gradient(rgb(30 27 75 / 0.06) 0% 25%, transparent 0% 50%)",
+                  "repeating-conic-gradient(rgb(var(--ink-rgb) / 0.06) 0% 25%, transparent 0% 50%)",
                 backgroundSize: "18px 18px",
               }
             : { background: "rgb(0 0 0 / 0.28)" }

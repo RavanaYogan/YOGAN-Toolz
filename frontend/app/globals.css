@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
   Light and hand-drawn. White paper, violet and sky-blue ink. Panels keep a
   clean outline (a wobble filter breaks up long edges); icon tiles get the
@@ -14,8 +16,13 @@
   --line-strong: rgb(124 58 237 / 0.45);
 
   --ink: #1e1b4b;
+  /* The ink as bare channels, for translucent borders and shadows: rgb(var(--ink-rgb) / 0.12). */
+  --ink-rgb: 30 27 75;
   --ink-muted: rgb(30 27 75 / 0.66);
   --ink-faint: rgb(30 27 75 / 0.46);
+  --panel-shadow: 0 10px 30px -22px rgb(76 29 149 / 0.35);
+  --glow-violet: rgb(124 58 237 / 0.07);
+  --glow-sky: rgb(14 165 233 / 0.08);
 
   --accent: #7c3aed;
   --accent-strong: #6d28d9;
@@ -25,6 +32,28 @@
   --radius-pane: 18px;
   /* Uneven corners read as a hand-drawn box. */
   --radius-sketch: 22% 34% 26% 38% / 36% 24% 38% 22%;
+}
+
+/* Dark: night paper, the same violet and sky inks, lifted for contrast. */
+.dark {
+  --void: #0e0c1b;
+  --surface: #17142c;
+  --surface-hover: #1e1a39;
+  --line: rgb(226 222 255 / 0.16);
+  --line-strong: rgb(167 139 250 / 0.6);
+
+  --ink: #ece9ff;
+  --ink-rgb: 236 233 255;
+  --ink-muted: rgb(236 233 255 / 0.72);
+  --ink-faint: rgb(236 233 255 / 0.5);
+  --panel-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.9);
+  --glow-violet: rgb(139 92 246 / 0.16);
+  --glow-sky: rgb(56 189 248 / 0.1);
+
+  --accent: #8b5cf6;
+  --accent-strong: #7c3aed;
+  --accent-2: #38bdf8;
+  --accent-3: #7dd3fc;
 }
 
 @theme inline {
@@ -47,12 +76,29 @@ html {
   scroll-behavior: smooth;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
+/* Added for a moment while the theme flips, so colours fade instead of snapping. */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    fill 0.3s ease,
+    box-shadow 0.3s ease !important;
+}
+
 body {
   /* One glow at the top only: repeated tiles leave a hard edge every screen height. */
   background-color: var(--void);
   background-image:
-    radial-gradient(1200px 500px at 10% -10%, rgb(124 58 237 / 0.07), transparent 60%),
-    radial-gradient(900px 420px at 95% 0%, rgb(14 165 233 / 0.08), transparent 60%);
+    radial-gradient(1200px 500px at 10% -10%, var(--glow-violet), transparent 60%),
+    radial-gradient(900px 420px at 95% 0%, var(--glow-sky), transparent 60%);
   background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -61,7 +107,7 @@ body {
 }
 
 ::selection {
-  background: rgb(124 58 237 / 0.18);
+  background: rgb(139 92 246 / 0.28);
   color: var(--ink);
 }
 
@@ -75,7 +121,7 @@ body {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 99px;
-  background: rgb(30 27 75 / 0.18);
+  background: rgb(var(--ink-rgb) / 0.18);
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -95,7 +141,7 @@ body {
   position: relative;
   border-radius: var(--radius-pane);
   background: var(--surface);
-  box-shadow: 0 10px 30px -22px rgb(76 29 149 / 0.35);
+  box-shadow: var(--panel-shadow);
 }
 
 .glass::before,
@@ -129,6 +175,20 @@ body {
   border-color: var(--line-strong);
 }
 
+.card-lift:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* A card's icon tile tips a little when the card is hovered or focused. */
+.card-lift .tile {
+  transition: transform 0.2s ease;
+}
+
+.card-lift:hover .tile,
+.card-lift:focus-visible .tile {
+  transform: rotate(-4deg) scale(1.06);
+}
+
 /* Icon tiles: a pastel, hand-drawn box with the icon inked over a colour offset. */
 .tile {
   position: relative;
@@ -157,6 +217,18 @@ body {
   position: relative;
   z-index: 1;
   filter: url(#sketchy-fine);
+}
+
+/* Pastel tints glare on night paper: derive a deep tint and a light ink from the same hue. */
+.dark .tile {
+  --tile-ink-night: color-mix(in srgb, var(--tile-ink, var(--accent)) 45%, white);
+  border-color: var(--tile-ink-night);
+  background: color-mix(in srgb, var(--tile-ink, var(--accent)) 26%, var(--surface));
+  color: var(--tile-ink-night);
+}
+
+.dark .tile::after {
+  border-color: color-mix(in srgb, var(--tile-glow, var(--accent-2)) 55%, transparent);
 }
 
 .btn-liquid {
@@ -197,7 +269,7 @@ body {
 }
 
 .btn-ghost:hover {
-  background: rgb(124 58 237 / 0.06);
+  background: rgb(139 92 246 / 0.1);
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
@@ -292,4 +364,8 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.dark .brand-wordmark {
+  background-image: linear-gradient(100deg, #e0e7ff 0%, #c4b5fd 50%, #a78bfa 100%);
 }

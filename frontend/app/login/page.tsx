@@ -199,8 +199,8 @@ function LoginForm() {
           </label>
         )}
 
-        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-        {notice && <p role="status" className="text-sm text-emerald-300">{notice}</p>}
+        {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p>}
+        {notice && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{notice}</p>}
 
         <button type="submit" disabled={busy} className="btn-liquid w-full px-8 py-3 font-semibold">
           {busy ? "Please wait..." : submitLabel}

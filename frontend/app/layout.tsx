@@ -7,6 +7,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME, SITE_URL } from "@/lib/site";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -68,7 +69,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#7c3aed" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0c1b" },
+  ],
 };
 
 export default function RootLayout({
@@ -83,7 +87,12 @@ export default function RootLayout({
       // transitions; without it every navigation animates the scroll reset.
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}
+      // The boot script sets the theme class before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {/* One shared wobble for every hand-drawn outline and icon (see globals.css). */}
         <svg aria-hidden width="0" height="0" className="absolute">
