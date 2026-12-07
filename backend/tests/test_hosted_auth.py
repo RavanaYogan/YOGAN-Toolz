@@ -285,8 +285,9 @@ def test_signing_keys_verify_when_no_legacy_secret(hosted, client, make_pdf, mon
     assert _upload(client, make_pdf("doc.pdf"), {"Authorization": f"Bearer {forged}"}).status_code == 401
 
 
-def _invited_auth(sub: str, email: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {_token(sub, email=email)}"}
+def _invited_auth(sub: str, email: str, signed_in_at: float | None = None) -> dict[str, str]:
+    amr = [{"method": "oauth", "timestamp": int(signed_in_at or time.time())}]
+    return {"Authorization": f"Bearer {_token(sub, email=email, amr=amr)}"}
 
 
 @pytest.mark.parametrize(
@@ -342,6 +343,7 @@ def seats(hosted, monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "open_seats", 2)
     monkeypatch.setattr(settings, "seat_emails", ["@gmail.com"])
     monkeypatch.setattr(settings, "seat_file", tmp_path / "seats.json")
+    monkeypatch.setattr(settings, "seat_hours", 24)
     auth_service.seat_registry.reset()
     yield tmp_path / "seats.json"
     auth_service.seat_registry.reset()
@@ -382,67 +384,98 @@ def test_open_seats_survive_a_restart(seats, client, make_pdf):
     assert holder.status_code == 200
 
 
-def _seat_auth(sub: str, email: str, signed_in_at: float) -> dict[str, str]:
-    amr = [{"method": "oauth", "timestamp": int(signed_in_at)}]
-    return {"Authorization": f"Bearer {_token(sub, email=email, amr=amr)}"}
-
-
 def _store_seats(seats: Path, holders: dict) -> None:
     seats.write_text(json.dumps(holders))
     auth_service.seat_registry.reset()
 
 
-def test_ended_seat_signs_the_old_session_out(seats, client, make_pdf):
-    two_days_ago = time.time() - 49 * 3600
-    _store_seats(seats, {"user-a": {"email": "a@gmail.com", "taken_at": int(two_days_ago)}})
+DAY_AGO = 25 * 3600
 
-    stale = _upload(client, make_pdf("doc.pdf"), _seat_auth("user-a", "a@gmail.com", two_days_ago))
+
+def test_sign_in_older_than_a_day_must_sign_in_again(seats, client, make_pdf):
+    old_sign_in = time.time() - DAY_AGO
+    stale = _upload(
+        client, make_pdf("doc.pdf"), _invited_auth("user-a", "a@gmail.com", old_sign_in)
+    )
     assert stale.status_code == 401
-    assert stale.json()["detail"] == auth_service.SEAT_EXPIRED
+    assert stale.json()["detail"] == auth_service.SIGN_IN_REQUIRED
 
 
-def test_signing_in_again_after_the_seat_ends_takes_a_fresh_one(seats, client, make_pdf):
-    two_days_ago = time.time() - 49 * 3600
-    _store_seats(seats, {"user-a": {"email": "a@gmail.com", "taken_at": int(two_days_ago)}})
+def test_a_new_sign_in_restarts_the_countdown(seats, client, make_pdf):
+    old_sign_in = int(time.time() - DAY_AGO)
+    _store_seats(seats, {"user-a": {"email": "a@gmail.com", "signed_in_at": old_sign_in}})
 
-    fresh = _upload(client, make_pdf("doc.pdf"), _seat_auth("user-a", "a@gmail.com", time.time()))
+    fresh = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-a", "a@gmail.com"))
     assert fresh.status_code == 200
-    assert json.loads(seats.read_text())["user-a"]["taken_at"] > two_days_ago
+    assert json.loads(seats.read_text())["user-a"]["signed_in_at"] > old_sign_in
 
 
-def test_ended_seats_free_room_for_new_users(seats, client, make_pdf):
-    two_days_ago = int(time.time() - 49 * 3600)
+def test_ended_sign_ins_free_their_seats(seats, client, make_pdf):
+    old_sign_in = int(time.time() - DAY_AGO)
     _store_seats(
         seats,
         {
-            "user-a": {"email": "a@gmail.com", "taken_at": two_days_ago},
-            "user-b": {"email": "b@gmail.com", "taken_at": two_days_ago},
+            "user-a": {"email": "a@gmail.com", "signed_in_at": old_sign_in},
+            "user-b": {"email": "b@gmail.com", "signed_in_at": old_sign_in},
         },
     )
 
-    newcomer = _upload(client, make_pdf("doc.pdf"), _seat_auth("user-c", "c@gmail.com", time.time()))
+    newcomer = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-c", "c@gmail.com"))
     assert newcomer.status_code == 200
 
 
-def test_live_seats_are_not_extended_or_shared_when_full(seats, client, make_pdf):
-    now = time.time()
+def test_no_seat_is_given_while_all_are_live(seats, client, make_pdf):
+    recent = int(time.time() - 3600)
     _store_seats(
         seats,
         {
-            "user-a": {"email": "a@gmail.com", "taken_at": int(now - 3600)},
-            "user-b": {"email": "b@gmail.com", "taken_at": int(now - 3600)},
+            "user-a": {"email": "a@gmail.com", "signed_in_at": recent},
+            "user-b": {"email": "b@gmail.com", "signed_in_at": recent},
         },
     )
 
-    again = _upload(client, make_pdf("doc.pdf"), _seat_auth("user-a", "a@gmail.com", now))
-    late = _upload(client, make_pdf("doc.pdf"), _seat_auth("user-c", "c@gmail.com", now))
-    assert again.status_code == 200
+    holder = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-a", "a@gmail.com", recent))
+    late = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-c", "c@gmail.com"))
+    assert holder.status_code == 200
     assert late.status_code == 403
-    assert json.loads(seats.read_text())["user-a"]["taken_at"] == int(now - 3600)
 
 
-def test_seats_from_the_old_file_format_count_as_ended(seats, client, make_pdf):
-    _store_seats(seats, {"user-a": "a@gmail.com", "user-b": "b@gmail.com"})
+def test_seats_from_older_file_formats_count_as_ended(seats, client, make_pdf):
+    _store_seats(
+        seats,
+        {"user-a": "a@gmail.com", "user-b": {"email": "b@gmail.com", "taken_at": time.time()}},
+    )
 
-    newcomer = _upload(client, make_pdf("doc.pdf"), _seat_auth("user-c", "c@gmail.com", time.time()))
+    newcomer = _upload(client, make_pdf("doc.pdf"), _invited_auth("user-c", "c@gmail.com"))
     assert newcomer.status_code == 200
+
+
+def test_invited_users_never_time_out(seats, client, make_pdf):
+    long_ago = time.time() - 30 * 24 * 3600
+    invited = _upload(
+        client, make_pdf("doc.pdf"), _invited_auth("user-y", "friend@example.com", long_ago)
+    )
+    assert invited.status_code == 200
+
+
+def test_session_reports_when_a_seat_sign_in_ends(seats, client):
+    signed_in = int(time.time() - 3600)
+    seat_user = client.get(
+        "/api/v1/session", headers=_invited_auth("user-a", "a@gmail.com", signed_in)
+    )
+    invited = client.get("/api/v1/session", headers=_invited_auth("user-y", "friend@example.com"))
+
+    assert seat_user.json() == {"expires_at": signed_in + 24 * 3600}
+    assert invited.json() == {"expires_at": None}
+
+
+def test_download_with_an_ended_sign_in_needs_a_fresh_one(seats, client, make_pdf):
+    headers = _invited_auth("user-a", "a@gmail.com")
+    file_id = _upload(client, make_pdf("doc.pdf"), headers).json()["file_id"]
+    result_id = _rotate(client, file_id, headers).json()["result_id"]
+
+    stale = client.get(
+        f"/api/v1/results/{result_id}/download",
+        headers=_invited_auth("user-a", "a@gmail.com", time.time() - DAY_AGO),
+    )
+    assert stale.status_code == 401

@@ -9,6 +9,7 @@ from app.services.auth_service import (
     NOT_INVITED,
     SIGN_IN_REQUIRED,
     AccessDenied,
+    SeatExpired,
     bearer_owner,
     current_owner,
     verify_download_token,
@@ -51,6 +52,8 @@ def _authorize_download(request: Request, result_id: str, token: str | None) -> 
         owner = bearer_owner(request)
     except AccessDenied as denied:
         raise HTTPException(status_code=403, detail=NOT_INVITED) from denied
+    except SeatExpired:
+        owner = None
     if owner is None and token:
         result_owner = file_service.result_owner(result_id)
         if verify_download_token(result_id, result_owner, token):

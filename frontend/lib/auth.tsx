@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 
+import { getSessionExpiry } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 
 type AuthState = {
@@ -29,6 +30,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  const userId = state.user?.id;
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    getSessionExpiry()
+      .then((expiresAt) => {
+        if (cancelled || expiresAt === null) return;
+        const remaining = Math.max(0, expiresAt * 1000 - Date.now());
+        timer = setTimeout(() => void supabase?.auth.signOut(), remaining);
+      })
+      .catch(() => {
+        // API unreachable or access refused: the next tool call reports it.
+      });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [userId]);
 
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
 }
