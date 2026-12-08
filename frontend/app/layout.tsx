@@ -32,7 +32,7 @@ const DEFAULT_DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${DEFAULT_TITLE} | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${DEFAULT_TITLE} | ${SITE_NAME} by Yogan`, template: `%s | ${SITE_NAME}` },
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     "dokumentz pdf",
     "dokuments",
     "yogan toolz",
+    "yogan tools",
     "pdf tools",
     "compress pdf",
     "merge pdf",
@@ -138,7 +139,7 @@ export default function RootLayout({
             <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="font-medium text-accent hover:underline">
               YOGAN-Toolz
             </a>{" "}
-            by{" "}
+            (Yogan Tools) by{" "}
             <a href="https://github.com/RavanaYogan" className="hover:text-foreground hover:underline">
               Ravana Yogan
             </a>
