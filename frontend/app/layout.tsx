@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME, SITE_URL } from "@/lib/site";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { TOOLS } from "@/lib/tools";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,7 @@ const caveat = Caveat({
 
 const DEFAULT_TITLE = "Free PDF Tools Online: Compress, Merge, Edit and Convert PDF";
 const DEFAULT_DESCRIPTION =
-  "48 free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image, video and audio tools. No watermark, no ads, private by design.";
+  `${TOOLS.length} free online tools to compress, merge, split, edit, convert, protect and unlock PDFs, plus image, video and audio tools. No watermark, no ads, private by design.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

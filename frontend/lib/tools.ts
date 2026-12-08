@@ -393,7 +393,7 @@ const ALL_TOOLS: Tool[] = [
     slug: "pinterest-download",
     title: "Pinterest download",
     description:
-      "Paste a pin link and save its video as an MP4, at the best quality the pin has.",
+      "Paste a pin link and save its video as an MP4, or its photo as a full-size JPG.",
     category: "Media",
     domain: "video",
     icon: DOODLES["pinterest-download"],

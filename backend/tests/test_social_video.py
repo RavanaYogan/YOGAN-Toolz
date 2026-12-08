@@ -528,3 +528,140 @@ def test_without_sizes_the_last_photo_candidate_wins():
     entry = {"thumbnails": [{"url": f"{CDN}/small.jpg"}, {"url": f"{CDN}/best.jpg"}]}
 
     assert social_video_service._largest_image(entry)["url"] == f"{CDN}/best.jpg"
+
+
+# --- Pinterest photo pins ---
+
+PINIMG = "https://i.pinimg.com"
+
+
+def _photo_pin():
+    """What yt-dlp returns for a pin with no video: no formats, the photo sizes as thumbnails."""
+    return {
+        "id": "1",
+        "title": "Mountain at dawn",
+        "uploader": "someone",
+        "formats": [],
+        "thumbnails": [
+            {"url": f"{PINIMG}/236x/a.jpg", "width": 236, "height": 354},
+            {"url": f"{PINIMG}/originals/a.jpg", "width": 1749, "height": 2624},
+            {"url": f"{PINIMG}/736x/a.jpg", "width": 736, "height": 1104},
+        ],
+    }
+
+
+class FakeImageResponse:
+    """Stands in for urlopen's response, serving one image payload."""
+
+    def __init__(self, payload: bytes):
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, limit=-1):
+        return self.payload
+
+
+def test_a_photo_pin_is_offered_as_its_largest_image(fake_ydl):
+    fake_ydl.info = _photo_pin()
+
+    info = social_video_service.probe(PINTEREST, "https://www.pinterest.com/pin/1/")
+
+    assert info.kind == "image"
+    assert (info.width, info.height) == (1749, 2624)
+    assert info.title == "Mountain at dawn"
+    assert fake_ydl.last_options["ignore_no_formats_error"] is True
+
+
+def test_an_instagram_reel_without_video_is_still_refused(fake_ydl):
+    fake_ydl.info = {"title": "Photo", "formats": [], "thumbnails": [{"url": f"{CDN}/p.jpg"}]}
+
+    with pytest.raises(ValidationError, match="has no video"):
+        social_video_service.probe(INSTAGRAM, "https://www.instagram.com/reel/a/")
+    assert "ignore_no_formats_error" not in fake_ydl.last_options
+
+
+def test_download_image_fetches_the_original(tmp_path, fake_ydl, monkeypatch):
+    fake_ydl.info = _photo_pin()
+    fetched = []
+
+    def fake_fetch(url, output_path, platform):
+        fetched.append((url, platform))
+        return _jpeg(output_path)
+
+    monkeypatch.setattr(social_video_service, "_fetch_image", fake_fetch)
+
+    saved = social_video_service.download_image(
+        PINTEREST, "https://www.pinterest.com/pin/1/", tmp_path / "pin.jpg"
+    )
+
+    assert saved.is_file()
+    assert fetched == [(f"{PINIMG}/originals/a.jpg", PINTEREST)]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://evil.test/a.jpg",
+        "https://pinimg.com.evil.test/a.jpg",
+        "http://i.pinimg.com/originals/a.jpg",
+        "https://scontent.cdninstagram.com/a.jpg",
+    ],
+)
+def test_pin_photos_are_only_fetched_from_pinimg(tmp_path, url):
+    with pytest.raises(ValidationError, match="Pinterest pointed a photo at an unexpected host"):
+        social_video_service._fetch_image(url, tmp_path / "out.jpg", PINTEREST)
+
+
+def test_a_transparent_png_is_saved_on_white(tmp_path, monkeypatch):
+    import io
+    import urllib.request
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(buffer, "PNG")
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda request, timeout: FakeImageResponse(buffer.getvalue())
+    )
+
+    saved = social_video_service._fetch_image(
+        f"{PINIMG}/originals/a.png", tmp_path / "out.jpg", PINTEREST
+    )
+
+    with Image.open(saved) as image:
+        assert image.format == "JPEG"
+        assert all(channel > 245 for channel in image.getpixel((4, 4)))
+
+
+def test_a_photo_pin_comes_back_as_a_described_jpeg(tmp_path, monkeypatch):
+    output = tmp_path / "pin.jpg"
+    monkeypatch.setattr(
+        social_video_service, "download_image", lambda platform, url, output_path: _jpeg(output_path)
+    )
+
+    result = social_video_download_processor.process(
+        output, platform="pinterest", url="https://www.pinterest.com/pin/1/"
+    )
+
+    assert result.output_path.is_file()
+    assert result.details["Source"] == "Pinterest"
+    assert result.details["Resolution"] == "40x40"
+
+
+def test_pinterest_endpoints_handle_a_photo_pin(client, fake_ydl, monkeypatch):
+    fake_ydl.info = _photo_pin()
+    monkeypatch.setattr(
+        social_video_service, "_fetch_image", lambda url, output_path, platform: _jpeg(output_path)
+    )
+
+    info = client.post("/api/v1/tools/pinterest-info", json={"url": "https://www.pinterest.com/pin/1/"}).json()
+    body = client.post("/api/v1/tools/pinterest-download", json={"url": "https://www.pinterest.com/pin/1/"}).json()
+
+    assert (info["kind"], info["width"], info["height"]) == ("image", 1749, 2624)
+    assert body["filename"] == "Mountain_at_dawn.jpg"
+    assert body["details"]["Resolution"] == "40x40"

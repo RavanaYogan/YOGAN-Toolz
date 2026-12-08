@@ -27,7 +27,7 @@ export default function ToolSeo({ tool }: { tool: Tool }) {
 
   const steps = fromLink
     ? [
-        { name: "Paste the link", text: "Copy the video's share link and paste it into the box." },
+        { name: "Paste the link", text: "Copy the share link and paste it into the box." },
         { name: "Check the preview", text: "Look up the link to see what is in it before saving anything." },
         { name: "Download the result", text: "The file is checked automatically, then it is ready to download." },
       ]
