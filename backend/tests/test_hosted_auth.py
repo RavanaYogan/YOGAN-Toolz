@@ -232,7 +232,16 @@ def test_rate_limit_per_user(hosted, client, monkeypatch):
 def test_youtube_is_off_when_disabled(hosted, client, monkeypatch):
     monkeypatch.setattr(settings, "enable_youtube", False)
 
-    for path in ("youtube-info", "youtube-download"):
+    for path in (
+        "youtube-info",
+        "youtube-download",
+        "pinterest-info",
+        "pinterest-download",
+        "instagram-reels-info",
+        "instagram-reels-download",
+        "instagram-post-info",
+        "instagram-post-download",
+    ):
         response = client.post(
             f"/api/v1/tools/{path}",
             json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "height": 720},

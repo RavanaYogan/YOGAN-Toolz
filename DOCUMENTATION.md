@@ -23,9 +23,12 @@ cloud, no API keys, no telemetry, no account, no database. Two planned tools
 that would have needed an LLM (AI Summarizer, Translate) were removed rather
 than send documents to a third party.
 
-One tool reaches the internet by definition. **YouTube download** fetches from
-YouTube. It retrieves and never sends — no document, no filename, no identifier
-of yours — and it is the only outbound path in the application.
+Four tools reach the internet by definition. **YouTube download**, **Pinterest
+download**, **Instagram Reels download** and **Instagram Post download** fetch
+from those platforms. They retrieve and never send — no document, no filename,
+no identifier of yours — and they are the only outbound paths in the
+application. One flag (`YOGAN_ENABLE_YOUTUBE` / `NEXT_PUBLIC_ENABLE_YOUTUBE`)
+switches all four off.
 
 Every tool is an independent vertical: its own page, processor, schema,
 endpoint, and tests. They share only the file, validation, workspace, image,
@@ -437,6 +440,38 @@ Terms of Service, and redistributing someone else's work infringes copyright.
 The tool is appropriate for your own uploads, Creative Commons material and
 public-domain work. The UI says so above the input rather than burying it.
 
+### 5.5 Pinterest, Instagram Reels and Instagram Post download
+
+[social_video_service.py](backend/src/app/services/social_video_service.py)
+reuses the YouTube safety model and adds one layer:
+
+- **Host allowlist** on the parsed host, full-match, per platform. `pin.it`
+  share links are resolved here one redirect at a time, and every hop must land
+  back on a Pinterest host before yt-dlp sees the URL.
+- **One extractor only.** yt-dlp runs with `allowed_extractors` set to
+  `pinterest` or `instagram`, so a redirect or odd page can never fall through
+  to the generic extractor and fetch an arbitrary address.
+- **No quality ladder.** Both platforms serve a few renditions of one upload;
+  the download takes the best video plus audio, muxes to MP4, then re-opens the
+  file and deletes it if it has no picture stream.
+- **No login, no cookies.** Only public posts work. Instagram often answers
+  anonymous requests with a login wall after a few downloads from one address;
+  the error says so.
+
+**Instagram Post download** saves every slide of a post. yt-dlp only handles
+video, but its metadata carries each photo's image URLs, so: one metadata read
+(`ignore_no_formats_error` keeps photo slides in it), then a yt-dlp download
+only if the post has a video, with a `match_filter` that skips photo slides
+(yt-dlp forces "No video formats" while downloading, which would otherwise fail
+the whole carousel). Photos are fetched directly, only from `*.fbcdn.net` and
+`*.cdninstagram.com` over HTTPS, capped at 50 MB, and re-saved as JPEG. One
+slide comes back as `.mp4` or `.jpg`; several come back as a ZIP in slide order.
+Instagram Stories are not supported: they always need a logged-in session, and
+Dokumentz reads no cookies.
+
+Same legal position as YouTube: save your own content or content you have
+permission to keep. Off on hosted deployments with the same flag.
+
 ---
 
 ## 6. API reference
@@ -505,6 +540,12 @@ POST /tools/folder-to-zip      {entries: [{file_id, path}], output_filename?}
 POST /tools/youtube-info       {url} -> {video_id, title, uploader, duration,
                                          thumbnail (data URI), qualities[]}
 POST /tools/youtube-download   {url, height}  4320|2160|1440|1080|720|480|360
+POST /tools/pinterest-info     {url} -> {title, uploader, duration, thumbnail, height}
+POST /tools/pinterest-download {url}
+POST /tools/instagram-reels-info     {url} -> {title, uploader, duration, thumbnail, height}
+POST /tools/instagram-reels-download {url}
+POST /tools/instagram-post-info      {url} -> {title, uploader, thumbnail, items[{kind, width, height}]}
+POST /tools/instagram-post-download  {url}  one slide: .mp4 or .jpg, several: .zip
 ```
 
 ### Results and health

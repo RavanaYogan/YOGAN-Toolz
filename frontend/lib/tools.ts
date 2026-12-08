@@ -390,6 +390,40 @@ const ALL_TOOLS: Tool[] = [
     isNew: true,
   },
   {
+    slug: "pinterest-download",
+    title: "Pinterest download",
+    description:
+      "Paste a pin link and save its video as an MP4, at the best quality the pin has.",
+    category: "Media",
+    domain: "video",
+    icon: DOODLES["pinterest-download"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "instagram-reels-download",
+    title: "Instagram Reels download",
+    description:
+      "Paste a public Reel link and save it as an MP4 with its sound, at full quality.",
+    category: "Media",
+    domain: "video",
+    icon: DOODLES["instagram-reels-download"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "instagram-post-download",
+    title: "Instagram Post download",
+    description:
+      "Paste a public post link and save every photo and video in it, one file or a ZIP for a carousel.",
+    category: "Media",
+    domain: "video",
+    alsoIn: ["image"],
+    icon: DOODLES["instagram-post-download"],
+    available: true,
+    isNew: true,
+  },
+  {
     slug: "video-to-gif",
     title: "Video to GIF",
     description:
@@ -610,9 +644,17 @@ const ALL_TOOLS: Tool[] = [
   },
 ];
 
+/** The networked downloaders, all switched off together on the hosted site. */
+export const DOWNLOADER_SLUGS = new Set([
+  "youtube-download",
+  "pinterest-download",
+  "instagram-reels-download",
+  "instagram-post-download",
+]);
+
 /** Every tool this deployment offers. */
 export const TOOLS: Tool[] = ALL_TOOLS.filter(
-  (tool) => YOUTUBE_ENABLED || tool.slug !== "youtube-download",
+  (tool) => YOUTUBE_ENABLED || !DOWNLOADER_SLUGS.has(tool.slug),
 );
 
 export const TOOLS_BY_CATEGORY = CATEGORIES.map((category) => ({

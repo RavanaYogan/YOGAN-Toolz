@@ -289,7 +289,7 @@ def format_selector(height: int) -> str:
     )
 
 
-def safe_title(title: str) -> str:
+def safe_title(title: str, fallback: str = "youtube-video") -> str:
     """Reduce a video title to something safe to use as a filename.
 
     Kept to the same character set `file_service.safe_filename` enforces, so
@@ -299,7 +299,7 @@ def safe_title(title: str) -> str:
     """
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", title)
     cleaned = re.sub(r"_{2,}", "_", cleaned).strip("._-")
-    return cleaned[:80].strip("._-") or "youtube-video"
+    return cleaned[:80].strip("._-") or fallback
 
 
 def download(url: str, height: int, target_dir: Path) -> Path:

@@ -36,6 +36,9 @@ const SEARCH_TITLES: Record<string, string> = {
   "compare-images": "Compare Two Images Side by Side Online",
   "denoise-image": "Denoise Image Online Free: Remove Photo Noise",
   "youtube-download": "YouTube Video Downloader",
+  "pinterest-download": "Pinterest Video Downloader: Save Pins as MP4",
+  "instagram-reels-download": "Instagram Reels Downloader: Save Reels as MP4",
+  "instagram-post-download": "Instagram Photo and Post Downloader: Save Carousels",
   "video-to-gif": "Video to GIF Converter Online Free",
   "trim-video": "Trim Video Online Free: Cut Video Clips",
   "compress-video": "Compress Video Online Free: Reduce MP4 Size",
@@ -99,6 +102,9 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "replace-video-audio": ["replace audio in video", "change video audio", "remove audio from video"],
   "add-audio-to-video": ["add music to video", "add audio to video", "add background music"],
   "folder-to-zip": ["zip folder", "folder to zip", "compress folder"],
+  "pinterest-download": ["pinterest video downloader", "download pinterest video", "save pinterest video", "pinterest to mp4"],
+  "instagram-reels-download": ["instagram reels downloader", "download instagram reels", "save instagram reel", "reels to mp4"],
+  "instagram-post-download": ["instagram photo downloader", "download instagram post", "instagram carousel downloader", "save instagram photos"],
 };
 
 /** "How to ..." wording for tools whose name is not already a verb phrase. */
@@ -108,6 +114,9 @@ const HOW_TO: Record<string, string> = {
   "rotate-flip-image": "rotate and flip an image",
   "auto-enhance": "enhance a photo",
   "youtube-download": "download a YouTube video",
+  "pinterest-download": "download a Pinterest video",
+  "instagram-reels-download": "download an Instagram Reel",
+  "instagram-post-download": "download Instagram photos and posts",
   "video-to-gif": "convert a video to GIF",
   "speed-video": "change video speed",
   "images-to-video": "turn images and audio into a video",
