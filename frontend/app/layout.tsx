@@ -118,7 +118,7 @@ export default function RootLayout({
           ) : (
             <p>
               Your files never leave this machine. No accounts, no telemetry. Only
-              YouTube download reaches the internet.
+              the YouTube, Pinterest and Instagram downloaders reach the internet.
             </p>
           )}
           <nav className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2">

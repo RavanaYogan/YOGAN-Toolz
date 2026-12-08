@@ -103,3 +103,37 @@ class YouTubeInfoResponse(BaseModel):
 class YouTubeDownloadRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2048)
     height: Literal[4320, 2160, 1440, 1080, 720, 480, 360]
+
+
+class SocialVideoInfoRequest(BaseModel):
+    #: A Pinterest pin or Instagram Reel link. Other hosts are refused.
+    url: str = Field(min_length=1, max_length=2048)
+
+
+class SocialVideoInfoResponse(BaseModel):
+    title: str
+    uploader: str
+    duration: int
+    #: The preview image inlined as a data URI, so the browser never has to
+    #: request anything from the platform itself.
+    thumbnail: str | None = None
+    #: Height of the best rendition on offer. 0 when unknown.
+    height: int
+
+
+class SocialVideoDownloadRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+
+
+class InstagramPostItem(BaseModel):
+    #: "video" or "image".
+    kind: str
+    width: int
+    height: int
+
+
+class InstagramPostInfoResponse(BaseModel):
+    title: str
+    uploader: str
+    thumbnail: str | None = None
+    items: list[InstagramPostItem]

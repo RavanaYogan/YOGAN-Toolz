@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { absoluteUrl, howTo, jsonLd, relatedTools, searchDescription } from "@/lib/seo";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
-import { DOMAIN_META, tileStyle } from "@/lib/tools";
+import { DOMAIN_META, DOWNLOADER_SLUGS, tileStyle } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
 const FILE_NOUNS: Record<Tool["domain"], string> = {
@@ -23,16 +23,26 @@ export default function ToolSeo({ tool }: { tool: Tool }) {
   const fileNoun = FILE_NOUNS[tool.domain];
   const related = relatedTools(tool);
 
-  const steps = [
-    { name: "Upload your file", text: `Choose or drop your ${fileNoun}, or paste it with Ctrl+V.` },
-    { name: "Pick your options", text: "Adjust the settings if you need to. Sensible defaults are already selected." },
-    { name: "Download the result", text: "The output is checked automatically, then it is ready to download." },
-  ];
+  const fromLink = DOWNLOADER_SLUGS.has(tool.slug);
+
+  const steps = fromLink
+    ? [
+        { name: "Paste the link", text: "Copy the video's share link and paste it into the box." },
+        { name: "Check the preview", text: "Look up the link to see what is in it before saving anything." },
+        { name: "Download the result", text: "The file is checked automatically, then it is ready to download." },
+      ]
+    : [
+        { name: "Upload your file", text: `Choose or drop your ${fileNoun}, or paste it with Ctrl+V.` },
+        { name: "Pick your options", text: "Adjust the settings if you need to. Sensible defaults are already selected." },
+        { name: "Download the result", text: "The output is checked automatically, then it is ready to download." },
+      ];
 
   const faq = [
     {
       question: `How do I ${task} online?`,
-      answer: `Open ${tool.title} on ${SITE_NAME}, upload your ${fileNoun}, adjust the options if you need to, then download the result. It takes a few seconds and works in any browser.`,
+      answer: fromLink
+        ? `Open ${tool.title} on ${SITE_NAME}, paste the link, look it up, then download the file. Only public posts work, and only save content you own or have permission to keep.`
+        : `Open ${tool.title} on ${SITE_NAME}, upload your ${fileNoun}, adjust the options if you need to, then download the result. It takes a few seconds and works in any browser.`,
     },
     {
       question: `Is ${tool.title} on ${SITE_NAME} free?`,

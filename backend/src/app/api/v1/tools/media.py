@@ -3,6 +3,10 @@
 from fastapi import APIRouter, HTTPException
 
 from app.config import settings
+from app.processors.social_video_download import (
+    instagram_post_download_processor,
+    social_video_download_processor,
+)
 from app.processors.video_compress import video_compress_processor
 from app.processors.video_convert import video_convert_processor
 from app.processors.video_crop import video_crop_processor
@@ -20,9 +24,14 @@ from app.schemas.media import (
     ConvertVideoRequest,
     CropVideoRequest,
     ExtractAudioRequest,
+    InstagramPostInfoResponse,
+    InstagramPostItem,
     MergeVideoRequest,
     ReverseVideoRequest,
     RotateVideoRequest,
+    SocialVideoDownloadRequest,
+    SocialVideoInfoRequest,
+    SocialVideoInfoResponse,
     SpeedVideoRequest,
     TrimVideoRequest,
     VideoToGifRequest,
@@ -31,7 +40,7 @@ from app.schemas.media import (
     YouTubeInfoResponse,
     YouTubeQuality,
 )
-from app.services import youtube_service
+from app.services import social_video_service, youtube_service
 from app.services.file_service import file_service
 from app.services.tool_service import resolve_inputs, run_tool
 from app.services.validation_service import ValidationError
@@ -39,8 +48,8 @@ from app.services.validation_service import ValidationError
 router = APIRouter(prefix="/tools", tags=["tools"])
 
 
-def _require_youtube() -> None:
-    """Hosted deployments switch the one networked tool off entirely."""
+def _require_downloads() -> None:
+    """Hosted deployments switch the networked download tools off entirely."""
     if not settings.enable_youtube:
         raise HTTPException(status_code=404, detail="Not found")
 
@@ -186,7 +195,7 @@ def youtube_info(request: YouTubeInfoRequest) -> YouTubeInfoResponse:
     Separate from the download so the page can show a preview and a quality
     list without committing anyone to fetching gigabytes.
     """
-    _require_youtube()
+    _require_downloads()
     info = youtube_service.probe(request.url)
 
     return YouTubeInfoResponse(
@@ -208,7 +217,7 @@ def youtube_info(request: YouTubeInfoRequest) -> YouTubeInfoResponse:
 
 @router.post("/youtube-download", response_model=ProcessResponse)
 def youtube_download(request: YouTubeDownloadRequest) -> ProcessResponse:
-    _require_youtube()
+    _require_downloads()
     # Named from the video's own title so the saved file is recognisable,
     # rather than from an opaque id.
     info = youtube_service.probe(request.url)
@@ -221,3 +230,76 @@ def youtube_download(request: YouTubeDownloadRequest) -> ProcessResponse:
         url=request.url,
         height=request.height,
     )
+
+
+def _social_info(platform_key: str, url: str) -> SocialVideoInfoResponse:
+    _require_downloads()
+    info = social_video_service.probe(social_video_service.PLATFORMS[platform_key], url)
+    return SocialVideoInfoResponse(
+        title=info.title,
+        uploader=info.uploader,
+        duration=info.duration,
+        thumbnail=info.thumbnail,
+        height=info.height,
+    )
+
+
+def _social_download(platform_key: str, url: str) -> ProcessResponse:
+    _require_downloads()
+    platform = social_video_service.PLATFORMS[platform_key]
+    info = social_video_service.probe(platform, url)
+    filename = f"{social_video_service.safe_title(platform, info.title)}.mp4"
+    return run_tool(
+        social_video_download_processor,
+        filename,
+        platform=platform_key,
+        url=url,
+    )
+
+
+@router.post("/pinterest-info", response_model=SocialVideoInfoResponse)
+def pinterest_info(request: SocialVideoInfoRequest) -> SocialVideoInfoResponse:
+    return _social_info("pinterest", request.url)
+
+
+@router.post("/pinterest-download", response_model=ProcessResponse)
+def pinterest_download(request: SocialVideoDownloadRequest) -> ProcessResponse:
+    return _social_download("pinterest", request.url)
+
+
+@router.post("/instagram-reels-info", response_model=SocialVideoInfoResponse)
+def instagram_reels_info(request: SocialVideoInfoRequest) -> SocialVideoInfoResponse:
+    return _social_info("instagram", request.url)
+
+
+@router.post("/instagram-reels-download", response_model=ProcessResponse)
+def instagram_reels_download(request: SocialVideoDownloadRequest) -> ProcessResponse:
+    return _social_download("instagram", request.url)
+
+
+@router.post("/instagram-post-info", response_model=InstagramPostInfoResponse)
+def instagram_post_info(request: SocialVideoInfoRequest) -> InstagramPostInfoResponse:
+    """List the photos and videos in a post before anything is saved."""
+    _require_downloads()
+    info = social_video_service.probe_post(request.url)
+    return InstagramPostInfoResponse(
+        title=info.title,
+        uploader=info.uploader,
+        thumbnail=info.thumbnail,
+        items=[
+            InstagramPostItem(kind=item.kind, width=item.width, height=item.height)
+            for item in info.items
+        ],
+    )
+
+
+@router.post("/instagram-post-download", response_model=ProcessResponse)
+def instagram_post_download(request: SocialVideoDownloadRequest) -> ProcessResponse:
+    _require_downloads()
+    info = social_video_service.probe_post(request.url)
+    stem = social_video_service.safe_title(social_video_service.INSTAGRAM, info.title)
+    if len(info.items) > 1:
+        suffix = ".zip"
+    else:
+        suffix = ".mp4" if info.items[0].kind == "video" else ".jpg"
+    return run_tool(instagram_post_download_processor, f"{stem}{suffix}", url=request.url)

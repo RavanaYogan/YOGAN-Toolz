@@ -33,7 +33,8 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str | None = None
     #: Requests per user per minute in hosted mode. Downloads do not count.
     rate_limit_per_minute: int = 60
-    #: YouTube download is the one networked tool. Hosted deployments turn it off.
+    #: The YouTube, Pinterest and Instagram Reels downloaders are the only
+    #: networked tools. Hosted deployments turn all three off with this flag.
     enable_youtube: bool = True
     #: Cap for kind=any uploads (Folder to ZIP). None keeps them unlimited,
     #: which only makes sense on your own machine.

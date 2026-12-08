@@ -121,6 +121,24 @@ const PAGES = (
   </>
 );
 
+/** Instagram's camera glyph, sketched: rounded square, lens and flash dot. */
+const INSTAGRAM = (
+  <>
+    <path d="M8.2 4.3c3.2-.3 6.4-.3 9.6 0 2.4.2 3.9 1.8 4.1 4.2.3 3.1.3 6.3 0 9.4-.2 2.4-1.7 3.9-4.1 4.1-3.2.3-6.4.3-9.6 0-2.4-.2-3.9-1.7-4.1-4.1-.3-3.1-.3-6.3 0-9.4.2-2.4 1.7-4 4.1-4.2z" />
+    <path d="M13 8.8c2.5 0 4.4 2 4.4 4.4 0 2.5-1.9 4.4-4.4 4.4-2.4 0-4.4-1.9-4.4-4.4 0-2.4 2-4.4 4.4-4.4z" />
+    <path d="M18.2 7.7h.1" />
+  </>
+);
+
+/** Pinterest's circled P, sketched, with the tail running out of the circle. */
+const PINTEREST = (
+  <>
+    <path d="M13.1 4.1c5-.1 8.9 4 8.9 9 0 5-4 9-9.1 9-4.9 0-8.9-4.1-8.8-9.1 0-4.9 4-8.8 9-8.9z" />
+    <path d="M12.3 9.6c-.6 4.3-1.4 8.6-2.7 12.7" />
+    <path d="M12.2 9.3c2.7-.5 5.1.7 5.1 3.1 0 2.5-2.2 3.9-4.9 3.4" />
+  </>
+);
+
 const MARK = {
   compress: (
     <path d="M19.9 19.9c1 1 2 2 3.1 3.1M23.1 20.4c-.1.9-.1 1.7 0 2.6-.9.1-1.7.1-2.6 0M28.3 28.3c-1-1-2.1-2-3.1-3.1M25 27.7c.1-.9.1-1.7 0-2.6.9-.1 1.8-.1 2.6 0" />
@@ -295,6 +313,9 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "unlock-pdf": doodle("unlock-pdf", withSticker(PAGE, MARK.unlocked)),
   "protect-pdf": doodle("protect-pdf", withSticker(PAGE, MARK.locked)),
   "youtube-download": doodle("youtube-download", withSticker(FILM, MARK.download)),
+  "pinterest-download": doodle("pinterest-download", withSticker(PINTEREST, MARK.download)),
+  "instagram-reels-download": doodle("instagram-reels-download", withSticker(INSTAGRAM, MARK.download)),
+  "instagram-post-download": doodle("instagram-post-download", withSticker(INSTAGRAM, MARK.photo)),
   "video-to-gif": doodle("video-to-gif", withSticker(FILM, MARK.loop)),
   "trim-video": doodle("trim-video", withSticker(FILM, MARK.scissors)),
   "compress-video": doodle("compress-video", withSticker(FILM, MARK.compress)),
