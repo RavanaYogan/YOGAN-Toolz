@@ -241,6 +241,8 @@ def _social_info(platform_key: str, url: str) -> SocialVideoInfoResponse:
         duration=info.duration,
         thumbnail=info.thumbnail,
         height=info.height,
+        kind=info.kind,
+        width=info.width,
     )
 
 
@@ -248,7 +250,8 @@ def _social_download(platform_key: str, url: str) -> ProcessResponse:
     _require_downloads()
     platform = social_video_service.PLATFORMS[platform_key]
     info = social_video_service.probe(platform, url)
-    filename = f"{social_video_service.safe_title(platform, info.title)}.mp4"
+    suffix = ".jpg" if info.kind == "image" else ".mp4"
+    filename = f"{social_video_service.safe_title(platform, info.title)}{suffix}"
     return run_tool(
         social_video_download_processor,
         filename,

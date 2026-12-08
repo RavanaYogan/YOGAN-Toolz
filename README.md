@@ -35,8 +35,8 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
   Denoise, Compare images
 - **Video tools (14):** Video to GIF, Trim, Compress, Convert (MP4, MOV, MKV, WebM,
   AVI), Extract audio (MP3, WAV, AAC, M4A), Merge, Rotate, Crop, Reverse, Speed
-  control, YouTube download, Pinterest download, Instagram Reels download,
-  Instagram Post download (photos, videos and carousels)
+  control, YouTube download, Pinterest download (videos and photos), Instagram
+  Reels download, Instagram Post download (photos, videos and carousels)
 - **Audio tools (9):** MP3 cutter, Split, Merge, Volume up or down, Fade in and out,
   Speed up or slow down, Images plus audio to video, Replace video audio, Add audio
   to video. Works with MP3, WAV, M4A, AAC, FLAC, OGG and more

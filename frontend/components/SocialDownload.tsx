@@ -43,6 +43,10 @@ function summary(info: Info): string {
       .filter(Boolean)
       .join(" · ");
   }
+  if (info.kind === "image") {
+    const size = info.width && info.height ? `${info.width}x${info.height}` : "";
+    return [info.uploader, "photo", size].filter(Boolean).join(" · ");
+  }
   return [info.uploader, formatDuration(info.duration), info.height ? `${info.height}p` : ""]
     .filter(Boolean)
     .join(" · ");
@@ -53,6 +57,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
   const [url, setUrl] = useState("");
   const [info, setInfo] = useState<Info | null>(null);
   const isPost = slug === "instagram-post-download";
+  const isPhoto = info !== null && !("items" in info) && info.kind === "image";
   const [looking, setLooking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +125,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
             <div className="flex gap-2">
               <div className="flex-1">
                 <TextInput
-                  ariaLabel={`${platform} ${isPost ? "post" : "video"} link`}
+                  ariaLabel={`${platform} link`}
                   value={url}
                   placeholder={placeholder}
                   onChange={setUrl}
@@ -145,7 +150,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
             </div>
             <p className="mt-2 text-xs text-faint">
               Public {platform} posts only. This tool does not fetch arbitrary URLs.
-              Save your own videos or ones you have permission to keep.
+              Save your own posts or ones you have permission to keep.
             </p>
           </div>
 
@@ -171,12 +176,14 @@ export default function SocialDownload({ slug, title, description, platform, pla
                 <p className="mb-4 text-sm text-muted">
                   {isPost
                     ? "Fetching every photo and video in the post."
-                    : "Fetching the video and its sound and joining them."}
+                    : isPhoto
+                      ? "Fetching the full-size photo."
+                      : "Fetching the video and its sound and joining them."}
                 </p>
               )}
 
               <SubmitButton
-                label={isPost ? "DOWNLOAD POST" : "DOWNLOAD VIDEO"}
+                label={isPost ? "DOWNLOAD POST" : isPhoto ? "DOWNLOAD PHOTO" : "DOWNLOAD VIDEO"}
                 busy={busy}
                 disabled={false}
                 onClick={download}

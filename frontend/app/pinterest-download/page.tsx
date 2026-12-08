@@ -5,7 +5,7 @@ export default function PinterestDownloadPage() {
     <SocialDownload
       slug="pinterest-download"
       title="Pinterest download"
-      description="Paste a pin link and save its video as an MP4."
+      description="Paste a pin link and save its video as an MP4, or its photo as a full-size JPG."
       platform="Pinterest"
       placeholder="https://www.pinterest.com/pin/... or https://pin.it/..."
     />
