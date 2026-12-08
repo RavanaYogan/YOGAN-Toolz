@@ -11,7 +11,10 @@ export const HOSTED = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );
 
-/** Off on the hosted site: downloading from YouTube on a shared server is not ours to offer. */
+/**
+ * Off on the hosted site: downloading from YouTube, Pinterest or Instagram on a
+ * shared server is not ours to offer. One flag covers all three downloaders.
+ */
 export const YOUTUBE_ENABLED = process.env.NEXT_PUBLIC_ENABLE_YOUTUBE !== "false";
 
 /** Invite-only launch: no public sign-up, only invited emails can use the tools. */

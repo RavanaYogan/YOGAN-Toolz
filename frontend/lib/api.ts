@@ -196,6 +196,32 @@ export function youtubeDownload(
   return runTool("youtube-download", { url, height });
 }
 
+export type SocialVideoInfo = {
+  title: string;
+  uploader: string;
+  duration: number;
+  /** Inlined as a data URI, so the browser never contacts the platform itself. */
+  thumbnail: string | null;
+  /** Height of the best rendition on offer. 0 when unknown. */
+  height: number;
+};
+
+/** Reads a Pinterest or Instagram post's details; `slug` is the tool's slug. */
+export async function socialVideoInfo(slug: string, url: string): Promise<SocialVideoInfo> {
+  const infoPath = slug.replace(/-download$/, "-info");
+  const response = await apiFetch(`${API_BASE}/api/v1/tools/${infoPath}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  return response.json();
+}
+
+export function socialVideoDownload(slug: string, url: string): Promise<ProcessResult> {
+  return runTool(slug, { url });
+}
+
 export function downloadUrl(resultId: string, downloadToken?: string | null): string {
   const url = `${API_BASE}/api/v1/results/${resultId}/download`;
   return downloadToken ? `${url}?token=${encodeURIComponent(downloadToken)}` : url;
