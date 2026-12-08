@@ -458,6 +458,12 @@ reuses the YouTube safety model and adds one layer:
   anonymous requests with a login wall after a few downloads from one address;
   the error says so.
 
+**Pinterest photo pins** have no video formats, so the lookup runs with
+`ignore_no_formats_error` (Pinterest only) and yt-dlp's metadata still lists the
+pin's image sizes. The largest one, normally `originals/`, is fetched directly,
+only from `*.pinimg.com` over HTTPS, capped at 50 MB, and saved as JPEG
+(transparent PNG areas go white). The tool returns a `.jpg` instead of an `.mp4`.
+
 **Instagram Post download** saves every slide of a post. yt-dlp only handles
 video, but its metadata carries each photo's image URLs, so: one metadata read
 (`ignore_no_formats_error` keeps photo slides in it), then a yt-dlp download
@@ -540,8 +546,8 @@ POST /tools/folder-to-zip      {entries: [{file_id, path}], output_filename?}
 POST /tools/youtube-info       {url} -> {video_id, title, uploader, duration,
                                          thumbnail (data URI), qualities[]}
 POST /tools/youtube-download   {url, height}  4320|2160|1440|1080|720|480|360
-POST /tools/pinterest-info     {url} -> {title, uploader, duration, thumbnail, height}
-POST /tools/pinterest-download {url}
+POST /tools/pinterest-info     {url} -> {title, uploader, duration, thumbnail, height, kind, width}
+POST /tools/pinterest-download {url}  video pin: .mp4, photo pin: .jpg
 POST /tools/instagram-reels-info     {url} -> {title, uploader, duration, thumbnail, height}
 POST /tools/instagram-reels-download {url}
 POST /tools/instagram-post-info      {url} -> {title, uploader, thumbnail, items[{kind, width, height}]}

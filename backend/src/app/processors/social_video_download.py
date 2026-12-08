@@ -21,6 +21,18 @@ class SocialVideoDownloadProcessor(PDFProcessor):
 
     def _run(self, output_path: Path, *, platform: str, url: str) -> Outcome:
         source = social_video_service.PLATFORMS[platform]
+        if output_path.suffix == ".jpg":
+            # A Pinterest photo pin: the original image, not a video.
+            social_video_service.download_image(source, url, output_path)
+            image = validation_service.inspect_image(output_path)
+            return Outcome(
+                details={
+                    "Source": source.label,
+                    "Resolution": f"{image.width}x{image.height}",
+                    "Size": _format_bytes(output_path.stat().st_size),
+                }
+            )
+
         # yt-dlp names the file itself, so it downloads beside the reserved
         # output and is moved onto it once there is something to move.
         produced = social_video_service.download(source, url, output_path.parent)

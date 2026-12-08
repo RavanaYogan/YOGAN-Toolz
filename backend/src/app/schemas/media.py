@@ -117,8 +117,12 @@ class SocialVideoInfoResponse(BaseModel):
     #: The preview image inlined as a data URI, so the browser never has to
     #: request anything from the platform itself.
     thumbnail: str | None = None
-    #: Height of the best rendition on offer. 0 when unknown.
+    #: Height of the best rendition on offer, or of the photo. 0 when unknown.
     height: int
+    #: "video", or "image" for a Pinterest photo pin.
+    kind: str = "video"
+    #: Width of the best rendition or of the photo. 0 when unknown.
+    width: int = 0
 
 
 class SocialVideoDownloadRequest(BaseModel):

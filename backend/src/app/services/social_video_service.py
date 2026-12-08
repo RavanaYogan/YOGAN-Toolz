@@ -84,6 +84,10 @@ class MediaInfo:
     thumbnail: str | None
     #: Height of the best rendition on offer. 0 when the platform reported none.
     height: int
+    #: "video", or "image" for a Pinterest photo pin.
+    kind: str = "video"
+    #: Width of the best rendition or of the photo. 0 when unknown.
+    width: int = 0
 
 
 def _host_allowed(platform: Platform, host: str) -> bool:
@@ -185,16 +189,22 @@ def _friendly_error(platform: Platform, exc: Exception) -> ValidationError:
     return ValidationError(f"The video could not be read from {platform.label}.")
 
 
-def probe(platform: Platform, url: str) -> MediaInfo:
-    """Read a post's details and confirm it carries a video."""
+def _read_metadata(platform: Platform, url: str) -> dict:
+    """Read a post's metadata without downloading anything.
+
+    A Pinterest photo pin has no formats; `ignore_no_formats_error` keeps its
+    metadata, image URLs included, instead of failing the lookup.
+    """
     import yt_dlp
 
     target = validate_url(platform, url)
     options = _options(platform) | {"skip_download": True}
+    if platform is PINTEREST:
+        options["ignore_no_formats_error"] = True
 
     try:
         with yt_dlp.YoutubeDL(options) as ydl:
-            info = ydl.extract_info(target, download=False)
+            return ydl.extract_info(target, download=False)
     except Exception as exc:
         logger.warning(
             "Social video metadata lookup failed",
@@ -205,6 +215,11 @@ def probe(platform: Platform, url: str) -> MediaInfo:
             },
         )
         raise _friendly_error(platform, exc) from exc
+
+
+def probe(platform: Platform, url: str) -> MediaInfo:
+    """Read a post's details: its best video, or for a Pinterest photo pin, the photo."""
+    info = _read_metadata(platform, url)
 
     if info.get("_type") == "playlist":
         entries = [entry for entry in info.get("entries") or [] if entry]
@@ -217,7 +232,18 @@ def probe(platform: Platform, url: str) -> MediaInfo:
         if entry.get("height") or entry.get("vcodec") not in (None, "none")
     ]
     if not video_formats:
-        raise ValidationError(f"That {platform.label} post has no video.")
+        image = _largest_image(info) if platform is PINTEREST else None
+        if image is None:
+            raise ValidationError(f"That {platform.label} post has no video.")
+        return MediaInfo(
+            title=str(info.get("title") or info.get("description") or "pinterest-photo")[:200],
+            uploader=str(info.get("uploader") or info.get("channel") or ""),
+            duration=0,
+            thumbnail=youtube_service._fetch_thumbnail(image["url"]),
+            height=int(image.get("height") or 0),
+            kind="image",
+            width=int(image.get("width") or 0),
+        )
 
     return MediaInfo(
         title=str(info.get("title") or info.get("description") or platform.fallback_title)[:200],
@@ -225,6 +251,7 @@ def probe(platform: Platform, url: str) -> MediaInfo:
         duration=int(info.get("duration") or 0),
         thumbnail=youtube_service._fetch_thumbnail(info.get("thumbnail")),
         height=max((int(entry.get("height") or 0) for entry in video_formats), default=0),
+        width=max((int(entry.get("width") or 0) for entry in video_formats), default=0),
     )
 
 
@@ -273,6 +300,8 @@ def download(platform: Platform, url: str, target_dir: Path) -> Path:
 #: yt-dlp's metadata, never from the caller, but is still checked against these
 #: suffixes before it is fetched.
 IMAGE_CDN_SUFFIXES = (".fbcdn.net", ".cdninstagram.com")
+#: Pinterest serves pin photos from i.pinimg.com, checked the same way.
+PINTEREST_IMAGE_CDN_SUFFIXES = (".pinimg.com",)
 #: A post photo past this is not a photo.
 MAX_IMAGE_BYTES = 50 * 1024 * 1024
 
@@ -405,20 +434,26 @@ def probe_post(url: str) -> PostInfo:
     )
 
 
-def _fetch_image(url: str, output_path: Path) -> Path:
-    """Fetch one post photo from Instagram's CDN and save it as a JPEG."""
+def _fetch_image(url: str, output_path: Path, platform: Platform = INSTAGRAM) -> Path:
+    """Fetch one photo from the platform's image CDN and save it as a JPEG."""
     import io
     import urllib.request
 
     from PIL import Image, UnidentifiedImageError
 
+    if platform is PINTEREST:
+        suffixes, referer = PINTEREST_IMAGE_CDN_SUFFIXES, "https://www.pinterest.com/"
+    else:
+        suffixes, referer = IMAGE_CDN_SUFFIXES, "https://www.instagram.com/"
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower()
-    if parsed.scheme != "https" or not host.endswith(IMAGE_CDN_SUFFIXES):
-        raise ValidationError("Instagram pointed a photo at an unexpected host. Nothing was saved.")
+    if parsed.scheme != "https" or not host.endswith(suffixes):
+        raise ValidationError(
+            f"{platform.label} pointed a photo at an unexpected host. Nothing was saved."
+        )
 
     request = urllib.request.Request(
-        url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.instagram.com/"}
+        url, headers={"User-Agent": "Mozilla/5.0", "Referer": referer}
     )
     try:
         with urllib.request.urlopen(  # noqa: S310 - host checked against the CDN allowlist above
@@ -435,7 +470,11 @@ def _fetch_image(url: str, output_path: Path) -> Path:
             if image.format == "JPEG":
                 output_path.write_bytes(payload)
             else:
-                image.convert("RGB").save(output_path, "JPEG", quality=95)
+                # Transparent areas of a PNG or WebP go white, not black.
+                rgba = image.convert("RGBA")
+                flattened = Image.new("RGB", rgba.size, "white")
+                flattened.paste(rgba, mask=rgba.getchannel("A"))
+                flattened.save(output_path, "JPEG", quality=95)
     except (UnidentifiedImageError, OSError) as exc:
         raise ValidationError("A photo in that post is not a readable image.") from exc
     return output_path
@@ -459,3 +498,12 @@ def download_post(url: str, target_dir: Path) -> list[Path]:
     if not saved:
         raise ValidationError("That Instagram post has no photos or videos to save.")
     return saved
+
+
+def download_image(platform: Platform, url: str, output_path: Path) -> Path:
+    """Save a Pinterest photo pin's full-size original as a JPEG at `output_path`."""
+    info = _read_metadata(platform, url)
+    image = _largest_image(info)
+    if image is None:
+        raise ValidationError(f"That {platform.label} pin has no photo to save.")
+    return _fetch_image(image["url"], output_path, platform)

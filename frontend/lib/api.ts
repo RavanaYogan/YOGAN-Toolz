@@ -202,8 +202,12 @@ export type SocialVideoInfo = {
   duration: number;
   /** Inlined as a data URI, so the browser never contacts the platform itself. */
   thumbnail: string | null;
-  /** Height of the best rendition on offer. 0 when unknown. */
+  /** Height of the best rendition on offer, or of the photo. 0 when unknown. */
   height: number;
+  /** "image" for a Pinterest photo pin, saved as a JPG. */
+  kind: "video" | "image";
+  /** Width of the best rendition or of the photo. 0 when unknown. */
+  width: number;
 };
 
 export type InstagramPostInfo = {
