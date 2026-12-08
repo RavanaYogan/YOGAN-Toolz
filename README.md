@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://yogan-toolz.vercel.app">
-    <img src="docs/images/dokumentz-cover.svg" alt="Dokumentz: drop in a PDF, image, video, audio file or folder, pick one of 50 tools, download a checked result" width="100%">
+    <img src="docs/images/dokumentz-cover.svg" alt="Dokumentz: drop in a PDF, image, video, audio file or folder, pick one of 51 tools, download a checked result" width="100%">
   </a>
 </p>
 
@@ -19,7 +19,7 @@
 ## What is YOGAN-Toolz?
 
 YOGAN-Toolz is the open-source code behind [Dokumentz](https://yogan-toolz.vercel.app),
-a free set of 50 PDF, image, video and audio tools. Merge, split, compress, convert,
+a free set of 51 PDF, image, video and audio tools. Merge, split, compress, convert,
 watermark, protect and unlock PDFs, edit images, cut videos and audio in the browser, or run
 the whole thing on your own computer so your files never leave it.
 
@@ -33,9 +33,10 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
 - **Image tools (11):** Resize, Compress, Convert (JPG, PNG, WebP, TIFF, BMP), Crop,
   Rotate and flip, Upscale, Remove background, Remove watermark, Auto enhance,
   Denoise, Compare images
-- **Video tools (13):** Video to GIF, Trim, Compress, Convert (MP4, MOV, MKV, WebM,
+- **Video tools (14):** Video to GIF, Trim, Compress, Convert (MP4, MOV, MKV, WebM,
   AVI), Extract audio (MP3, WAV, AAC, M4A), Merge, Rotate, Crop, Reverse, Speed
-  control, YouTube download, Pinterest download, Instagram Reels download
+  control, YouTube download, Pinterest download, Instagram Reels download,
+  Instagram Post download (photos, videos and carousels)
 - **Audio tools (9):** MP3 cutter, Split, Merge, Volume up or down, Fade in and out,
   Speed up or slow down, Images plus audio to video, Replace video audio, Add audio
   to video. Works with MP3, WAV, M4A, AAC, FLAC, OGG and more

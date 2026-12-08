@@ -3,7 +3,10 @@
 from fastapi import APIRouter, HTTPException
 
 from app.config import settings
-from app.processors.social_video_download import social_video_download_processor
+from app.processors.social_video_download import (
+    instagram_post_download_processor,
+    social_video_download_processor,
+)
 from app.processors.video_compress import video_compress_processor
 from app.processors.video_convert import video_convert_processor
 from app.processors.video_crop import video_crop_processor
@@ -21,6 +24,8 @@ from app.schemas.media import (
     ConvertVideoRequest,
     CropVideoRequest,
     ExtractAudioRequest,
+    InstagramPostInfoResponse,
+    InstagramPostItem,
     MergeVideoRequest,
     ReverseVideoRequest,
     RotateVideoRequest,
@@ -270,3 +275,31 @@ def instagram_reels_info(request: SocialVideoInfoRequest) -> SocialVideoInfoResp
 @router.post("/instagram-reels-download", response_model=ProcessResponse)
 def instagram_reels_download(request: SocialVideoDownloadRequest) -> ProcessResponse:
     return _social_download("instagram", request.url)
+
+
+@router.post("/instagram-post-info", response_model=InstagramPostInfoResponse)
+def instagram_post_info(request: SocialVideoInfoRequest) -> InstagramPostInfoResponse:
+    """List the photos and videos in a post before anything is saved."""
+    _require_downloads()
+    info = social_video_service.probe_post(request.url)
+    return InstagramPostInfoResponse(
+        title=info.title,
+        uploader=info.uploader,
+        thumbnail=info.thumbnail,
+        items=[
+            InstagramPostItem(kind=item.kind, width=item.width, height=item.height)
+            for item in info.items
+        ],
+    )
+
+
+@router.post("/instagram-post-download", response_model=ProcessResponse)
+def instagram_post_download(request: SocialVideoDownloadRequest) -> ProcessResponse:
+    _require_downloads()
+    info = social_video_service.probe_post(request.url)
+    stem = social_video_service.safe_title(social_video_service.INSTAGRAM, info.title)
+    if len(info.items) > 1:
+        suffix = ".zip"
+    else:
+        suffix = ".mp4" if info.items[0].kind == "video" else ".jpg"
+    return run_tool(instagram_post_download_processor, f"{stem}{suffix}", url=request.url)

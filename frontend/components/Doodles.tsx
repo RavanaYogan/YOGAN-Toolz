@@ -315,6 +315,7 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "youtube-download": doodle("youtube-download", withSticker(FILM, MARK.download)),
   "pinterest-download": doodle("pinterest-download", withSticker(PINTEREST, MARK.download)),
   "instagram-reels-download": doodle("instagram-reels-download", withSticker(INSTAGRAM, MARK.download)),
+  "instagram-post-download": doodle("instagram-post-download", withSticker(INSTAGRAM, MARK.photo)),
   "video-to-gif": doodle("video-to-gif", withSticker(FILM, MARK.loop)),
   "trim-video": doodle("trim-video", withSticker(FILM, MARK.scissors)),
   "compress-video": doodle("compress-video", withSticker(FILM, MARK.compress)),

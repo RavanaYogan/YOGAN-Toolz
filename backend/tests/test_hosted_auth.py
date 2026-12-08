@@ -239,6 +239,8 @@ def test_youtube_is_off_when_disabled(hosted, client, monkeypatch):
         "pinterest-download",
         "instagram-reels-info",
         "instagram-reels-download",
+        "instagram-post-info",
+        "instagram-post-download",
     ):
         response = client.post(
             f"/api/v1/tools/{path}",

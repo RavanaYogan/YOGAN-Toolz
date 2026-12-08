@@ -206,8 +206,15 @@ export type SocialVideoInfo = {
   height: number;
 };
 
+export type InstagramPostInfo = {
+  title: string;
+  uploader: string;
+  thumbnail: string | null;
+  items: { kind: "video" | "image"; width: number; height: number }[];
+};
+
 /** Reads a Pinterest or Instagram post's details; `slug` is the tool's slug. */
-export async function socialVideoInfo(slug: string, url: string): Promise<SocialVideoInfo> {
+export async function socialVideoInfo<Info = SocialVideoInfo>(slug: string, url: string): Promise<Info> {
   const infoPath = slug.replace(/-download$/, "-info");
   const response = await apiFetch(`${API_BASE}/api/v1/tools/${infoPath}`, {
     method: "POST",

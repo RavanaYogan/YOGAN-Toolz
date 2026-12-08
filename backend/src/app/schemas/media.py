@@ -123,3 +123,17 @@ class SocialVideoInfoResponse(BaseModel):
 
 class SocialVideoDownloadRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2048)
+
+
+class InstagramPostItem(BaseModel):
+    #: "video" or "image".
+    kind: str
+    width: int
+    height: int
+
+
+class InstagramPostInfoResponse(BaseModel):
+    title: str
+    uploader: str
+    thumbnail: str | None = None
+    items: list[InstagramPostItem]

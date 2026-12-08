@@ -11,7 +11,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.processors.social_video_download import social_video_download_processor
+from app.processors.social_video_download import (
+    instagram_post_download_processor,
+    social_video_download_processor,
+)
 from app.services import social_video_service
 from app.services.social_video_service import INSTAGRAM, PINTEREST
 from app.services.validation_service import ValidationError
@@ -29,6 +32,8 @@ class FakeYDL:
     info: dict = {}
     raised: Exception | None = None
     last_options: dict = {}
+    #: Called with the options on a downloading extract_info, to write files.
+    on_download = None
 
     def __init__(self, options):
         type(self).last_options = options
@@ -42,6 +47,8 @@ class FakeYDL:
     def extract_info(self, url, download=False):
         if type(self).raised:
             raise type(self).raised
+        if download and type(self).on_download:
+            type(self).on_download(type(self).last_options)
         return type(self).info
 
     def download(self, urls):
@@ -66,6 +73,7 @@ def fake_ydl(monkeypatch):
     }
     FakeYDL.raised = None
     FakeYDL.last_options = {}
+    FakeYDL.on_download = None
     monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
     monkeypatch.setattr(social_video_service.youtube_service, "_fetch_thumbnail", lambda url: None)
     return FakeYDL
@@ -337,3 +345,186 @@ def test_a_pin_it_link_that_loops_is_refused(fake_redirect):
 
     with pytest.raises(ValidationError, match="does not lead to a Pinterest video"):
         social_video_service.validate_url(PINTEREST, "https://pin.it/abc")
+
+
+# --- Instagram posts: photos, videos and carousels ---
+
+CDN = "https://scontent.cdninstagram.com/v/photo"
+
+
+def _carousel():
+    return {
+        "_type": "playlist",
+        "title": "Post by someone",
+        "description": "Beach day",
+        "channel": "someone",
+        "entries": [
+            {
+                "id": "a",
+                "formats": [{"url": "https://video.test/a.mp4", "width": 720, "height": 1280}],
+                "thumbnails": [{"url": f"{CDN}/a.jpg", "width": 720, "height": 1280}],
+            },
+            {
+                "id": "b",
+                "formats": [],
+                "thumbnails": [
+                    {"url": f"{CDN}/b-small.jpg", "width": 320, "height": 320},
+                    {"url": f"{CDN}/b.jpg", "width": 1080, "height": 1080},
+                ],
+            },
+        ],
+    }
+
+
+def _jpeg(path: Path) -> Path:
+    from PIL import Image
+
+    Image.new("RGB", (40, 40), (200, 80, 80)).save(path, "JPEG")
+    return path
+
+
+def test_probe_post_lists_photos_and_videos(fake_ydl):
+    fake_ydl.info = _carousel()
+
+    info = social_video_service.probe_post("https://www.instagram.com/p/abc/")
+
+    assert [item.kind for item in info.items] == ["video", "image"]
+    assert (info.items[1].width, info.items[1].height) == (1080, 1080)
+    assert info.uploader == "someone"
+    assert fake_ydl.last_options["ignore_no_formats_error"] is True
+    assert fake_ydl.last_options["allowed_extractors"] == ["instagram"]
+
+
+def test_a_single_photo_post_is_one_image(fake_ydl):
+    fake_ydl.info = {"title": "Photo", "formats": [], "thumbnails": [{"url": f"{CDN}/p.jpg", "width": 1080, "height": 1350}]}
+
+    info = social_video_service.probe_post("https://www.instagram.com/p/abc/")
+
+    assert [item.kind for item in info.items] == ["image"]
+
+
+def test_a_post_with_nothing_to_save_is_refused(fake_ydl):
+    fake_ydl.info = {"title": "Empty", "formats": [], "thumbnails": []}
+
+    with pytest.raises(ValidationError, match="no photos or videos"):
+        social_video_service.probe_post("https://www.instagram.com/p/abc/")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://evil.test/photo.jpg",
+        "https://cdninstagram.com.evil.test/photo.jpg",
+        "http://scontent.cdninstagram.com/photo.jpg",
+        "http://169.254.169.254/latest/",
+    ],
+)
+def test_photos_are_only_fetched_from_instagram_cdn(tmp_path, url):
+    with pytest.raises(ValidationError, match="unexpected host"):
+        social_video_service._fetch_image(url, tmp_path / "out.jpg")
+
+
+def test_download_post_saves_slides_in_order(tmp_path, fake_ydl, make_video, monkeypatch):
+    fake_ydl.info = _carousel()
+    clip = make_video("clip.mp4", seconds=1.0, size="320x240")
+    fake_ydl.on_download = lambda options: shutil.copy(clip, tmp_path / "item-1.mp4")
+    fetched = []
+
+    def fake_fetch(url, output_path):
+        fetched.append(url)
+        return _jpeg(output_path)
+
+    monkeypatch.setattr(social_video_service, "_fetch_image", fake_fetch)
+
+    saved = social_video_service.download_post("https://www.instagram.com/p/abc/", tmp_path)
+
+    assert [path.name for path in saved] == ["01.mp4", "02.jpg"]
+    assert fetched == [f"{CDN}/b.jpg"]
+    assert fake_ydl.last_options["match_filter"] is social_video_service._skip_photo_slides
+
+
+def test_a_photo_only_post_never_runs_a_yt_dlp_download(tmp_path, fake_ydl, monkeypatch):
+    """yt-dlp forces 'No video formats' while downloading, so photos must skip it."""
+    fake_ydl.info = {"title": "Photo", "formats": [], "thumbnails": [{"url": f"{CDN}/p.jpg"}]}
+    fake_ydl.on_download = lambda options: pytest.fail("a photo post must not be downloaded through yt-dlp")
+    monkeypatch.setattr(social_video_service, "_fetch_image", lambda url, output_path: _jpeg(output_path))
+
+    saved = social_video_service.download_post("https://www.instagram.com/p/abc/", tmp_path)
+
+    assert [path.name for path in saved] == ["01.jpg"]
+
+
+def test_the_match_filter_skips_only_photo_slides():
+    assert social_video_service._skip_photo_slides({"formats": []}, incomplete=True)
+    assert social_video_service._skip_photo_slides({"formats": [{"url": "x"}]}, incomplete=True) is None
+    assert social_video_service._skip_photo_slides({"title": "playlist"}, incomplete=False) is None
+
+
+def test_a_carousel_comes_back_as_a_zip(tmp_path, make_video, monkeypatch):
+    import zipfile
+
+    output = tmp_path / "result" / "post.zip"
+    output.parent.mkdir()
+    clip = make_video("clip.mp4", seconds=1.0, size="320x240")
+
+    def fake_download_post(url, target_dir):
+        video = Path(target_dir) / "01.mp4"
+        shutil.copy(clip, video)
+        return [video, _jpeg(Path(target_dir) / "02.jpg")]
+
+    monkeypatch.setattr(social_video_service, "download_post", fake_download_post)
+
+    result = instagram_post_download_processor.process(output, url="https://www.instagram.com/p/abc/")
+
+    assert result.file_count == 2
+    assert result.details["Items"] == "1 photo, 1 video"
+    with zipfile.ZipFile(output) as archive:
+        assert sorted(archive.namelist()) == ["01.mp4", "02.jpg"]
+    assert not (output.parent / "parts").exists()
+
+
+def test_a_single_photo_comes_back_as_a_jpeg(tmp_path, monkeypatch):
+    output = tmp_path / "result" / "post.jpg"
+    output.parent.mkdir()
+    monkeypatch.setattr(
+        social_video_service,
+        "download_post",
+        lambda url, target_dir: [_jpeg(Path(target_dir) / "01.jpg")],
+    )
+
+    result = instagram_post_download_processor.process(output, url="https://www.instagram.com/p/abc/")
+
+    assert result.output_path.is_file()
+    assert result.details["Items"] == "1 photo"
+
+
+def test_post_info_endpoint_lists_items(client, fake_ydl):
+    fake_ydl.info = _carousel()
+
+    body = client.post("/api/v1/tools/instagram-post-info", json={"url": "https://www.instagram.com/p/abc/"}).json()
+
+    assert [item["kind"] for item in body["items"]] == ["video", "image"]
+
+
+def test_post_download_endpoint_zips_a_carousel(client, fake_ydl, make_video, monkeypatch):
+    fake_ydl.info = _carousel()
+    clip = make_video("clip.mp4", seconds=1.0, size="320x240")
+
+    def fake_download_post(url, target_dir):
+        video = Path(target_dir) / "01.mp4"
+        shutil.copy(clip, video)
+        return [video, _jpeg(Path(target_dir) / "02.jpg")]
+
+    monkeypatch.setattr(social_video_service, "download_post", fake_download_post)
+
+    body = client.post("/api/v1/tools/instagram-post-download", json={"url": "https://www.instagram.com/p/abc/"}).json()
+
+    assert body["filename"] == "Beach_day.zip"
+    assert body["details"]["Items"] == "1 photo, 1 video"
+
+
+def test_without_sizes_the_last_photo_candidate_wins():
+    """yt-dlp sorts candidates best-last; Instagram sometimes omits sizes."""
+    entry = {"thumbnails": [{"url": f"{CDN}/small.jpg"}, {"url": f"{CDN}/best.jpg"}]}
+
+    assert social_video_service._largest_image(entry)["url"] == f"{CDN}/best.jpg"

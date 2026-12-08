@@ -267,3 +267,195 @@ def download(platform: Platform, url: str, target_dir: Path) -> Path:
     if not produced:
         raise ValidationError("The download produced no file.")
     return produced[0]
+
+
+#: Instagram serves post photos from its own CDN. A photo URL comes from
+#: yt-dlp's metadata, never from the caller, but is still checked against these
+#: suffixes before it is fetched.
+IMAGE_CDN_SUFFIXES = (".fbcdn.net", ".cdninstagram.com")
+#: A post photo past this is not a photo.
+MAX_IMAGE_BYTES = 50 * 1024 * 1024
+
+
+@dataclass(frozen=True)
+class PostItem:
+    #: "video" or "image".
+    kind: str
+    width: int
+    height: int
+
+
+@dataclass(frozen=True)
+class PostInfo:
+    title: str
+    uploader: str
+    thumbnail: str | None
+    items: list[PostItem]
+
+
+def _largest_image(entry: dict) -> dict | None:
+    """The biggest photo candidate. yt-dlp orders candidates best-last, so when
+    Instagram omits sizes the last one wins the tie."""
+    candidates = [
+        thumbnail for thumbnail in entry.get("thumbnails") or [] if thumbnail.get("url")
+    ]
+    ranked = max(
+        enumerate(candidates),
+        key=lambda pair: (int(pair[1].get("width") or 0) * int(pair[1].get("height") or 0), pair[0]),
+        default=None,
+    )
+    return ranked[1] if ranked else None
+
+
+def _post_items(info: dict) -> list[tuple[int, dict, PostItem]]:
+    """Pair every slide of a post with its 1-based position and what it is."""
+    entries = info.get("entries") or [info]
+    items = []
+    for position, entry in enumerate(entries, start=1):
+        if not entry:
+            continue
+        formats = [entry_format for entry_format in entry.get("formats") or [] if entry_format.get("url")]
+        if formats:
+            height = max((int(entry_format.get("height") or 0) for entry_format in formats), default=0)
+            width = max((int(entry_format.get("width") or 0) for entry_format in formats), default=0)
+            items.append((position, entry, PostItem(kind="video", width=width, height=height)))
+        elif image := _largest_image(entry):
+            items.append(
+                (
+                    position,
+                    entry,
+                    PostItem(
+                        kind="image",
+                        width=int(image.get("width") or 0),
+                        height=int(image.get("height") or 0),
+                    ),
+                )
+            )
+    return items
+
+
+def _skip_photo_slides(info: dict, *, incomplete: bool = False) -> str | None:
+    """yt-dlp match filter: a slide with no video formats is a photo, fetched separately."""
+    if "formats" in info and not info.get("formats"):
+        return "photo slide, fetched separately"
+    return None
+
+
+def _extract_post(url: str, target_dir: Path | None) -> dict:
+    """Read a post, or download its videos when `target_dir` is given.
+
+    Photo slides have no formats. Reading, `ignore_no_formats_error` keeps them
+    in the metadata with their image URLs. Downloading, yt-dlp forces that
+    error regardless, so photo slides are filtered out before it reaches them;
+    `download_post` only downloads at all when the post has a video.
+    """
+    import yt_dlp
+
+    target = validate_url(INSTAGRAM, url)
+    options = _options(INSTAGRAM) | {"ignore_no_formats_error": True}
+    if target_dir is None:
+        options |= {"skip_download": True}
+    else:
+        options |= {
+            "format": "bestvideo*+bestaudio/best",
+            "merge_output_format": "mp4",
+            "outtmpl": str(target_dir / "item-%(playlist_index|1)s.%(ext)s"),
+            "match_filter": _skip_photo_slides,
+            "max_filesize": youtube_service.MAX_DOWNLOAD_BYTES,
+            "retries": 2,
+            "fragment_retries": 2,
+        }
+
+    try:
+        with yt_dlp.YoutubeDL(options) as ydl:
+            return ydl.extract_info(target, download=target_dir is not None)
+    except Exception as exc:
+        logger.warning(
+            "Instagram post lookup failed",
+            extra={
+                "event": "social_video.post_failed",
+                "download": target_dir is not None,
+                "reason": type(exc).__name__,
+            },
+        )
+        raise _friendly_error(INSTAGRAM, exc) from exc
+
+
+def _first_line(caption: str | None) -> str:
+    """A caption's first line, which is what a person would call the post."""
+    return next((line.strip() for line in (caption or "").splitlines() if line.strip()), "")[:120]
+
+
+def probe_post(url: str) -> PostInfo:
+    """Read a post's details and list the photos and videos in it."""
+    info = _extract_post(url, None)
+    items = [item for _, _, item in _post_items(info)]
+    if not items:
+        raise ValidationError("That Instagram post has no photos or videos to save.")
+
+    cover = _largest_image(info) or next(
+        (_largest_image(entry) for entry in info.get("entries") or [] if entry and _largest_image(entry)),
+        None,
+    )
+    return PostInfo(
+        title=_first_line(info.get("description")) or str(info.get("title") or INSTAGRAM.fallback_title),
+        uploader=str(info.get("channel") or info.get("uploader") or ""),
+        thumbnail=youtube_service._fetch_thumbnail(cover["url"] if cover else None),
+        items=items,
+    )
+
+
+def _fetch_image(url: str, output_path: Path) -> Path:
+    """Fetch one post photo from Instagram's CDN and save it as a JPEG."""
+    import io
+    import urllib.request
+
+    from PIL import Image, UnidentifiedImageError
+
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not host.endswith(IMAGE_CDN_SUFFIXES):
+        raise ValidationError("Instagram pointed a photo at an unexpected host. Nothing was saved.")
+
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.instagram.com/"}
+    )
+    try:
+        with urllib.request.urlopen(  # noqa: S310 - host checked against the CDN allowlist above
+            request, timeout=youtube_service.NETWORK_TIMEOUT_SECONDS
+        ) as response:
+            payload = response.read(MAX_IMAGE_BYTES + 1)
+    except OSError as exc:
+        raise ValidationError("A photo in that post could not be fetched.") from exc
+    if len(payload) > MAX_IMAGE_BYTES:
+        raise ValidationError("A photo in that post is too large to save.")
+
+    try:
+        with Image.open(io.BytesIO(payload)) as image:
+            if image.format == "JPEG":
+                output_path.write_bytes(payload)
+            else:
+                image.convert("RGB").save(output_path, "JPEG", quality=95)
+    except (UnidentifiedImageError, OSError) as exc:
+        raise ValidationError("A photo in that post is not a readable image.") from exc
+    return output_path
+
+
+def download_post(url: str, target_dir: Path) -> list[Path]:
+    """Save every photo and video in a post, in slide order, and return the files."""
+    items = _post_items(_extract_post(url, None))
+    if any(item.kind == "video" for _, _, item in items):
+        _extract_post(url, target_dir)
+    saved = []
+    for number, (position, entry, item) in enumerate(items, start=1):
+        if item.kind == "video":
+            merged = target_dir / f"item-{position}.mp4"
+            produced = [merged] if merged.is_file() else sorted(target_dir.glob(f"item-{position}.*"))
+            if not produced:
+                raise ValidationError(f"Video {number} in that post could not be downloaded.")
+            saved.append(produced[0].rename(target_dir / f"{number:02d}{produced[0].suffix}"))
+        else:
+            saved.append(_fetch_image(_largest_image(entry)["url"], target_dir / f"{number:02d}.jpg"))
+    if not saved:
+        raise ValidationError("That Instagram post has no photos or videos to save.")
+    return saved

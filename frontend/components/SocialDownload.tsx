@@ -7,10 +7,12 @@ import CompletedState from "@/components/CompletedState";
 import ToolShell from "@/components/ToolShell";
 import { SubmitButton, TextInput } from "@/components/ui";
 import { ApiError, socialVideoDownload, socialVideoInfo } from "@/lib/api";
-import type { ProcessResult, SocialVideoInfo } from "@/lib/api";
+import type { InstagramPostInfo, ProcessResult, SocialVideoInfo } from "@/lib/api";
+
+type Info = SocialVideoInfo | InstagramPostInfo;
 
 type Props = {
-  slug: "pinterest-download" | "instagram-reels-download";
+  slug: "pinterest-download" | "instagram-reels-download" | "instagram-post-download";
   title: string;
   description: string;
   platform: string;
@@ -23,10 +25,34 @@ function formatDuration(seconds: number): string {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** Paste a Pinterest or Instagram link, preview the post, save its video. */
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** The grey line under the title: who posted it and what is in it. */
+function summary(info: Info): string {
+  if ("items" in info) {
+    const videos = info.items.filter((item) => item.kind === "video").length;
+    const photos = info.items.length - videos;
+    return [
+      info.uploader,
+      photos ? plural(photos, "photo") : "",
+      videos ? plural(videos, "video") : "",
+      info.items.length > 1 ? "saved as a ZIP" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return [info.uploader, formatDuration(info.duration), info.height ? `${info.height}p` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Paste a Pinterest or Instagram link, preview the post, save what is in it. */
 export default function SocialDownload({ slug, title, description, platform, placeholder }: Props) {
   const [url, setUrl] = useState("");
-  const [info, setInfo] = useState<SocialVideoInfo | null>(null);
+  const [info, setInfo] = useState<Info | null>(null);
+  const isPost = slug === "instagram-post-download";
   const [looking, setLooking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +64,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
     setLooking(true);
     setInfo(null);
     try {
-      setInfo(await socialVideoInfo(slug, url.trim()));
+      setInfo(await socialVideoInfo<Info>(slug, url.trim()));
     } catch (lookupError) {
       setError(
         lookupError instanceof ApiError
@@ -94,7 +120,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
             <div className="flex gap-2">
               <div className="flex-1">
                 <TextInput
-                  ariaLabel={`${platform} video link`}
+                  ariaLabel={`${platform} ${isPost ? "post" : "video"} link`}
                   value={url}
                   placeholder={placeholder}
                   onChange={setUrl}
@@ -137,21 +163,24 @@ export default function SocialDownload({ slug, title, description, platform, pla
                 )}
                 <div className="p-4">
                   <p className="font-medium leading-snug line-clamp-3">{info.title}</p>
-                  <p className="mt-1 text-sm text-muted">
-                    {[info.uploader, formatDuration(info.duration), info.height ? `${info.height}p` : ""]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
+                  <p className="mt-1 text-sm text-muted">{summary(info)}</p>
                 </div>
               </div>
 
               {busy && (
                 <p className="mb-4 text-sm text-muted">
-                  Fetching the video and its sound and joining them.
+                  {isPost
+                    ? "Fetching every photo and video in the post."
+                    : "Fetching the video and its sound and joining them."}
                 </p>
               )}
 
-              <SubmitButton label="DOWNLOAD VIDEO" busy={busy} disabled={false} onClick={download} />
+              <SubmitButton
+                label={isPost ? "DOWNLOAD POST" : "DOWNLOAD VIDEO"}
+                busy={busy}
+                disabled={false}
+                onClick={download}
+              />
             </div>
           )}
 
@@ -168,7 +197,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
                 <CloudDownload size={26} strokeWidth={1.9} aria-hidden />
               </span>
               <p className="text-sm text-muted">
-                Paste a link above to preview the video before saving it.
+                Paste a link above to preview it before saving anything.
               </p>
             </div>
           )}
