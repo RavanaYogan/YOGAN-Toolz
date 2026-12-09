@@ -33,12 +33,12 @@ opencv-python-headless>=4.10
 # opencv anyway; listed because the code imports it directly.
 numpy>=2.0
 
-# Video decode, GIF encode, and the muxer for YouTube download. Ships its own
+# Video decode, GIF encode, and the muxer for the social downloaders. Ships its own
 # static ffmpeg binary, so no system ffmpeg is required.
 imageio-ffmpeg>=0.6.0
 
-# YouTube download. The only component here that touches the network, and only
-# when that one tool is used. See RUNBOOK.md section 13.
+# Pinterest and Instagram download. The only component here that touches the
+# network, and only when those tools are used. See RUNBOOK.md section 13.
 yt-dlp>=2024.8.6
 
 # Hosted mode only: verifies Supabase access tokens (HS256 or JWKS keys).

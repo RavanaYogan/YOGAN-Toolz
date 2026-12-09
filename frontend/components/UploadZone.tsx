@@ -163,14 +163,7 @@ export default function UploadZone({
       />
 
       <div className="mb-6 flex justify-center">
-        <span
-          className="tile h-16 w-16"
-          style={{
-            ["--tile-tint" as string]: "#ede9fe",
-            ["--tile-ink" as string]: "#6d28d9",
-            ["--tile-glow" as string]: "#c4b5fd",
-          }}
-        >
+        <span className="tile h-16 w-16">
           <UploadDoodle size={48} aria-hidden />
         </span>
       </div>

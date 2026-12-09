@@ -1,6 +1,6 @@
 [project]
 name = "yogan-toolz-backend"
-version = "0.1.0"
+version = "2.0.0"
 description = "YOGAN-Toolz — local-only document, image and video toolkit API"
 requires-python = ">=3.12"
 dependencies = [
@@ -31,8 +31,8 @@ dependencies = [
     # Video decode and GIF encode. Ships a static ffmpeg binary, so Video to GIF
     # needs no system package.
     "imageio-ffmpeg>=0.6.0",
-    # YouTube download. The ONLY component here that touches the network, and
-    # only when that one tool is used. See RUNBOOK.md section 13.
+    # Pinterest and Instagram download. The ONLY component here that touches
+    # the network, and only when those tools are used. See RUNBOOK.md section 13.
     "yt-dlp>=2024.8.6",
     # Hosted mode only: verifies Supabase access tokens (HS256 or JWKS keys).
     "pyjwt[crypto]>=2.10",

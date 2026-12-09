@@ -5,51 +5,8 @@ import { HOSTED } from "@/lib/site";
 import { DOMAIN_META } from "@/lib/tools";
 import type { Domain } from "@/lib/tools";
 
-/** Icon and hue per hub, matching the tone of the tools each one holds. */
-export const DOMAIN_LOOK: Record<
-  Domain,
-  { icon: DoodleIcon; tint: string; ink: string; glow: string }
-> = {
-  pdf: {
-    icon: HUB_DOODLES.pdf,
-    tint: "#ede9fe",
-    ink: "#6d28d9",
-    glow: "#c4b5fd",
-  },
-  image: {
-    icon: HUB_DOODLES.image,
-    tint: "#e0f2fe",
-    ink: "#0369a1",
-    glow: "#7dd3fc",
-  },
-  video: {
-    icon: HUB_DOODLES.video,
-    tint: "#fce7f3",
-    ink: "#be185d",
-    glow: "#f9a8d4",
-  },
-  audio: {
-    icon: HUB_DOODLES.audio,
-    tint: "#ffedd5",
-    ink: "#c2410c",
-    glow: "#fdba74",
-  },
-  files: {
-    icon: HUB_DOODLES.files,
-    tint: "#f1f5f9",
-    ink: "#334155",
-    glow: "#cbd5e1",
-  },
-};
-
-export function domainTileStyle(domain: Domain) {
-  const { tint, ink, glow } = DOMAIN_LOOK[domain];
-  return {
-    ["--tile-tint" as string]: tint,
-    ["--tile-ink" as string]: ink,
-    ["--tile-glow" as string]: glow,
-  } as React.CSSProperties;
-}
+/** The hand-drawn mark for each hub. */
+export const DOMAIN_ICONS: Record<Domain, DoodleIcon> = HUB_DOODLES;
 
 /** The masthead every hub page opens with. */
 export default function HubHeader({
@@ -60,11 +17,11 @@ export default function HubHeader({
   count: number;
 }) {
   const { title, blurb } = DOMAIN_META[domain];
-  const Icon = DOMAIN_LOOK[domain].icon;
+  const Icon = DOMAIN_ICONS[domain];
 
   return (
     <div className="rise group flex items-start gap-5">
-      <span className="tile h-16 w-16 shrink-0" style={domainTileStyle(domain)}>
+      <span className="tile h-16 w-16 shrink-0">
         <Icon size={48} aria-hidden />
       </span>
       <div>

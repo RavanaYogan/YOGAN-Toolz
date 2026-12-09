@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-import { CATEGORIES, TOOLS, tileStyle, toolsInDomain } from "@/lib/tools";
+import { CATEGORIES, TOOLS, toolsInDomain } from "@/lib/tools";
 import type { Category, Domain, Tool } from "@/lib/tools";
 
 type Filter = Category | "All";
@@ -25,7 +25,7 @@ function ToolCard({ tool }: { tool: Tool }) {
         </span>
       )}
 
-      <span className="tile relative z-10 h-14 w-14" style={tileStyle(tool.category)}>
+      <span className="tile relative z-10 h-14 w-14">
         <Icon size={46} aria-hidden />
       </span>
 

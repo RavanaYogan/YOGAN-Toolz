@@ -229,12 +229,10 @@ def test_rate_limit_per_user(hosted, client, monkeypatch):
     assert _rotate(client, "0" * 32, _auth("user-b")).status_code == 400
 
 
-def test_youtube_is_off_when_disabled(hosted, client, monkeypatch):
-    monkeypatch.setattr(settings, "enable_youtube", False)
+def test_downloads_are_off_when_disabled(hosted, client, monkeypatch):
+    monkeypatch.setattr(settings, "enable_downloads", False)
 
     for path in (
-        "youtube-info",
-        "youtube-download",
         "pinterest-info",
         "pinterest-download",
         "instagram-reels-info",
@@ -244,7 +242,7 @@ def test_youtube_is_off_when_disabled(hosted, client, monkeypatch):
     ):
         response = client.post(
             f"/api/v1/tools/{path}",
-            json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "height": 720},
+            json={"url": "https://www.instagram.com/reel/abc123/"},
             headers=_auth("user-a"),
         )
         assert response.status_code == 404

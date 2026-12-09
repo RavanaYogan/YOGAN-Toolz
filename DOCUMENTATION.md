@@ -15,7 +15,7 @@ Companion documents:
 ## 1. What this is
 
 A local-first document, image and video toolkit. A browser UI on `:3000`, a
-FastAPI service on `:8000`, and 39 tools that process files entirely on the
+FastAPI service on `:8000`, and 50 tools that process files entirely on the
 machine they were opened on.
 
 The design thesis is one sentence: **your files never leave your machine.** No
@@ -23,28 +23,30 @@ cloud, no API keys, no telemetry, no account, no database. Two planned tools
 that would have needed an LLM (AI Summarizer, Translate) were removed rather
 than send documents to a third party.
 
-Four tools reach the internet by definition. **YouTube download**, **Pinterest
-download**, **Instagram Reels download** and **Instagram Post download** fetch
-from those platforms. They retrieve and never send — no document, no filename,
-no identifier of yours — and they are the only outbound paths in the
-application. One flag (`YOGAN_ENABLE_YOUTUBE` / `NEXT_PUBLIC_ENABLE_YOUTUBE`)
-switches all four off.
+Three tools reach the internet by definition. **Pinterest download**,
+**Instagram Reels download** and **Instagram Post download**, grouped in the
+Social hub, fetch from those platforms. They retrieve and never send - no
+document, no filename, no identifier of yours - and they are the only outbound
+paths in the application. One flag (`YOGAN_ENABLE_DOWNLOADS` /
+`NEXT_PUBLIC_ENABLE_DOWNLOADS`) switches all three off; the old
+`YOGAN_ENABLE_YOUTUBE` / `NEXT_PUBLIC_ENABLE_YOUTUBE` names are still read as a
+fallback.
 
 Every tool is an independent vertical: its own page, processor, schema,
 endpoint, and tests. They share only the file, validation, workspace, image,
-ffmpeg and YouTube services. There is deliberately no generic "do a thing to a
+ffmpeg and social video services. There is deliberately no generic "do a thing to a
 PDF" processor.
 
 ### At a glance
 
 | | |
 |---|---|
-| Tools | 39 - 15 PDF, 11 image, 11 video, 2 file |
+| Tools | 50 - 15 PDF, 11 image, 10 video, 9 audio, 2 file, 3 social |
 | Backend | Python 3.12, FastAPI, ~6,400 lines in `backend/src` |
-| Tests | 414 collected, 413 pass + 1 skipped, ~4,300 lines |
+| Tests | 482 collected, 482 pass, ~5,600 lines |
 | Frontend | Next.js 16, React 19, ~3,600 lines, 44 static routes |
 | External services | none |
-| Outbound network calls | one tool, opt-in |
+| Outbound network calls | the three social downloaders, behind one flag |
 | Persistent storage | none — files expire on a TTL |
 
 ---
@@ -70,8 +72,8 @@ transitive and must not be installed by hand.
 | `Pillow` | 12.3 | all image encode/decode; JPG to PDF; PDF to JPG encoding; Compress PDF JPEG re-encoding; GIF output checks |
 | `opencv-python-headless` | 5.0 | GrabCut, inpainting, CLAHE, non-local-means denoise, upscale sharpening |
 | `numpy` | 2.5 | the array bridge between Pillow and OpenCV in `image_service` |
-| `imageio-ffmpeg` | 0.6+ | ships a **static ffmpeg 7.0.2**; drives all 11 video tools and the YouTube mux |
-| `yt-dlp` | 2026.07 | YouTube metadata and download |
+| `imageio-ffmpeg` | 0.6+ | ships a **static ffmpeg 7.0.2**; drives the video and audio tools and the social downloader mux |
+| `yt-dlp` | 2026.07 | Pinterest and Instagram metadata and download |
 | `pytest`, `httpx` | dev group | test runner and API test client, installed by `uv sync` by default |
 
 ### 2.2 System packages
@@ -159,20 +161,21 @@ backend/src/app/
     image_service.py       image load/save, EXIF orientation, alpha handling,
                            encoder options, OpenCV array bridge
     ffmpeg_service.py      the one ffmpeg subprocess runner
-    youtube_service.py     the only networked code: host allowlist, probe,
-                           exact-quality format selection
+    social_video_service.py  the only networked code: per-platform host
+                           allowlist, probe, download, shared network limits
     page_selection.py      the "1-5, 8" range syntax, shared by every page tool
     overlay_service.py     reportlab-drawn overlays merged onto pages with pypdf,
                            shared by Add page numbers and Add watermark
     tool_service.py        runs a processor into a result slot
 
-  processors/          one module per operation - 38 of them
+  processors/          one module per operation - 47 of them
     base.py            the shared contract: logging + mandatory validation
 
 frontend/
   app/page.tsx              landing: choose a hub
-  app/pdf|images|videos/    one hub per domain
-  app/<slug>/page.tsx       one page per tool, 39 of them
+  app/pdf|images|videos|audio|files|social/
+                            one hub per domain
+  app/<slug>/page.tsx       one page per tool, 50 of them
   app/globals.css           the liquid-glass design system (713 lines)
   components/               shared UI
   lib/tools.ts              the tool registry that drives all navigation
@@ -293,7 +296,7 @@ raises `KeyError` at runtime.
 
 ---
 
-## 5. The 39 tools
+## 5. The 50 tools
 
 Every row is a shipped vertical: processor, tests, schema, endpoint, page and
 registry entry. A tool lives on the hub for the file you *bring* it, not the file
@@ -370,7 +373,7 @@ comes back sideways), alpha flattened only for formats that cannot carry it, and
 encoder options kept in one table. A pixel budget of 80 megapixels caps any
 resize or upscale before it is built.
 
-### 5.3 Video tools (11)
+### 5.3 Video tools (10)
 
 | Tool | Endpoint | Verified behaviour |
 |---|---|---|
@@ -386,7 +389,6 @@ resize or upscale before it is built.
 | Speed control | `POST /tools/speed-video` | factor 2.0 halves duration; 0.25 quadruples it |
 | Folder to ZIP | `POST /tools/folder-to-zip` | files land at their folder paths; `..` and duplicate paths rejected |
 | Files to ZIP | `POST /tools/folder-to-zip` | same endpoint, each path a bare file name; the page renames repeats to `name (2).ext` |
-| YouTube download | `POST /tools/youtube-download` | 720p request gives 1280x720 with audio; a downgraded stream is deleted, not returned |
 
 Every video tool runs through
 [ffmpeg_service.py](backend/src/app/services/ffmpeg_service.py), so ffmpeg is
@@ -397,55 +399,18 @@ near-universal cause is a codec ffmpeg cannot honour, not a bug in the service.
 `atempo` accepts only 0.5-2.0 per instance, so Speed control chains instances —
 4x is two 2x steps, 0.25x is two 0.5x steps.
 
-### 5.4 YouTube download in detail
+### 5.4 Pinterest, Instagram Reels and Instagram Post download
 
-The one networked tool, and the one with the most non-obvious engineering.
-
-**Quality is not a single stream.** Above 360p YouTube serves video and audio
-separately; every high-resolution format reports `acodec: none`. A downloader
-that grabs one stream returns 360p whatever was asked for. So there are two
-guarantees, not one:
-
-1. The format selector pins an **exact** height (`height=1080`, never
-   `height<=1080`), so yt-dlp fails rather than substituting, and pairs it with
-   `+bestaudio` for muxing by the bundled ffmpeg.
-2. The result is re-opened and its **real** height compared against the request.
-   A mismatch beyond 8px (the tolerance for anamorphic and interlaced sources)
-   deletes the file and raises. A format label is a claim; this application does
-   not report success on claims.
-
-Only heights the probe actually found are offered in the UI.
-
-**The URL is attacker-controlled.** An unrestricted fetcher here would be a
-server-side request forgery hole — a caller could point it at `169.254.169.254`
-or an internal host and read the response through the error path.
-`validate_url` checks the **parsed host** against an allowlist, so neither
-`youtube.com.evil.test` nor a raw IP gets through.
-[tests/test_youtube.py](backend/tests/test_youtube.py) asserts this against a
-list of hostile URLs. Do not relax it into a substring check.
-
-The preview thumbnail is fetched **server-side** and inlined as a data URI, so
-the browser never contacts `ytimg.com` itself, keeping the one network call
-somewhere it is logged.
-
-| Guard | Value |
-|---|---|
-| `MAX_DOWNLOAD_BYTES` | 8 GB |
-| `NETWORK_TIMEOUT_SECONDS` | 30, per socket. No cap on total elapsed time — a legitimate 8 GB fetch on a slow link is not a fault |
-| `MAX_THUMBNAIL_BYTES` | 4 MB |
-| Live streams | refused; they have no end to download to |
-
-**Legal position, stated plainly:** downloading videos is contrary to YouTube's
-Terms of Service, and redistributing someone else's work infringes copyright.
-The tool is appropriate for your own uploads, Creative Commons material and
-public-domain work. The UI says so above the input rather than burying it.
-
-### 5.5 Pinterest, Instagram Reels and Instagram Post download
-
+The three networked tools, grouped in the Social hub at `/social`.
 [social_video_service.py](backend/src/app/services/social_video_service.py)
-reuses the YouTube safety model and adds one layer:
+treats every URL as attacker-controlled: an unrestricted fetcher would be a
+server-side request forgery hole, so a caller could point it at
+`169.254.169.254` or an internal host and read the response through the error
+path. So:
 
-- **Host allowlist** on the parsed host, full-match, per platform. `pin.it`
+- **Host allowlist** on the parsed host, full-match, per platform, so neither
+  `pinterest.com.evil.test` nor a raw IP gets through. Do not relax it into a
+  substring check. `pin.it`
   share links are resolved here one redirect at a time, and every hop must land
   back on a Pinterest host before yt-dlp sees the URL.
 - **One extractor only.** yt-dlp runs with `allowed_extractors` set to
@@ -475,8 +440,19 @@ slide comes back as `.mp4` or `.jpg`; several come back as a ZIP in slide order.
 Instagram Stories are not supported: they always need a logged-in session, and
 YOGAN-Toolz reads no cookies.
 
-Same legal position as YouTube: save your own content or content you have
-permission to keep. Off on hosted deployments with the same flag.
+The preview thumbnail is fetched **server-side** and inlined as a data URI, so
+the browser never contacts the platform's image hosts itself, keeping the
+network calls somewhere they are logged.
+
+| Guard | Value |
+|---|---|
+| `MAX_DOWNLOAD_BYTES` | 8 GB |
+| `NETWORK_TIMEOUT_SECONDS` | 30, per socket. No cap on total elapsed time |
+| `MAX_THUMBNAIL_BYTES` | 4 MB |
+
+**Legal position, stated plainly:** redistributing someone else's work
+infringes copyright, so save your own content or content you have permission to
+keep. Off on hosted deployments with `YOGAN_ENABLE_DOWNLOADS=false`.
 
 ---
 
@@ -543,9 +519,6 @@ POST /tools/crop-video         {file_id, x, y, width, height}
 POST /tools/reverse-video      {file_id}
 POST /tools/speed-video        {file_id, factor}       0.25-4.0
 POST /tools/folder-to-zip      {entries: [{file_id, path}], output_filename?}
-POST /tools/youtube-info       {url} -> {video_id, title, uploader, duration,
-                                         thumbnail (data URI), qualities[]}
-POST /tools/youtube-download   {url, height}  4320|2160|1440|1080|720|480|360
 POST /tools/pinterest-info     {url} -> {title, uploader, duration, thumbnail, height, kind, width}
 POST /tools/pinterest-download {url}  video pin: .mp4, photo pin: .jpg
 POST /tools/instagram-reels-info     {url} -> {title, uploader, duration, thumbnail, height}
@@ -592,14 +565,17 @@ service is the only backend.
 
 ### 7.1 Navigation model
 
-Three hubs, chosen by **what you bring**, not what you get back:
+Six hubs, chosen by **what you bring**, not what you get back:
 
 | Route | Hub |
 |---|---|
-| `/` | landing — the choice between the three hubs |
+| `/` | landing - the choice between the hubs |
 | `/pdf` | 13 PDF tools |
-| `/images` | 12 image tools |
-| `/videos` | 11 video tools |
+| `/images` | 13 image tools |
+| `/videos` | 10 video tools |
+| `/audio` | 9 audio tools |
+| `/files` | 2 file tools |
+| `/social` | 3 social downloaders: Pinterest, Instagram Reels, Instagram Post |
 | `/<slug>` | one page per tool |
 
 All of this is driven by a single registry,
@@ -609,20 +585,23 @@ optional `isNew`. Nav, hub grids, category groupings, tile colours and the tool
 page header all read from it — adding a tool means adding one entry, and
 `available: false` hides a half-built vertical from the grid.
 
-Eight categories exist for grouping: Organize PDF, Optimize PDF, Convert to PDF,
-Convert from PDF, Edit PDF, PDF Security, Image, Media. Each has its own glass
-tint, ink and glow, so a card is identifiable by hue before its title is read.
+Eleven categories exist for grouping: Organize PDF, Optimize PDF, Convert to PDF,
+Convert from PDF, Edit PDF, PDF Security, Image, Media, Audio, Files, Social.
+Each has its own glass tint, ink and glow, so a card is identifiable by hue before its title is read.
 
 ### 7.2 Design system
 
 [frontend/app/globals.css](frontend/app/globals.css), 713 lines, a
-"liquid glass" system on a near-black void (`#04050a`):
+"liquid glass" system in light gray and red (light mode) or dark gray and red
+(dark mode):
 
 - **Aurora backdrop** — `LiquidBackground` renders the animated field behind everything.
 - **Glass panes** — translucent tint, 22px backdrop blur, hairline stroke, deep drop shadow.
 - **Rim refraction** — pointer-tracked `--mx`/`--my`/`--spec` custom properties drive a specular highlight that follows the cursor across a tile.
 - **Motion** — a `rise` entrance on panes; transitions kept short.
 - **Type** — Geist Sans and Geist Mono via `next/font/google`. This is the only build-time network fetch in the app.
+- **Icons and logo** - tool icons are drawn like dark red pen on white paper,
+  with a white mark on a red ink badge; the logo is a red bull.
 
 ### 7.3 Shared components
 
@@ -656,7 +635,7 @@ structurally rather than by convention. The render prop receives:
 
 | Module | Purpose |
 |---|---|
-| [lib/api.ts](frontend/lib/api.ts) | typed client: `uploadFile`, `runTool`, `mergePdf`, `mergeVideos`, `youtubeInfo`, `youtubeDownload`, `downloadUrl`, `previewUrl`, and an `ApiError` that surfaces the server's `detail` |
+| [lib/api.ts](frontend/lib/api.ts) | typed client: `uploadFile`, `runTool`, `mergePdf`, `mergeVideos`, `socialVideoInfo`, `socialVideoDownload`, `downloadUrl`, `previewUrl`, and an `ApiError` that surfaces the server's `detail` |
 | [lib/tools.ts](frontend/lib/tools.ts) | the registry described above |
 | [lib/thumbnails.ts](frontend/lib/thumbnails.ts) | renders PDF page thumbnails with pdf.js **in the browser** — the file is already there, so previewing needs no upload round-trip. 180px wide, with a progress callback |
 | [lib/credentials.ts](frontend/lib/credentials.ts) | session-only password memory in a module-level variable. Deliberately **not** `localStorage` or `sessionStorage`, both of which write to disk and would leave a PDF password in the browser profile next to the files it opens. It dies on reload, tab close and "Forget" — that is the point, not a limitation |
@@ -673,7 +652,7 @@ download the user did not make. Only the explicit Download button produces
 ## 8. Testing
 
 ```bash
-cd backend  && uv run pytest -q          # 413 passed, 1 skipped
+cd backend  && uv run pytest -q          # 482 passed
 cd frontend && npm run lint
 cd frontend && npx tsc --noEmit
 cd frontend && npm run build             # catches build-only failures
@@ -684,8 +663,8 @@ The default suite is **hermetic**: yt-dlp is replaced with fakes, so a plain
 
 | File | Tests | Covers |
 |---|---|---|
+| `test_social_video.py` | 70 | per-platform URL allowlist, hostile URLs, short links, photo pins, post carousels |
 | `test_image_processors.py` | 46 | the ten image processors |
-| `test_youtube.py` | 46 | URL allowlist, hostile URLs, quality ladder, height verification, one gated live test |
 | `test_media_processors.py` | 45 | the ten video processors |
 | `test_image_api.py` | 31 | image endpoints |
 | `test_media_api.py` | 26 | video endpoints |
@@ -696,17 +675,7 @@ The default suite is **hermetic**: yt-dlp is replaced with fakes, so a plain
 | `test_optimize_processors.py` | 15 | compress, repair |
 | `test_page_tools_processors.py` | 14 | remove, extract, organize |
 | `test_security_hardening.py` | 13 | file modes, redaction, audit coverage, no password leaks |
-| others | 102 | hosted auth, folder to ZIP, compare images, merge, split, convert, edit APIs, workspace service |
-
-The one skipped test is the live YouTube download, gated behind
-`YOGAN_TEST_YOUTUBE=1`:
-
-```bash
-YOGAN_TEST_YOUTUBE=1 uv run pytest tests/test_youtube.py -m integration
-```
-
-Expect it to be flaky in a way that is not your fault — YouTube rate-limits and
-sometimes demands sign-in from datacenter addresses.
+| others | 146 | hosted auth, audio processors and API, folder to ZIP, compare images, merge, split, convert, edit APIs, workspace service |
 
 Confidentiality is tested, not asserted:
 [test_security_hardening.py](backend/tests/test_security_hardening.py) checks

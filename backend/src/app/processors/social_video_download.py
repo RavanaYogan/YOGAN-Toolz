@@ -11,9 +11,16 @@ import zipfile
 from pathlib import Path
 
 from app.processors.base import Outcome, PDFProcessor
-from app.processors.youtube_download import _format_bytes
 from app.services import social_video_service
 from app.services.validation_service import ValidationError, validation_service
+
+
+def _format_bytes(count: int) -> str:
+    if count >= 1024 * 1024 * 1024:
+        return f"{count / (1024 * 1024 * 1024):.2f} GB"
+    if count >= 1024 * 1024:
+        return f"{count / (1024 * 1024):.1f} MB"
+    return f"{max(count // 1024, 1)} KB"
 
 
 class SocialVideoDownloadProcessor(PDFProcessor):

@@ -12,10 +12,11 @@ export const HOSTED = Boolean(
 );
 
 /**
- * Off on the hosted site: downloading from YouTube, Pinterest or Instagram on a
- * shared server is not ours to offer. One flag covers all three downloaders.
+ * One flag covers every social downloader. NEXT_PUBLIC_ENABLE_YOUTUBE is still
+ * read so existing deployments keep their setting.
  */
-export const YOUTUBE_ENABLED = process.env.NEXT_PUBLIC_ENABLE_YOUTUBE !== "false";
+export const DOWNLOADS_ENABLED =
+  (process.env.NEXT_PUBLIC_ENABLE_DOWNLOADS ?? process.env.NEXT_PUBLIC_ENABLE_YOUTUBE) !== "false";
 
 /** Invite-only launch: no public sign-up, only invited emails can use the tools. */
 export const INVITE_ONLY = HOSTED && process.env.NEXT_PUBLIC_INVITE_ONLY === "true";
