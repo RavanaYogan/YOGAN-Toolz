@@ -24,6 +24,9 @@ reportlab>=4.2
 # Image processing for JPG to PDF, watermark images, and most image tools
 Pillow>=11.0
 
+# Opens iPhone HEIC and HEIF photos, which are turned into JPEG on upload.
+pillow-heif>=0.18
+
 # Inpainting (Remove watermark), non-local-means denoise, GrabCut foreground
 # extraction (Remove background), CLAHE (Auto enhance), upscale sharpening.
 # The headless wheel bundles its own libs and pulls no GUI system packages.

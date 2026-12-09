@@ -308,3 +308,33 @@ def test_image_results_are_previewable(client, make_photo, caplog):
     events = [getattr(record, "event", None) for record in caplog.records]
     assert "result.previewed" in events
     assert "result.downloaded" in events
+
+
+def test_heic_upload_is_stored_as_jpeg_and_works_with_tools(client, tmp_path):
+    source = tmp_path / "IMG_0001.HEIC"
+    Image.new("RGB", (300, 200), (200, 40, 40)).save(source, format="HEIF")
+
+    stored = _upload(client, source, mime="image/heic").json()
+
+    assert stored["filename"] == "IMG_0001.jpg"
+    assert stored["details"] == {"resolution": "300x200", "image_format": "JPEG"}
+    body = client.post(
+        "/api/v1/tools/resize-image",
+        json={"file_id": stored["file_id"], "width": 150},
+    ).json()
+    assert body["status"] == "completed"
+    with _opened(_download(client, body["result_id"])) as image:
+        assert image.format == "JPEG"
+        assert image.size == (150, 100)
+
+    preview = client.get(f"/api/v1/files/{stored['file_id']}/content")
+    assert preview.status_code == 200
+    assert preview.headers["content-type"] == "image/jpeg"
+    with _opened(preview) as image:
+        assert image.size == (300, 200)
+
+
+def test_upload_content_serves_images_only(client, make_pdf):
+    stored = _upload(client, make_pdf("doc.pdf"), kind="pdf", mime="application/pdf").json()
+
+    assert client.get(f"/api/v1/files/{stored['file_id']}/content").status_code == 400

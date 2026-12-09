@@ -31,7 +31,8 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
   Protect PDF (AES-256 password), Unlock PDF, PDF to JPG, JPG to PDF
 - **Image tools (11):** Resize, Compress, Convert (JPG, PNG, WebP, TIFF, BMP), Crop,
   Rotate and flip, Upscale, Remove background, Remove watermark, Auto enhance,
-  Denoise, Compare images
+  Denoise, Compare images. iPhone HEIC photos are accepted everywhere and turned
+  into JPEG on upload.
 - **Video tools (10):** Video to GIF, Trim, Compress, Convert (MP4, MOV, MKV, WebM,
   AVI), Extract audio (MP3, WAV, AAC, M4A), Merge, Rotate, Crop, Reverse, Speed
   control

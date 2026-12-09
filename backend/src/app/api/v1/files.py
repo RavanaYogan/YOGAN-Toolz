@@ -1,9 +1,11 @@
 from typing import Literal
 
 from fastapi import APIRouter, File, Query, UploadFile
+from fastapi.responses import FileResponse
 
 from app.schemas.common import FileUploadResponse
 from app.services.file_service import file_service
+from app.services.validation_service import ValidationError
 
 router = APIRouter(prefix="/files", tags=["files"])
 
@@ -32,3 +34,12 @@ def upload_file(
         kind=stored.kind,
         details=stored.details,
     )
+
+
+@router.get("/{file_id}/content")
+def upload_content(file_id: str) -> FileResponse:
+    """Return an uploaded image, for previews of photos the browser cannot open (HEIC)."""
+    stored = file_service.get_upload(file_id)
+    if stored.kind != "image":
+        raise ValidationError("File not found or expired.")
+    return FileResponse(stored.path, headers={"Cache-Control": "private, no-store"})

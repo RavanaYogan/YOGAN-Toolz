@@ -13,10 +13,15 @@ import logging
 from pathlib import Path
 
 from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 
 from app.services.validation_service import ValidationError
+from app.services.workspace_service import FILE_MODE
 
 logger = logging.getLogger(__name__)
+
+# Lets Pillow open the HEIC and HEIF photos iPhones save by default.
+register_heif_opener()
 
 FORMATS: dict[str, tuple[str, str]] = {
     "jpg": ("JPEG", ".jpg"),
@@ -59,6 +64,33 @@ def load(path: Path) -> Image.Image:
         # exif_transpose returns the same object when there is nothing to do,
         # which would be closed on leaving this block.
         return rotated.copy() if rotated is opened else rotated
+
+
+def is_heif(path: Path) -> bool:
+    """Return True when the file is an HEIC or HEIF image, False otherwise."""
+    try:
+        with Image.open(path) as opened:
+            return opened.format == "HEIF"
+    except Exception:  # noqa: BLE001 - any open failure means it is not HEIF
+        return False
+
+
+def heif_to_jpeg(path: Path) -> Path:
+    """Re-encode an HEIC or HEIF upload as an owner-only JPEG and return its path.
+
+    Orientation is applied first, and the original is deleted, so every image
+    tool downstream reads a format it already handles.
+    """
+    target = path.with_suffix(".jpg")
+    image = load(path)
+    try:
+        save(image, target, "JPEG", quality=95)
+    finally:
+        image.close()
+    target.chmod(FILE_MODE)
+    if target != path:
+        path.unlink()
+    return target
 
 
 def source_format(path: Path) -> str:

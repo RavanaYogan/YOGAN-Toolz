@@ -41,7 +41,7 @@ export function RadioRow<T extends string>({
             key={option.value}
             className={`group flex cursor-pointer items-start gap-3 rounded-2xl p-3.5 transition-all duration-300 ${
               active
-                ? "bg-accent/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(124_58_237/0.5),0_14px_30px_-20px_rgb(124_58_237/0.9)]"
+                ? "bg-accent/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(var(--accent-rgb)/0.5),0_14px_30px_-20px_rgb(var(--accent-rgb)/0.9)]"
                 : "bg-ink/[0.035] shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)] hover:bg-accent/[0.07]"
             }`}
           >
@@ -58,7 +58,7 @@ export function RadioRow<T extends string>({
               aria-hidden
               className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                 active
-                  ? "bg-gradient-to-br from-accent to-accent-2 shadow-[0_6px_14px_-6px_rgb(124_58_237/0.9)]"
+                  ? "bg-gradient-to-br from-accent to-accent-2 shadow-[0_6px_14px_-6px_rgb(var(--accent-rgb)/0.9)]"
                   : "bg-ink/10 shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.23)]"
               }`}
             >
@@ -99,11 +99,16 @@ export function TextInput({
   return (
     <input
       type={type}
+      // Phones: a number pad for numbers; links and other text are never auto-capitalised or corrected.
+      inputMode={type === "number" ? "numeric" : type === "url" ? "url" : undefined}
+      autoCapitalize="off"
+      autoCorrect="off"
+      spellCheck={false}
       value={value}
       aria-label={ariaLabel}
       placeholder={placeholder}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.17),inset_0_0_0_1px_rgb(var(--ink-rgb)/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(124_58_237/0.6),0_0_0_4px_rgb(124_58_237/0.12)]"
+      className="w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.17),inset_0_0_0_1px_rgb(var(--ink-rgb)/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(var(--accent-rgb)/0.6),0_0_0_4px_rgb(var(--accent-rgb)/0.12)]"
     />
   );
 }
@@ -179,7 +184,7 @@ export function Toggle({
         aria-hidden
         className={`relative h-6 w-11 shrink-0 rounded-full transition-all duration-300 ${
           checked
-            ? "bg-gradient-to-r from-accent to-accent-2 shadow-[0_8px_20px_-10px_rgb(124_58_237/0.9)]"
+            ? "bg-gradient-to-r from-accent to-accent-2 shadow-[0_8px_20px_-10px_rgb(var(--accent-rgb)/0.9)]"
             : "bg-ink/15 shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.19)]"
         }`}
       >

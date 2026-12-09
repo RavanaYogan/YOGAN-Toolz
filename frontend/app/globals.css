@@ -121,6 +121,17 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* iOS: no gray flash on every tap; buttons show their own pressed state. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS Safari zooms the whole page into any field under 16px when it is focused. Only WebKit on iOS knows -webkit-touch-callout. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
 
 ::selection {
@@ -180,16 +191,19 @@ body {
     box-shadow 0.15s ease;
 }
 
-.card-lift:hover,
-.glass-hover:hover {
-  background: var(--surface-hover);
-  transform: translateY(-2px) rotate(-0.25deg);
-  box-shadow: 4px 6px 0 -1px rgb(var(--accent-rgb) / 0.18);
-}
+/* Hover lifts only where there is a real pointer: on a phone a tap would leave the card stuck lifted. */
+@media (hover: hover) {
+  .card-lift:hover,
+  .glass-hover:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px) rotate(-0.25deg);
+    box-shadow: 4px 6px 0 -1px rgb(var(--accent-rgb) / 0.18);
+  }
 
-.card-lift:hover::before,
-.glass-hover:hover::before {
-  border-color: var(--line-strong);
+  .card-lift:hover::before,
+  .glass-hover:hover::before {
+    border-color: var(--line-strong);
+  }
 }
 
 .card-lift:active {
@@ -201,9 +215,14 @@ body {
   transition: transform 0.2s ease;
 }
 
-.card-lift:hover .tile,
 .card-lift:focus-visible .tile {
   transform: rotate(-4deg) scale(1.06);
+}
+
+@media (hover: hover) {
+  .card-lift:hover .tile {
+    transform: rotate(-4deg) scale(1.06);
+  }
 }
 
 /* Icon tiles: a hand-drawn box of paper with the icon drawn in pen. A tile may set --tile-ink and --tile-tint to recolour itself. */
@@ -256,10 +275,12 @@ body {
     opacity 0.15s ease;
 }
 
-.btn-liquid:hover:not(:disabled) {
-  background: var(--accent-strong);
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 5px 0 0 var(--accent-2);
+@media (hover: hover) {
+  .btn-liquid:hover:not(:disabled) {
+    background: var(--accent-strong);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 5px 0 0 var(--accent-2);
+  }
 }
 
 .btn-liquid:active:not(:disabled) {
@@ -281,9 +302,11 @@ body {
     box-shadow 0.15s ease;
 }
 
-.btn-ghost:hover {
-  background: rgb(var(--accent-rgb) / 0.08);
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+@media (hover: hover) {
+  .btn-ghost:hover {
+    background: rgb(var(--accent-rgb) / 0.08);
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
 }
 
 /* Handwritten accent text, for short labels and highlights only. */
