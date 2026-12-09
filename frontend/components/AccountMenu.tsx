@@ -32,7 +32,7 @@ export default function AccountMenu() {
     return (
       <Link
         href={`/login?next=${encodeURIComponent(pathname)}`}
-        className="btn-liquid ml-auto shrink-0 whitespace-nowrap px-3.5 py-2 text-sm font-semibold sm:px-4"
+        className="btn-liquid ml-auto shrink-0 whitespace-nowrap px-3.5 py-2 text-sm font-semibold max-[360px]:px-2.5 max-[360px]:text-[13px] sm:px-4"
       >
         Sign in
       </Link>

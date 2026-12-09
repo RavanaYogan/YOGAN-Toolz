@@ -70,7 +70,13 @@ function ToolCard({ tool }: { tool: Tool }) {
   );
 }
 
-/** Pill filter whose selection slides between options instead of blinking. */
+/**
+ * Pill filter whose selection slides between options instead of blinking.
+ *
+ * The options stay on one line. Where they do not fit (a phone), the row
+ * scrolls sideways inside the pill, with faded edges to show there is more,
+ * rather than wrapping into a second row the thumb cannot follow.
+ */
 function Segmented({
   options,
   value,
@@ -83,58 +89,101 @@ function Segmented({
   const trackRef = useRef<HTMLDivElement>(null);
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const [thumb, setThumb] = useState({ x: 0, width: 0, height: 0, ready: false });
+  const [fade, setFade] = useState({ start: false, end: false });
 
   const measure = useCallback(() => {
     const track = trackRef.current;
     const active = buttonsRef.current[options.indexOf(value)];
     if (!track || !active) return;
 
+    // The thumb lives inside the scrolling row, so its offset is measured
+    // against the row's content: add back however far the row is scrolled.
     const trackBox = track.getBoundingClientRect();
     const activeBox = active.getBoundingClientRect();
     setThumb({
-      x: activeBox.left - trackBox.left,
+      x: activeBox.left - trackBox.left + track.scrollLeft,
       width: activeBox.width,
       height: activeBox.height,
       ready: true,
     });
   }, [options, value]);
 
-  useLayoutEffect(measure, [measure]);
+  const updateFade = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const overflow = track.scrollWidth - track.clientWidth;
+    const start = overflow > 1 && track.scrollLeft > 1;
+    const end = overflow > 1 && track.scrollLeft < overflow - 1;
+    // Runs on every scroll frame: only re-render when an edge actually changes.
+    setFade((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+  }, []);
+
+  useLayoutEffect(() => {
+    measure();
+    updateFade();
+  }, [measure, updateFade]);
 
   useEffect(() => {
-    // The pills wrap on narrow viewports, so the thumb has to be re-measured.
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
+    const onResize = () => {
+      measure();
+      updateFade();
+    };
+    window.addEventListener("resize", onResize);
+    // Web fonts can land after the first measure and change every pill's width.
+    document.fonts?.ready.then(onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [measure, updateFade]);
+
+  // Bring the chosen pill into view, centred where the row allows.
+  useEffect(() => {
+    const track = trackRef.current;
+    const active = buttonsRef.current[options.indexOf(value)];
+    if (!track || !active || track.scrollWidth <= track.clientWidth) return;
+
+    const trackBox = track.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
+    const left =
+      activeBox.left - trackBox.left + track.scrollLeft - (track.clientWidth - activeBox.width) / 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  }, [options, value]);
 
   return (
-    <div ref={trackRef} className="glass segmented mx-auto w-fit max-w-full">
-      <span
-        aria-hidden
-        className="segmented-thumb"
-        style={{
-          transform: `translateX(${thumb.x}px)`,
-          width: thumb.width,
-          height: thumb.height,
-          opacity: thumb.ready ? 1 : 0,
-        }}
-      />
-      {options.map((option, index) => (
-        <button
-          key={option}
-          ref={(node) => {
-            buttonsRef.current[index] = node;
+    <div className="glass segmented mx-auto w-fit max-w-full">
+      <div
+        ref={trackRef}
+        className="segmented-track"
+        data-fade-start={fade.start || undefined}
+        data-fade-end={fade.end || undefined}
+        onScroll={updateFade}
+      >
+        <span
+          aria-hidden
+          className="segmented-thumb"
+          style={{
+            transform: `translateX(${thumb.x}px)`,
+            width: thumb.width,
+            height: thumb.height,
+            opacity: thumb.ready ? 1 : 0,
           }}
-          type="button"
-          aria-pressed={value === option}
-          onClick={() => onChange(option)}
-          className={`relative z-10 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${
-            value === option ? "text-foreground" : "text-muted hover:text-foreground"
-          }`}
-        >
-          {option}
-        </button>
-      ))}
+        />
+        {options.map((option, index) => (
+          <button
+            key={option}
+            ref={(node) => {
+              buttonsRef.current[index] = node;
+            }}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onChange(option)}
+            className={`relative z-10 shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${
+              value === option ? "text-foreground" : "text-muted hover:text-foreground"
+            }`}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
