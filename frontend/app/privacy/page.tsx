@@ -61,7 +61,7 @@ export default function PrivacyPage() {
         <li>Supabase: accounts and sign-in.</li>
         <li>
           Tailscale: carries the encrypted connection to the server that processes your
-          files, which Dokumentz runs itself.
+          files, which YOGAN-Toolz runs itself.
         </li>
         <li>Vercel: hosting of this website.</li>
         <li>Google and GitHub: only if you choose to sign in with them.</li>

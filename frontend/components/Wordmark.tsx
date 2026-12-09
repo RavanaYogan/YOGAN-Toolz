@@ -8,17 +8,21 @@ const SIZES = {
     mark: "h-6 w-6 min-[360px]:h-7 min-[360px]:w-7 sm:h-9 sm:w-9",
     text: "text-[1.1rem] min-[360px]:text-[1.3rem] sm:text-[1.9rem]",
   },
-  hero: { gap: "gap-3 sm:gap-4", mark: "h-14 w-14 sm:h-20 sm:w-20", text: "text-5xl sm:text-7xl" },
+  hero: {
+    gap: "gap-3 sm:gap-4",
+    mark: "h-14 w-14 sm:h-20 sm:w-20",
+    text: "text-[2.15rem] min-[400px]:text-5xl sm:text-7xl",
+  },
 };
 
-/** The Dokumentz logo: the mark beside the name, set in the brand face. */
+/** The YOGAN-Toolz logo: the mark beside the name, set in the brand face. */
 export default function Wordmark({ size }: { size: keyof typeof SIZES }) {
   const style = SIZES[size];
   return (
     <span className={`inline-flex items-center ${style.gap}`}>
       <BrandMark className={`${style.mark} shrink-0 drop-shadow-sm`} />
       <span
-        className={`${brandFont.className} ${style.text} brand-wordmark leading-none`}
+        className={`${brandFont.className} ${style.text} brand-wordmark whitespace-nowrap leading-none`}
       >
         {SITE_NAME}
       </span>
