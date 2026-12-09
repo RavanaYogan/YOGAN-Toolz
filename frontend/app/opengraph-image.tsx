@@ -24,15 +24,15 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: 80,
-          background: "linear-gradient(135deg, #ffffff 0%, #f5f3ff 55%, #e0f2fe 100%)",
-          color: "#1e1b4b",
+          background: "linear-gradient(135deg, #ffffff 0%, #f4f4f5 55%, #fde8e8 100%)",
+          color: "#1c1c1f",
         }}
       >
         <img src={logoSrc} alt="" width={546} height={88} />
         <div style={{ marginTop: 24, fontSize: 76, fontWeight: 700, lineHeight: 1.05 }}>
           Free PDF tools online
         </div>
-        <div style={{ marginTop: 28, fontSize: 36, color: "#4c4874" }}>
+        <div style={{ marginTop: 28, fontSize: 36, color: "#52525b" }}>
           Compress, merge, split, edit and convert PDFs. Plus image and video tools.
         </div>
         <div style={{ marginTop: 44, display: "flex", gap: 18, fontSize: 26 }}>
@@ -42,10 +42,10 @@ export default async function OpengraphImage() {
               style={{
                 padding: "10px 22px",
                 borderRadius: 999,
-                border: "2px solid #7c3aed",
-                color: "#6d28d9",
+                border: "2px solid #c62828",
+                color: "#8e1b1f",
                 background: "#ffffff",
-                boxShadow: "4px 5px 0 #7dd3fc",
+                boxShadow: "4px 5px 0 #7f1d1d",
               }}
             >
               {label}

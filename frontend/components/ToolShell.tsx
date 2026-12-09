@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
 import AuthGate from "@/components/AuthGate";
-import { TOOLS, tileStyle } from "@/lib/tools";
+import { TOOLS } from "@/lib/tools";
 
 type Props = {
   title: string;
@@ -29,7 +29,7 @@ export default function ToolShell({ title, description, slug, children }: Props)
 
       <div className="rise mt-7 flex items-start gap-4">
         {Icon && tool && (
-          <span className="tile h-16 w-16 shrink-0" style={tileStyle(tool.category)}>
+          <span className="tile h-16 w-16 shrink-0">
             <Icon size={54} aria-hidden />
           </span>
         )}

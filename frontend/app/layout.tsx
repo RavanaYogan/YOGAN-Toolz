@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import Header from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
-import { HOSTED, RETENTION_MINUTES, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DOWNLOADS_ENABLED, HOSTED, RETENTION_MINUTES, SITE_NAME, SITE_URL } from "@/lib/site";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { TOOLS } from "@/lib/tools";
 
@@ -70,8 +70,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#7c3aed" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0c1b" },
+    { media: "(prefers-color-scheme: light)", color: "#c62828" },
+    { media: "(prefers-color-scheme: dark)", color: "#161618" },
   ],
 };
 
@@ -118,7 +118,7 @@ export default function RootLayout({
           ) : (
             <p>
               Your files never leave this machine. No accounts, no telemetry. Only
-              the YouTube, Pinterest and Instagram downloaders reach the internet.
+              the social downloaders reach the internet.
             </p>
           )}
           <nav className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
@@ -126,6 +126,7 @@ export default function RootLayout({
             <Link href="/images" className="hover:text-foreground">Image tools</Link>
             <Link href="/videos" className="hover:text-foreground">Video tools</Link>
             <Link href="/audio" className="hover:text-foreground">Audio tools</Link>
+            {DOWNLOADS_ENABLED && <Link href="/social" className="hover:text-foreground">Social tools</Link>}
             {HOSTED && <Link href="/privacy" className="hover:text-foreground">Privacy</Link>}
             {HOSTED && <Link href="/terms" className="hover:text-foreground">Terms</Link>}
             <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="hover:text-foreground">

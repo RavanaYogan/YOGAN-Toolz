@@ -193,14 +193,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
 
           {!info && !looking && (
             <div className="glass flex flex-col items-center gap-3 p-10 text-center">
-              <span
-                className="tile h-14 w-14"
-                style={{
-                  ["--tile-tint" as string]: "#fce7f3",
-                  ["--tile-ink" as string]: "#be185d",
-                  ["--tile-glow" as string]: "#f9a8d4",
-                }}
-              >
+              <span className="tile h-14 w-14">
                 <CloudDownload size={26} strokeWidth={1.9} aria-hidden />
               </span>
               <p className="text-sm text-muted">

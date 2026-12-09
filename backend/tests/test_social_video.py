@@ -1,6 +1,6 @@
 """Pinterest and Instagram Reels download tests.
 
-Hermetic like the YouTube suite: yt-dlp is replaced with a fake, and the pin.it
+Hermetic: yt-dlp is replaced with a fake, and the pin.it
 redirect is stubbed, so nothing here touches the network.
 """
 
@@ -75,7 +75,7 @@ def fake_ydl(monkeypatch):
     FakeYDL.last_options = {}
     FakeYDL.on_download = None
     monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
-    monkeypatch.setattr(social_video_service.youtube_service, "_fetch_thumbnail", lambda url: None)
+    monkeypatch.setattr(social_video_service, "_fetch_thumbnail", lambda url: None)
     return FakeYDL
 
 

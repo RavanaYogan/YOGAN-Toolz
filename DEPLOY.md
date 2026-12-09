@@ -62,7 +62,7 @@ the PC is on and online.
    ```
    YOGAN_AUTH_REQUIRED=true
    YOGAN_SUPABASE_URL=https://<project-ref>.supabase.co
-   YOGAN_ENABLE_YOUTUBE=false
+   YOGAN_ENABLE_DOWNLOADS=false
    YOGAN_MAX_UNCHECKED_UPLOAD_BYTES=104857600
    YOGAN_CORS_ORIGINS=["https://<site>"]
    YOGAN_ALLOWED_EMAILS=["you@example.com"]
@@ -109,7 +109,7 @@ workflow `.github/workflows/deploy-api.yml` still deploys there when the variabl
    | Type | Name | Value |
    |---|---|---|
    | Variable | `YOGAN_AUTH_REQUIRED` | `true` |
-   | Variable | `YOGAN_ENABLE_YOUTUBE` | `false` |
+   | Variable | `YOGAN_ENABLE_DOWNLOADS` | `false` |
    | Variable | `YOGAN_MAX_UNCHECKED_UPLOAD_BYTES` | `104857600` |
    | Variable | `YOGAN_CORS_ORIGINS` | `["https://<site>"]` |
    | Variable | `YOGAN_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
@@ -140,7 +140,7 @@ With this path `<api>` is `https://<hf-user>-<space>.hf.space`.
    | `NEXT_PUBLIC_SITE_URL` | `https://<site>` |
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key |
-   | `NEXT_PUBLIC_ENABLE_YOUTUBE` | `false` |
+   | `NEXT_PUBLIC_ENABLE_DOWNLOADS` | `false` |
 
 4. Deploy. If the final domain differs from what you used above, update the Supabase
    URL configuration, `YOGAN_CORS_ORIGINS` on the API (then restart it) and
@@ -186,7 +186,7 @@ needs Vercel Pro, because Hobby is for non-commercial use only.
 - [ ] Compress a PDF, preview and download the result.
 - [ ] Sign in as a second user in a private window: the first user's download link
       does not work there after it expires, and the API refuses their file ids.
-- [ ] `/youtube-download` returns 404.
+- [ ] `/social` and `/pinterest-download` return 404 (downloads are off).
 - [ ] `https://<site>/sitemap.xml` and `/robots.txt` load.
 
 ## 5. SEO launch checklist

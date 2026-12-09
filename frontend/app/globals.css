@@ -3,57 +3,74 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Light and hand-drawn. White paper, violet and sky-blue ink. Panels keep a
-  clean outline (a wobble filter breaks up long edges); icon tiles get the
-  hand-inked look through the #sketchy filters in the root layout.
+  Light and hand-drawn. Light gray desk, white paper, red ink. Icons are drawn
+  in dark red pen on white; at night the pen turns white on dark gray paper and
+  the red ink stays. Icon tiles get the hand-inked look through the #sketchy
+  filters in the root layout.
 */
 
 :root {
-  --void: #fbfaff;
+  --void: #ededee;
   --surface: #ffffff;
-  --surface-hover: #faf7ff;
-  --line: rgb(30 27 75 / 0.22);
-  --line-strong: rgb(124 58 237 / 0.45);
+  --surface-hover: #fafafa;
+  --line: rgb(28 28 31 / 0.16);
+  --line-strong: rgb(185 28 28 / 0.5);
 
-  --ink: #1e1b4b;
+  --ink: #1c1c1f;
   /* The ink as bare channels, for translucent borders and shadows: rgb(var(--ink-rgb) / 0.12). */
-  --ink-rgb: 30 27 75;
-  --ink-muted: rgb(30 27 75 / 0.66);
-  --ink-faint: rgb(30 27 75 / 0.46);
-  --panel-shadow: 0 10px 30px -22px rgb(76 29 149 / 0.35);
-  --glow-violet: rgb(124 58 237 / 0.07);
-  --glow-sky: rgb(14 165 233 / 0.08);
+  --ink-rgb: 28 28 31;
+  --ink-muted: rgb(28 28 31 / 0.68);
+  --ink-faint: rgb(28 28 31 / 0.48);
+  --panel-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.28);
+  --glow-violet: rgb(200 30 30 / 0.06);
+  --glow-sky: rgb(255 255 255 / 0.7);
 
-  --accent: #7c3aed;
-  --accent-strong: #6d28d9;
-  --accent-2: #0ea5e9;
-  --accent-3: #38bdf8;
+  --accent: #c62828;
+  --accent-strong: #a31f1f;
+  /* The accent as bare channels, for tints and offset shadows. */
+  --accent-rgb: 198 40 40;
+  --accent-2: #7f1d1d;
+  --accent-3: #e35d5d;
+
+  /* Pen drawings: the line, the paper inside it, the ink badge and the mark drawn on the badge. */
+  --pen: #8e1b1f;
+  --pen-soft: rgb(198 40 40 / 0.4);
+  --paper: #ffffff;
+  --badge: #8e1b1f;
+  --badge-mark: #ffffff;
 
   --radius-pane: 18px;
   /* Uneven corners read as a hand-drawn box. */
   --radius-sketch: 22% 34% 26% 38% / 36% 24% 38% 22%;
 }
 
-/* Dark: night paper, the same violet and sky inks, lifted for contrast. */
+/* Dark: dark gray paper, white pen, the same red ink lifted for contrast. */
 .dark {
-  --void: #0e0c1b;
-  --surface: #17142c;
-  --surface-hover: #1e1a39;
-  --line: rgb(226 222 255 / 0.16);
-  --line-strong: rgb(167 139 250 / 0.6);
+  --void: #161618;
+  --surface: #212124;
+  --surface-hover: #29292d;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(239 83 80 / 0.6);
 
-  --ink: #ece9ff;
-  --ink-rgb: 236 233 255;
-  --ink-muted: rgb(236 233 255 / 0.72);
-  --ink-faint: rgb(236 233 255 / 0.5);
+  --ink: #f2f2f3;
+  --ink-rgb: 242 242 243;
+  --ink-muted: rgb(242 242 243 / 0.72);
+  --ink-faint: rgb(242 242 243 / 0.5);
   --panel-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.9);
-  --glow-violet: rgb(139 92 246 / 0.16);
-  --glow-sky: rgb(56 189 248 / 0.1);
+  --glow-violet: rgb(229 72 77 / 0.12);
+  --glow-sky: rgb(255 255 255 / 0.03);
 
-  --accent: #8b5cf6;
-  --accent-strong: #7c3aed;
-  --accent-2: #38bdf8;
-  --accent-3: #7dd3fc;
+  --accent: #e5484d;
+  --accent-strong: #cc3a3f;
+  --accent-rgb: 229 72 77;
+  --accent-2: #ff8f8f;
+  --accent-3: #ffb3b3;
+
+  --pen: #f4f4f5;
+  --pen-soft: rgb(229 72 77 / 0.55);
+  --paper: #2b2b2f;
+  --badge: #e5484d;
+  --badge-mark: #ffffff;
 }
 
 @theme inline {
@@ -107,7 +124,7 @@ body {
 }
 
 ::selection {
-  background: rgb(139 92 246 / 0.28);
+  background: rgb(var(--accent-rgb) / 0.25);
   color: var(--ink);
 }
 
@@ -125,7 +142,7 @@ body {
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(124 58 237 / 0.4);
+  background: rgb(var(--accent-rgb) / 0.45);
   background-clip: content-box;
 }
 
@@ -167,7 +184,7 @@ body {
 .glass-hover:hover {
   background: var(--surface-hover);
   transform: translateY(-2px) rotate(-0.25deg);
-  box-shadow: 4px 6px 0 -1px rgb(14 165 233 / 0.18);
+  box-shadow: 4px 6px 0 -1px rgb(var(--accent-rgb) / 0.18);
 }
 
 .card-lift:hover::before,
@@ -189,16 +206,16 @@ body {
   transform: rotate(-4deg) scale(1.06);
 }
 
-/* Icon tiles: a pastel, hand-drawn box with the icon inked over a colour offset. */
+/* Icon tiles: a hand-drawn box of paper with the icon drawn in pen. A tile may set --tile-ink and --tile-tint to recolour itself. */
 .tile {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sketch);
-  border: 1.8px solid var(--tile-ink, var(--accent));
-  background: var(--tile-tint, rgb(124 58 237 / 0.08));
-  color: var(--tile-ink, var(--accent));
+  border: 1.8px solid var(--tile-ink, var(--badge));
+  background: var(--tile-tint, var(--paper));
+  color: var(--tile-ink, var(--pen));
 }
 
 /* A second, slightly turned pencil line, as when a box is sketched twice. */
@@ -206,7 +223,7 @@ body {
   content: "";
   position: absolute;
   inset: -3px -2px -2px -3px;
-  border: 1.4px solid var(--tile-glow, rgb(14 165 233 / 0.5));
+  border: 1.4px solid var(--tile-glow, var(--pen-soft));
   border-radius: 34% 22% 38% 26% / 24% 36% 22% 38%;
   transform: rotate(-4deg);
   filter: url(#sketchy);
@@ -219,23 +236,19 @@ body {
   filter: url(#sketchy-fine);
 }
 
-/* Pastel tints glare on night paper: derive a deep tint and a light ink from the same hue. */
-.dark .tile {
-  --tile-ink-night: color-mix(in srgb, var(--tile-ink, var(--accent)) 45%, white);
+/* A recoloured tile glares on night paper: derive a deep tint and a light ink from its hue. */
+.dark .tile[style*="--tile-ink"] {
+  --tile-ink-night: color-mix(in srgb, var(--tile-ink) 45%, white);
   border-color: var(--tile-ink-night);
-  background: color-mix(in srgb, var(--tile-ink, var(--accent)) 26%, var(--surface));
+  background: color-mix(in srgb, var(--tile-ink) 26%, var(--surface));
   color: var(--tile-ink-night);
-}
-
-.dark .tile::after {
-  border-color: color-mix(in srgb, var(--tile-glow, var(--accent-2)) 55%, transparent);
 }
 
 .btn-liquid {
   border-radius: 12px;
   background: var(--accent);
   color: #fff;
-  box-shadow: 3px 4px 0 0 rgb(14 165 233 / 0.55);
+  box-shadow: 3px 4px 0 0 var(--accent-2);
   transition:
     background-color 0.15s ease,
     transform 0.15s ease,
@@ -246,12 +259,12 @@ body {
 .btn-liquid:hover:not(:disabled) {
   background: var(--accent-strong);
   transform: translate(-1px, -1px);
-  box-shadow: 4px 5px 0 0 rgb(14 165 233 / 0.7);
+  box-shadow: 4px 5px 0 0 var(--accent-2);
 }
 
 .btn-liquid:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 0 rgb(14 165 233 / 0.6);
+  box-shadow: 1px 1px 0 0 var(--accent-2);
 }
 
 .btn-liquid:disabled {
@@ -269,7 +282,7 @@ body {
 }
 
 .btn-ghost:hover {
-  background: rgb(139 92 246 / 0.1);
+  background: rgb(var(--accent-rgb) / 0.08);
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
@@ -293,7 +306,7 @@ body {
   right: -2%;
   bottom: -0.12em;
   height: 0.38em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 14 C 40 4, 80 18, 120 8 S 180 6, 197 11' fill='none' stroke='%230ea5e9' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M3 14 C 40 4, 80 18, 120 8 S 180 6, 197 11' fill='none' stroke='%23c62828' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
   z-index: -1;
 }
@@ -315,7 +328,7 @@ body {
   top: 5px;
   left: 0;
   border-radius: 999px;
-  background: rgb(124 58 237 / 0.12);
+  background: rgb(var(--accent-rgb) / 0.12);
   transition:
     transform 0.2s ease,
     width 0.2s ease,
@@ -360,12 +373,12 @@ body {
   font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
   letter-spacing: -0.025em;
   padding-bottom: 0.08em;
-  background: linear-gradient(100deg, #1e1b4b 0%, #4338ca 45%, #7c3aed 100%);
+  background: linear-gradient(100deg, #1c1c1f 0%, #7f1d1d 45%, #c62828 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .dark .brand-wordmark {
-  background-image: linear-gradient(100deg, #e0e7ff 0%, #c4b5fd 50%, #a78bfa 100%);
+  background-image: linear-gradient(100deg, #f4f4f5 0%, #ffb3b3 50%, #e5484d 100%);
 }

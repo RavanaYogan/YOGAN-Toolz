@@ -50,8 +50,8 @@ These are the project's [non-negotiables](RUNBOOK.md#9-non-negotiables):
 
 - **Output is always validated.** Subclass `PDFProcessor`, implement `_run` only,
   never bypass `process`.
-- **Files never leave the machine.** No new outbound network calls. YouTube download
-  is the single, documented exception.
+- **Files never leave the machine.** No new outbound network calls. The Pinterest and
+  Instagram downloaders are the only, documented exceptions.
 - **Secrets stay secret.** Never log, store or echo passwords. Log filenames through
   `file_label()`, never raw.
 - **No `print()`.** Use `logging.getLogger(__name__)` with `extra={...}`, avoiding the

@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings
 
 
@@ -33,9 +34,13 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str | None = None
     #: Requests per user per minute in hosted mode. Downloads do not count.
     rate_limit_per_minute: int = 60
-    #: The YouTube, Pinterest and Instagram Reels downloaders are the only
-    #: networked tools. Hosted deployments turn all three off with this flag.
-    enable_youtube: bool = True
+    #: The Pinterest and Instagram downloaders are the only networked tools.
+    #: One flag turns them all off. YOGAN_ENABLE_YOUTUBE is still read so
+    #: existing deployments keep their setting.
+    enable_downloads: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("YOGAN_ENABLE_DOWNLOADS", "YOGAN_ENABLE_YOUTUBE"),
+    )
     #: Cap for kind=any uploads (Folder to ZIP). None keeps them unlimited,
     #: which only makes sense on your own machine.
     max_unchecked_upload_bytes: int | None = None

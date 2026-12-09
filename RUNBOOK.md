@@ -26,7 +26,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh     # or: pipx install uv
 repair, compress and PDF to JPG all work on a bare machine.
 
 **Do not install a system ffmpeg.** Every video tool, and the muxing step of
-YouTube download, uses the static binary inside the `imageio-ffmpeg` wheel,
+the Pinterest and Instagram downloaders, uses the static binary inside the `imageio-ffmpeg` wheel,
 which is what the tests run against. A system copy is ignored.
 
 **Do not install a system OpenCV either.** The five OpenCV-backed image tools
@@ -50,10 +50,10 @@ Backend (`backend/pyproject.toml`, pinned by `backend/uv.lock`):
 | `pypdfium2` | rendering: PDF to JPG (Google PDFium, Apache-2.0 / BSD-3-Clause) |
 | `reportlab` | draws the overlays for Add page numbers and Add watermark |
 | `Pillow` | image encode/decode, JPG to PDF, PDF to JPG encoding, Compress PDF JPEG re-encoding, GIF output checks |
-| `imageio-ffmpeg` | the eleven video tools and the YouTube mux; bundles a static ffmpeg 7.x |
+| `imageio-ffmpeg` | the video and audio tools and the social downloader mux; bundles a static ffmpeg 7.x |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening; bundles its own libs, no system package |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service`. Arrives with opencv anyway; declared because the code imports it directly |
-| `yt-dlp` | YouTube download, the one networked tool (section 13) |
+| `yt-dlp` | Pinterest and Instagram download, the only networked tools (section 13) |
 | `pytest`, `httpx` | dev group: test runner and the API test client |
 
 Everything else in `uv.lock` is transitive - `pydantic`, `starlette` and friends
@@ -110,7 +110,7 @@ document processing — is fully offline.
 ### Verify the install before trusting it
 
 ```bash
-cd backend  && uv run pytest -q                 # expect: 413 passed, 1 skipped
+cd backend  && uv run pytest -q                 # expect: 482 passed
 cd ../frontend && npx tsc --noEmit && npm run build
 curl -s localhost:8000/health                   # expect: {"status":"ok"}
 ```
@@ -184,7 +184,7 @@ Abandoned files still expire on schedule.
 ## 5. Tests
 
 ```bash
-cd backend  && uv run pytest                 # 413 processor + API tests pass, 1 skipped (networked YouTube test)
+cd backend  && uv run pytest                 # 482 processor + API tests pass
 cd frontend && npm run lint && npx tsc --noEmit
 cd frontend && npm run build                 # catches build-only failures
 ```
@@ -260,8 +260,8 @@ you know what landed on the box.
 | `Pillow` | image encode/decode; JPG to PDF, PDF to JPG encoding, Compress PDF re-encoding and the Pillow-backed image tools |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service` |
-| `imageio-ffmpeg` | all eleven video tools, plus the YouTube mux. Ships a static ffmpeg 7.x |
-| `yt-dlp` | YouTube download (section 13) |
+| `imageio-ffmpeg` | the video and audio tools, plus the social downloader mux. Ships a static ffmpeg 7.x |
+| `yt-dlp` | Pinterest and Instagram download (section 13) |
 | `pytest`, `httpx` | dev group, installed by default: the test suite and its API client |
 
 Frontend, installed by `npm ci` from `package-lock.json`:
@@ -321,7 +321,7 @@ cd backend && uv sync                       # builds .venv, installs the 7.2 lis
 cd ../frontend && npm ci                    # installs exactly what the lockfile pins
 cd ..
 
-cd backend && uv run pytest -q               # expect: 413 passed, 1 skipped
+cd backend && uv run pytest -q               # expect: 482 passed
 cd ../frontend && npx tsc --noEmit && npm run build
 cd .. && ./scripts/start.sh                  # http://localhost:3000
 ```
@@ -333,9 +333,9 @@ packages, and the first Next build fetching the Geist fonts through
 `next/font/google`. An air-gapped box fails on that third one — copy a warm
 `frontend/.next/cache` across, or swap the font import for a local file.
 
-After install, the only tool that makes an outbound call is YouTube download,
-which contacts YouTube while it runs. Every other tool processes files entirely
-offline — see section 13.
+After install, the only tools that make outbound calls are the Pinterest and
+Instagram downloaders, which contact those platforms while they run. Every
+other tool processes files entirely offline - see section 13.
 
 ## 8. Adding a tool
 
@@ -351,8 +351,9 @@ do not leave several half-built.
 4. API tests.
 5. Page at `frontend/app/<slug>/page.tsx`.
 6. Entry in `frontend/lib/tools.ts` with `available: true` and the `domain` that
-   decides which hub it appears under (`pdf`, `image` or `video`) — the domain is
-   the file you bring the tool, not the file it returns.
+   decides which hub it appears under (`pdf`, `image`, `video`, `audio`, `files`
+   or `social`) - the domain is the file you bring the tool, not the file it
+   returns.
 7. Run the full workflow in a browser and open the output file.
 
 ### Library choice per tool
@@ -455,7 +456,7 @@ the formatter scrubs any key named password/secret/token as a backstop.
 
 ## 12. Current status
 
-39 tools, all working end-to-end. The catalog is closed: every card does
+50 tools, all working end-to-end. The catalog is closed: every card does
 something. Office conversions, Scan to PDF, and the LLM tools (AI Summarizer,
 Translate) were removed — the last two because they would have sent documents to
 a third-party API. OCR PDF and PDF to PDF/A were removed later, along with the
@@ -501,7 +502,6 @@ AGPL dependencies and system packages they relied on; their old URLs redirect to
 | Auto enhance | CLAHE + autocontrast measurably widens a flat image's tonal range |
 | Denoise image | non-local means measurably lowers pixel-to-pixel roughness |
 | Compare images | 400x300 beside 200x600 -> 500x300 (right scaled to 100x300, no gap); labels sit top-left on the left image and top-right on the right, size unchanged |
-| YouTube download | 720p request -> 1280x720 with audio; 1080p -> 1920x1080 with audio; a downgraded stream is deleted, not returned |
 
 Confidentiality is tested, not asserted: `tests/test_security_hardening.py`
 asserts documents are `0600`, filenames are redacted, every operation emits an
@@ -510,77 +510,60 @@ audit event, and no password reaches a log or a response.
 Nothing is pending. If you want another tool, add the vertical per section 8 and
 flip `available` last.
 
-## 13. YouTube download: the one networked tool
+## 13. Pinterest and Instagram downloaders: the networked tools
 
-Every other tool in this repo works on a file you already have. This one
-fetches, which makes it the single exception to the offline guarantee and worth
-understanding before you run or ship it.
+Every other tool in this repo works on a file you already have. Pinterest
+download, Instagram Reels download and Instagram Post download, grouped in the
+Social hub at `/social`, fetch instead, which makes them the only exceptions to
+the offline guarantee and worth understanding before you run or ship them.
 
-### What it does and does not send
+### What they do and do not send
 
-It **retrieves** from YouTube. It uploads nothing: no document, no filename, no
-identifier of yours. The outbound traffic is the metadata lookup, the preview
-thumbnail, and the media streams themselves. Your IP address is visible to
-Google, as it would be visiting the site in a browser.
+They **retrieve** from Pinterest and Instagram. They upload nothing: no
+document, no filename, no identifier of yours. The outbound traffic is the
+metadata lookup, the preview thumbnail, and the media itself. Your IP address is
+visible to the platform, as it would be visiting the site in a browser.
 
 The preview image is fetched **server-side** and inlined into the API response
-as a data URI, so the browser never makes its own request to `ytimg.com`. That
-is deliberate: it keeps the one network call in a place that is logged.
+as a data URI, so the browser never makes its own request to the platform. That
+is deliberate: it keeps the network calls in a place that is logged.
 
 ### Why the URL is restricted
 
-The endpoint takes a URL from the browser and fetches it, which is a
-server-side request forgery hole if left open — a caller could point it at
+The endpoints take a URL from the browser and fetch it, which is a server-side
+request forgery hole if left open - a caller could point it at
 `169.254.169.254` or an internal host and read the response through the error
-path. `youtube_service.validate_url` therefore checks the **parsed host**
-against an allowlist, so neither `youtube.com.evil.test` nor a raw IP gets
-through. `tests/test_youtube.py` asserts this against a list of hostile URLs.
-Do not relax it into a substring check.
-
-### Why quality needs two guarantees
-
-Above 360p YouTube serves video and audio as **separate streams**; every
-high-resolution format reports `acodec: none`. A downloader that grabs one
-stream returns 360p no matter what was requested. So:
-
-1. The format selector pins an **exact** height (`height=1080`, never
-   `height<=1080`), so yt-dlp fails rather than substituting a lower stream,
-   and pairs it with `+bestaudio` for muxing by the bundled ffmpeg.
-2. The result is re-opened and its **real** height compared with the request.
-   A mismatch beyond `HEIGHT_TOLERANCE` (8px, for anamorphic sources) deletes
-   the file and raises. A format label is a claim; this application does not
-   report success on claims.
-
-Only heights the probe found are offered in the UI, so the list never contains
-a quality the download would then fail to produce.
+path. `social_video_service.validate_url` therefore checks the **parsed host**
+against a per-platform allowlist, so neither `pinterest.com.evil.test` nor a raw
+IP gets through, and yt-dlp runs with only that platform's extractor allowed.
+`pin.it` share links are followed one redirect at a time, and every hop must
+land back on a Pinterest host. `tests/test_social_video.py` asserts this against
+a list of hostile URLs. Do not relax it into a substring check.
 
 ### Limits
 
 | Guard | Value | Why |
 |---|---|---|
-| `MAX_DOWNLOAD_BYTES` | 8 GB | an 8K feature film would fill the workspace |
-| `NETWORK_TIMEOUT_SECONDS` | 30 | per-socket read timeout, so a stalled connection aborts. There is no cap on total elapsed time: a legitimate 8 GB fetch on a slow link is not a fault |
+| `MAX_DOWNLOAD_BYTES` | 8 GB | a long video would fill the workspace |
+| `NETWORK_TIMEOUT_SECONDS` | 30 | per-socket read timeout, so a stalled connection aborts. There is no cap on total elapsed time |
 | `MAX_THUMBNAIL_BYTES` | 4 MB | past this it is not a thumbnail |
-| Live streams | refused | they have no end to download to |
+| Login, cookies | none | only public posts work; Instagram Stories always need a session, so they are not supported |
 
-### Testing it
+### Turning them off
 
-The default suite is hermetic: yt-dlp is replaced with fakes, so
-`uv run pytest` makes no network call. The one test that really downloads is
-gated:
+One flag turns off all three: `YOGAN_ENABLE_DOWNLOADS=false` on the API and
+`NEXT_PUBLIC_ENABLE_DOWNLOADS=false` on the frontend. The old
+`YOGAN_ENABLE_YOUTUBE` / `NEXT_PUBLIC_ENABLE_YOUTUBE` names are still read as a
+fallback, so existing deployments keep their setting.
 
-```bash
-YOGAN_TEST_YOUTUBE=1 uv run pytest tests/test_youtube.py -m integration
-```
+### Testing them
 
-Expect it to be flaky in a way that is not your fault: YouTube rate-limits and
-occasionally requires sign-in from datacenter addresses. A failure there is not
-evidence the code broke.
+The suite is hermetic: yt-dlp is replaced with fakes, so `uv run pytest` makes
+no network call.
 
 ### Legal position, stated plainly
 
-Downloading videos is contrary to YouTube's Terms of Service, and
-redistributing someone else's work infringes copyright. The tool is
-appropriate for your own uploads, Creative Commons material, and public-domain
-work. The UI says so above the input rather than burying it. Whether to use it
-is the operator's decision, not this document's.
+Redistributing someone else's work infringes copyright. The tools are
+appropriate for your own posts and content you have permission to keep. The UI
+says so rather than burying it. Whether to use them is the operator's decision,
+not this document's.

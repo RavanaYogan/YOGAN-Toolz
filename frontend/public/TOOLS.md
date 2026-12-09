@@ -1,11 +1,13 @@
 # YOGAN-Toolz: the complete tool reference
 
-39 tools across three hubs: **PDF**, **Images**, **Videos**. No cloud, no API
+50 tools across six hubs: **PDF**, **Images**, **Videos**, **Audio**, **Files**,
+**Social**. No cloud, no API
 keys, no telemetry, no account — the files you process never leave the computer
 they were opened on.
 
-One tool reaches the internet by definition: **YouTube download** fetches from
-YouTube. It sends nothing of yours. Every other tool makes no network call at
+Three tools reach the internet by definition: **Pinterest download**,
+**Instagram Reels download** and **Instagram Post download** fetch from those
+platforms. They send nothing of yours. Every other tool makes no network call at
 all.
 
 A tool lives on the hub for the file you *bring* it, not the file it returns:
@@ -19,7 +21,7 @@ Served at `/TOOLS.md` while the app is running.
 ## How every tool behaves
 
 These hold across the whole catalog, so they are stated once rather than
-repeated in all 39 entries.
+repeated in every entry.
 
 - **The output is always verified.** Every result is reopened and checked
   before you are told it worked — a PDF must parse, an image must decode, a
@@ -88,7 +90,7 @@ repeated in all 39 entries.
 
 ---
 
-## Image tools (10)
+## Image tools (11)
 
 All ten show a **before-and-after** view of the result, and let you **zoom**
 into the output — mouse wheel, drag to pan, or the ± buttons, up to 8x. The
@@ -114,7 +116,7 @@ is applied on load, so a photo tagged sideways is processed upright.
 
 ---
 
-## Video tools (11)
+## Video tools (10)
 
 Uploads accept **MP4, MOV, WEBM, MKV, AVI** and anything else ffmpeg reads, up
 to 100 MB. The upload is validated by actually decoding it, so a mislabelled or
@@ -134,7 +136,6 @@ bound each tool's controls.
 | **Crop video** | Cuts the frame down to a region. Dimensions are rounded to even numbers, which H.264 requires. | X, Y, width, height |
 | **Reverse video** | Plays a clip end to front, audio included. Capped at 20 seconds because reversing needs every frame held in memory at once — trim a longer clip first. | — |
 | **Speed control** | Speeds up or slows down. Audio pitch is preserved: changes beyond a factor of two are built by chaining smaller steps, since the tempo filter only accepts 0.5x–2.0x at a time. | Factor 0.25x–4x |
-| **YouTube download** | Paste a link, see the video's preview and the qualities it really has, and get **exactly** the one you pick. Above 360p YouTube serves video and audio as separate streams, so both are fetched and muxed — the reason naive downloaders quietly return 360p. The finished file is re-opened and its height checked against your request; a mismatch is deleted rather than handed over. **Contacts YouTube — the only tool here that uses the network.** Downloading is against YouTube's Terms of Service and redistributing others' work infringes copyright, so use it for your own uploads or material licensed to allow it. | 8K / 4K / 1440p / 1080p / 720p / 480p / 360p, limited to what the video offers. YouTube links only; 8 GB cap; live streams refused |
 
 ## Files
 
@@ -142,6 +143,20 @@ bound each tool's controls.
 |---|---|---|
 | **Folder to ZIP** | Pick or drop a folder; every file inside, subfolders included, is zipped at its place in the folder. No size limit. Empty subfolders are left out, since browsers do not hand them over. | — |
 | **Files to ZIP** | Pick any files, of any type and size, add more or remove some, and get one ZIP. Two files with the same name become `name.ext` and `name (2).ext`. | — |
+
+## Social (3)
+
+Paste a link to a **public** post; no login and no cookies are used. The link
+must be on the platform's own hosts, and the preview is fetched by the server,
+so your browser never contacts the platform. **These are the only tools here
+that use the network.** Redistributing others' work infringes copyright, so save
+your own posts or ones you have permission to keep.
+
+| Tool | What it does | Options |
+|---|---|---|
+| **Pinterest download** | Paste a pin link (or a `pin.it` share link) and save its video as an MP4, or its photo as a full-size JPG. The finished video is re-opened and deleted if it has no picture. | Pinterest links only; 8 GB cap |
+| **Instagram Reels download** | Paste a public Reel link and save it as an MP4 with its sound, at full quality. | Instagram links only; 8 GB cap |
+| **Instagram Post download** | Paste a public post link and save every photo and video in it: one slide comes back as an MP4 or JPG, a carousel as a ZIP in slide order. Stories are not supported, since they always need a login. | Instagram links only |
 
 ---
 

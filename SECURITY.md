@@ -7,8 +7,8 @@ and handled privately.
 
 | Version | Supported |
 |---|---|
-| 1.5.x | Yes |
-| < 1.5 | No, please upgrade |
+| 2.0.x | Yes |
+| < 2.0 | No, please upgrade |
 
 Fixes land on `main` and ship in the next release.
 
@@ -41,7 +41,8 @@ In scope, for example:
 - Path traversal, arbitrary file read or write through uploads, ZIP entries or
   result downloads.
 - Code execution through a crafted PDF, image, video or archive.
-- The YouTube download tool fetching anything other than YouTube hosts.
+- The Pinterest or Instagram downloaders fetching anything other than that platform's
+  own hosts.
 - Bypassing output validation, so a broken or unexpected file is offered for
   download.
 - In hosted mode: one user reaching another user's uploads or results, using the

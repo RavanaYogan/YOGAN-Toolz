@@ -1,9 +1,10 @@
 import type { ReactNode, SVGProps } from "react";
 
 /**
- * Hand-drawn icons. Each one is a loose ink sketch of the thing you bring (a
- * page, a photo, a film, a folder) with its own "sticker" mark on a colour
- * patch printed slightly off-register, so no two tools look alike.
+ * Hand-drawn icons in pen. Each one is a loose sketch of the thing you bring (a
+ * page, a photo, a film, a folder) on white paper, with what the tool does drawn
+ * in white on a red ink badge, so no two tools look alike. The colours come from
+ * the theme: --pen, --paper, --badge and --badge-mark.
  */
 export type DoodleProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
   size?: number;
@@ -12,7 +13,9 @@ export type DoodleProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
 
 export type DoodleIcon = (props: DoodleProps) => ReactNode;
 
-const PATCH_FILL = "var(--tile-glow, #c4b5fd)";
+const PATCH_FILL = "var(--badge, #8e1b1f)";
+const PAPER_FILL = "var(--paper, #ffffff)";
+const MARK_STROKE = "var(--badge-mark, #ffffff)";
 
 /** A steady per-icon tilt between -5 and 5 degrees, so the set never lines up like a font. */
 function tiltFor(name: string): number {
@@ -205,7 +208,7 @@ const MARK = {
   checker: (
     <>
       <path d="M20 20c2.7-.1 5.3-.1 8 0 .1 2.7.1 5.3 0 8-2.7.1-5.3.1-8 0-.1-2.7-.1-5.3 0-8z" />
-      <path d="M20.2 20.2h3.8v3.8h-3.8zM24 24h3.8v3.8H24z" fill="currentColor" stroke="none" />
+      <path d="M20.2 20.2h3.8v3.8h-3.8zM24 24h3.8v3.8H24z" fill={MARK_STROKE} stroke="none" />
     </>
   ),
   eraser: (
@@ -252,23 +255,15 @@ const MARK = {
   ),
 } as const;
 
-/** A soft colour wash under the main object, printed off-register. */
-const WASH = (
-  <path
-    d="M7.4 7.2c4.6-.5 9.4-.4 14 .3.5 4.8.4 9.7-.2 14.5-4.6.5-9.3.4-13.9-.1-.5-4.9-.4-9.8.1-14.7z"
-    fill={PATCH_FILL}
-    opacity="0.45"
-    stroke="none"
-  />
-);
-
 function withSticker(base: ReactNode, mark: ReactNode): ReactNode {
   return (
     <>
-      {WASH}
-      {base}
-      {STICKER}
-      {mark}
+      <g fill={PAPER_FILL} transform="translate(0.6 0.4) scale(0.9)">{base}</g>
+      {/* The badge is drawn larger than the object's corner, so what the tool does reads first. */}
+      <g transform="translate(23 23) scale(1.22) translate(-24.2 -23.9)">
+        {STICKER}
+        <g stroke={MARK_STROKE}>{mark}</g>
+      </g>
     </>
   );
 }
@@ -279,7 +274,7 @@ function centred(outline: string, art: ReactNode): ReactNode {
       <g transform="translate(1.6 1.8)">
         <Patch d={outline} />
       </g>
-      {art}
+      <g fill={PAPER_FILL}>{art}</g>
     </g>
   );
 }
@@ -312,7 +307,6 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "crop-pdf": doodle("crop-pdf", withSticker(PAGE, MARK.crop)),
   "unlock-pdf": doodle("unlock-pdf", withSticker(PAGE, MARK.unlocked)),
   "protect-pdf": doodle("protect-pdf", withSticker(PAGE, MARK.locked)),
-  "youtube-download": doodle("youtube-download", withSticker(FILM, MARK.download)),
   "pinterest-download": doodle("pinterest-download", withSticker(PINTEREST, MARK.download)),
   "instagram-reels-download": doodle("instagram-reels-download", withSticker(INSTAGRAM, MARK.download)),
   "instagram-post-download": doodle("instagram-post-download", withSticker(INSTAGRAM, MARK.photo)),
@@ -339,13 +333,24 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "files-to-zip": doodle("files-to-zip", withSticker(PAGES, MARK.zipper)),
 };
 
-/** The hubs: the bare object, bigger, on its own colour patch. */
+/** A speech bubble with a heart in it, for the social tools. */
+const BUBBLE_OUTLINE =
+  "M3.4 4.4c6.1-.4 12.3-.4 18.4 0 .4 4.4.4 8.9 0 13.3-3.6.3-7.3.3-10.9.2l-5 4.1.6-4.2c-1 0-2.1-.1-3.1-.1-.4-4.4-.4-8.9 0-13.3z";
+const BUBBLE = (
+  <>
+    <path d={BUBBLE_OUTLINE} />
+    <path d="M12.6 8.9c1-1.7 4.1-1.5 4.2.8.1 2.2-2.5 3.9-4.2 5.2-1.8-1.3-4.3-3.1-4.2-5.2.1-2.3 3.2-2.5 4.2-.8z" />
+  </>
+);
+
+/** The hubs: the bare object, bigger, printed over a red ink offset. */
 export const HUB_DOODLES = {
   pdf: doodle("pdf", centred(PAGE_OUTLINE, PAGE)),
   image: doodle("image", centred(PICTURE_OUTLINE, PICTURE)),
   video: doodle("video", centred(FILM_OUTLINE, FILM)),
   audio: doodle("audio", centred(SOUND_OUTLINE, SOUND)),
   files: doodle("files", centred(FOLDER_OUTLINE, FOLDER)),
+  social: doodle("social", centred(BUBBLE_OUTLINE, BUBBLE)),
 } as const;
 
 export const UploadDoodle = doodle(
