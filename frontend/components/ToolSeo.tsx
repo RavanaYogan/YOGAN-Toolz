@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { absoluteUrl, howTo, jsonLd, relatedTools, searchDescription } from "@/lib/seo";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
-import { DOMAIN_META, DOWNLOADER_SLUGS, tileStyle } from "@/lib/tools";
+import { DOMAIN_META, DOWNLOADER_SLUGS } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
 const FILE_NOUNS: Record<Tool["domain"], string> = {
@@ -11,6 +11,7 @@ const FILE_NOUNS: Record<Tool["domain"], string> = {
   video: "video",
   audio: "audio file",
   files: "files",
+  social: "post",
 };
 
 /**
@@ -128,7 +129,7 @@ export default function ToolSeo({ tool }: { tool: Tool }) {
               return (
                 <li key={other.slug}>
                   <Link href={`/${other.slug}`} className="glass card-lift flex items-center gap-3 p-4">
-                    <span className="tile h-10 w-10 shrink-0" style={tileStyle(other.category)}>
+                    <span className="tile h-10 w-10 shrink-0">
                       <Icon size={34} aria-hidden />
                     </span>
                     <span className="text-sm font-medium">{other.title}</span>

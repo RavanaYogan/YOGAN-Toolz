@@ -161,41 +161,6 @@ export function mergeVideos(fileIds: string[]): Promise<ProcessResult> {
   return runTool("merge-video", { file_ids: fileIds });
 }
 
-export type YouTubeQuality = {
-  height: number;
-  label: string;
-  /** Estimated bytes for the merged video and audio. 0 when unknown. */
-  estimated_bytes: number;
-};
-
-export type YouTubeInfo = {
-  video_id: string;
-  title: string;
-  uploader: string;
-  duration: number;
-  /** Inlined as a data URI, so the browser never contacts Google itself. */
-  thumbnail: string | null;
-  qualities: YouTubeQuality[];
-};
-
-/** Reads a video's details and the qualities it actually offers. */
-export async function youtubeInfo(url: string): Promise<YouTubeInfo> {
-  const response = await apiFetch(`${API_BASE}/api/v1/tools/youtube-info`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url }),
-  });
-  if (!response.ok) throw new ApiError(await readError(response));
-  return response.json();
-}
-
-export function youtubeDownload(
-  url: string,
-  height: number,
-): Promise<ProcessResult> {
-  return runTool("youtube-download", { url, height });
-}
-
 export type SocialVideoInfo = {
   title: string;
   uploader: string;

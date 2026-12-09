@@ -1,5 +1,5 @@
 # Fly.io deployment of the API in hosted mode: sign-in required, files
-# isolated per user, YouTube download off.
+# isolated per user, Pinterest and Instagram downloaders off.
 #
 # Placeholders to change: app, YOGAN_CORS_ORIGINS (your Vercel domain).
 # Secrets are set once, never written here:
@@ -20,7 +20,7 @@ primary_region = "sin"
 
 [env]
   YOGAN_AUTH_REQUIRED = "true"
-  YOGAN_ENABLE_YOUTUBE = "false"
+  YOGAN_ENABLE_DOWNLOADS = "false"
   YOGAN_MAX_UNCHECKED_UPLOAD_BYTES = "104857600"
   YOGAN_CORS_ORIGINS = '["https://yogan-toolz.vercel.app"]'
 

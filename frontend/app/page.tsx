@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Cpu, Gift, ShieldCheck, Zap } from "lucide-react";
 
-import { DOMAIN_LOOK, domainTileStyle } from "@/components/HubHeader";
+import { DOMAIN_ICONS } from "@/components/HubHeader";
 import Wordmark from "@/components/Wordmark";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
 import { HOSTED, RETENTION_MINUTES, SITE_NAME } from "@/lib/site";
-import { DOMAINS, DOMAIN_META, TOOLS, tileStyle, toolsInDomain } from "@/lib/tools";
+import { DOMAIN_META, LIVE_DOMAINS, TOOLS, toolsInDomain } from "@/lib/tools";
+import type { Domain } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
 const POPULAR_SLUGS = [
@@ -68,7 +69,7 @@ function ToolLink({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
   return (
     <Link href={`/${tool.slug}`} className="glass card-lift group flex h-full items-start gap-3.5 p-5">
-      <span className="tile h-14 w-14 shrink-0" style={tileStyle(tool.category)}>
+      <span className="tile h-14 w-14 shrink-0">
         <Icon size={46} aria-hidden />
       </span>
       <span>
@@ -83,10 +84,9 @@ function ToolLink({ tool }: { tool: Tool }) {
 }
 
 /** One pane per hub. The whole catalog is two clicks from here. */
-function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
+function HubCard({ domain }: { domain: Domain }) {
   const { href, title, blurb } = DOMAIN_META[domain];
-  const look = DOMAIN_LOOK[domain];
-  const Icon = look.icon;
+  const Icon = DOMAIN_ICONS[domain];
   const count = toolsInDomain(domain).length;
 
   return (
@@ -94,10 +94,7 @@ function HubCard({ domain }: { domain: (typeof DOMAINS)[number] }) {
       href={href}
       className="glass card-lift group relative flex h-full flex-col overflow-hidden p-6"
     >
-      <span
-        className="tile relative z-10 h-14 w-14"
-        style={domainTileStyle(domain)}
-      >
+      <span className="tile relative z-10 h-14 w-14">
         <Icon size={40} aria-hidden />
       </span>
 
@@ -229,10 +226,10 @@ export default function Home() {
 
       <section className="mt-20" aria-labelledby="hubs">
         <h2 id="hubs" className="text-center text-3xl font-bold tracking-tight">
-          Browse by <span className="scribble">file type</span>
+          Browse by <span className="scribble">category</span>
         </h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {DOMAINS.map((domain, index) => (
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {LIVE_DOMAINS.map((domain, index) => (
             <div
               key={domain}
               className="rise h-full"

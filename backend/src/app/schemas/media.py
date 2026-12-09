@@ -77,34 +77,6 @@ class SpeedVideoRequest(BaseModel):
     factor: float = Field(default=1.0, ge=FACTOR_RANGE[0], le=FACTOR_RANGE[1])
 
 
-class YouTubeInfoRequest(BaseModel):
-    #: A YouTube watch link. Other hosts are refused by the service.
-    url: str = Field(min_length=1, max_length=2048)
-
-
-class YouTubeQuality(BaseModel):
-    height: int
-    label: str
-    #: Estimated bytes for the merged video and audio. 0 when unknown.
-    estimated_bytes: int
-
-
-class YouTubeInfoResponse(BaseModel):
-    video_id: str
-    title: str
-    uploader: str
-    duration: int
-    #: The preview image inlined as a data URI, so the browser never has to
-    #: request anything from Google itself.
-    thumbnail: str | None = None
-    qualities: list[YouTubeQuality]
-
-
-class YouTubeDownloadRequest(BaseModel):
-    url: str = Field(min_length=1, max_length=2048)
-    height: Literal[4320, 2160, 1440, 1080, 720, 480, 360]
-
-
 class SocialVideoInfoRequest(BaseModel):
     #: A Pinterest pin or Instagram Reel link. Other hosts are refused.
     url: str = Field(min_length=1, max_length=2048)

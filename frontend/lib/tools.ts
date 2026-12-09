@@ -1,8 +1,6 @@
-import type { CSSProperties } from "react";
-
 import { DOODLES } from "@/components/Doodles";
 import type { DoodleIcon } from "@/components/Doodles";
-import { YOUTUBE_ENABLED } from "@/lib/site";
+import { DOWNLOADS_ENABLED } from "@/lib/site";
 
 export const CATEGORIES = [
   "Organize PDF",
@@ -15,43 +13,17 @@ export const CATEGORIES = [
   "Media",
   "Audio",
   "Files",
+  "Social",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];
-
-/**
- * Per-category pastel fill, ink and offset colour, so a card is identifiable
- * by hue before its title is read.
- */
-export const CATEGORY_TINTS: Record<Category, { tint: string; ink: string; glow: string }> = {
-  "Organize PDF": { tint: "#ede9fe", ink: "#6d28d9", glow: "#c4b5fd" },
-  "Optimize PDF": { tint: "#e0f2fe", ink: "#0369a1", glow: "#7dd3fc" },
-  "Convert to PDF": { tint: "#e0e7ff", ink: "#4338ca", glow: "#a5b4fc" },
-  "Convert from PDF": { tint: "#cffafe", ink: "#0e7490", glow: "#67e8f9" },
-  "Edit PDF": { tint: "#fae8ff", ink: "#a21caf", glow: "#f0abfc" },
-  "PDF Security": { tint: "#dbeafe", ink: "#1d4ed8", glow: "#93c5fd" },
-  Image: { tint: "#f3e8ff", ink: "#7e22ce", glow: "#d8b4fe" },
-  Media: { tint: "#fce7f3", ink: "#be185d", glow: "#f9a8d4" },
-  Audio: { tint: "#ffedd5", ink: "#c2410c", glow: "#fdba74" },
-  Files: { tint: "#f1f5f9", ink: "#334155", glow: "#cbd5e1" },
-};
-
-/** The same tints as inline style props, for the tile element. */
-export function tileStyle(category: Category) {
-  const { tint, ink, glow } = CATEGORY_TINTS[category];
-  return {
-    "--tile-tint": tint,
-    "--tile-ink": ink,
-    "--tile-glow": glow,
-  } as CSSProperties;
-}
 
 /**
  * Which hub a tool lives under. The nav splits the catalog by what you bring to
  * it, not by what comes out: JPG to PDF starts from images, so it belongs with
  * the image tools even though it writes a PDF.
  */
-export const DOMAINS = ["pdf", "image", "video", "audio", "files"] as const;
+export const DOMAINS = ["pdf", "image", "video", "audio", "files", "social"] as const;
 
 export type Domain = (typeof DOMAINS)[number];
 
@@ -90,6 +62,12 @@ export const DOMAIN_META: Record<
     label: "Files",
     title: "File tools",
     blurb: "Pack files or whole folders of anything into a single archive.",
+  },
+  social: {
+    href: "/social",
+    label: "Social",
+    title: "Social tools",
+    blurb: "Save public Pinterest pins and Instagram Reels and posts in full quality.",
   },
 };
 
@@ -377,25 +355,14 @@ const ALL_TOOLS: Tool[] = [
     available: true,
   },
 
-  // --- Media ---
-  {
-    slug: "youtube-download",
-    title: "YouTube download",
-    description:
-      "Paste a link, pick 8K down to 360p, and get exactly that quality — video and audio joined.",
-    category: "Media",
-    domain: "video",
-    icon: DOODLES["youtube-download"],
-    available: true,
-    isNew: true,
-  },
+  // --- Social ---
   {
     slug: "pinterest-download",
     title: "Pinterest download",
     description:
       "Paste a pin link and save its video as an MP4, or its photo as a full-size JPG.",
-    category: "Media",
-    domain: "video",
+    category: "Social",
+    domain: "social",
     icon: DOODLES["pinterest-download"],
     available: true,
     isNew: true,
@@ -405,8 +372,8 @@ const ALL_TOOLS: Tool[] = [
     title: "Instagram Reels download",
     description:
       "Paste a public Reel link and save it as an MP4 with its sound, at full quality.",
-    category: "Media",
-    domain: "video",
+    category: "Social",
+    domain: "social",
     icon: DOODLES["instagram-reels-download"],
     available: true,
     isNew: true,
@@ -416,9 +383,8 @@ const ALL_TOOLS: Tool[] = [
     title: "Instagram Post download",
     description:
       "Paste a public post link and save every photo and video in it, one file or a ZIP for a carousel.",
-    category: "Media",
-    domain: "video",
-    alsoIn: ["image"],
+    category: "Social",
+    domain: "social",
     icon: DOODLES["instagram-post-download"],
     available: true,
     isNew: true,
@@ -646,7 +612,6 @@ const ALL_TOOLS: Tool[] = [
 
 /** The networked downloaders, all switched off together on the hosted site. */
 export const DOWNLOADER_SLUGS = new Set([
-  "youtube-download",
   "pinterest-download",
   "instagram-reels-download",
   "instagram-post-download",
@@ -654,7 +619,7 @@ export const DOWNLOADER_SLUGS = new Set([
 
 /** Every tool this deployment offers. */
 export const TOOLS: Tool[] = ALL_TOOLS.filter(
-  (tool) => YOUTUBE_ENABLED || !DOWNLOADER_SLUGS.has(tool.slug),
+  (tool) => DOWNLOADS_ENABLED || !DOWNLOADER_SLUGS.has(tool.slug),
 );
 
 export const TOOLS_BY_CATEGORY = CATEGORIES.map((category) => ({
@@ -667,3 +632,6 @@ export function toolsInDomain(domain: Domain): Tool[] {
     (tool) => tool.domain === domain || tool.alsoIn?.includes(domain),
   );
 }
+
+/** The hubs with at least one tool here, so a deployment without downloads shows no empty Social hub. */
+export const LIVE_DOMAINS: Domain[] = DOMAINS.filter((domain) => toolsInDomain(domain).length > 0);

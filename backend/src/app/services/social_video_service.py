@@ -1,7 +1,7 @@
 """Pinterest and Instagram Reels metadata and download, via yt-dlp.
 
-Same safety model as `youtube_service`: the URL is attacker-controlled input,
-so only each platform's own hosts are accepted, checked on the parsed host. On
+The URL is attacker-controlled input: an unrestricted fetcher would be a
+server-side request forgery hole. So only each platform's own hosts are accepted, checked on the parsed host. On
 top of that, yt-dlp is limited to the one extractor for the platform, so a
 redirect or an unexpected page can never fall through to the generic extractor
 and fetch an arbitrary address.
@@ -11,6 +11,7 @@ single upload, so the download takes the best one, joins its video and audio,
 and reports the resolution that actually came out.
 """
 
+import base64
 import http.client
 import logging
 import re
@@ -18,13 +19,70 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-from app.services import youtube_service
 from app.services.validation_service import ValidationError
 
 logger = logging.getLogger(__name__)
 
+#: Refuse a download whose estimated size exceeds this, so one huge upload
+#: cannot fill the workspace before anyone notices.
+MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024 * 1024
+#: A preview thumbnail past this is not a thumbnail.
+MAX_THUMBNAIL_BYTES = 4 * 1024 * 1024
+#: Per-socket read timeout, handed to yt-dlp and to every direct fetch. A
+#: stalled connection aborts after this; there is no cap on total elapsed time.
+NETWORK_TIMEOUT_SECONDS = 30
+
 #: How many redirects a pin.it share link may take to reach a pin.
 MAX_SHORT_LINK_HOPS = 4
+
+
+def _base_options() -> dict:
+    import imageio_ffmpeg
+
+    return {
+        "quiet": True,
+        "no_warnings": True,
+        "noprogress": True,
+        "socket_timeout": NETWORK_TIMEOUT_SECONDS,
+        "ffmpeg_location": imageio_ffmpeg.get_ffmpeg_exe(),
+        # Never read cookies, config files or plugins from the operator's home
+        # directory: this must behave the same for everyone.
+        "ignoreconfig": True,
+        "no_color": True,
+    }
+
+
+def _fetch_thumbnail(url: str | None) -> str | None:
+    """Fetch the preview image and return it as a data URI.
+
+    Inlined rather than handed over as a link so the browser never contacts
+    the platform itself: the network call stays on the server, where it is logged.
+    """
+    if not url:
+        return None
+    try:
+        import urllib.request
+
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(  # noqa: S310 - host comes from yt-dlp, not the caller
+            request, timeout=NETWORK_TIMEOUT_SECONDS
+        ) as response:
+            payload = response.read(MAX_THUMBNAIL_BYTES + 1)
+            content_type = response.headers.get_content_type() or "image/jpeg"
+    except Exception:
+        logger.info("Thumbnail fetch failed", extra={"event": "social.thumbnail_failed"})
+        return None
+
+    if len(payload) > MAX_THUMBNAIL_BYTES or not content_type.startswith("image/"):
+        return None
+    return f"data:{content_type};base64,{base64.b64encode(payload).decode('ascii')}"
+
+
+def _safe_name(title: str, fallback: str) -> str:
+    """Reduce a title to the character set `file_service.safe_filename` keeps."""
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", title)
+    cleaned = re.sub(r"_{2,}", "_", cleaned).strip("._-")
+    return cleaned[:80].strip("._-") or fallback
 
 
 @dataclass(frozen=True)
@@ -123,7 +181,7 @@ def _resolve_short_link(platform: Platform, url: str) -> str:
         if parsed.scheme != "https":
             break
         connection = http.client.HTTPSConnection(
-            host, timeout=youtube_service.NETWORK_TIMEOUT_SECONDS
+            host, timeout=NETWORK_TIMEOUT_SECONDS
         )
         try:
             connection.request(
@@ -164,7 +222,7 @@ def validate_url(platform: Platform, url: str) -> str:
 
 
 def _options(platform: Platform) -> dict:
-    return youtube_service._base_options() | {"allowed_extractors": [platform.extractor]}
+    return _base_options() | {"allowed_extractors": [platform.extractor]}
 
 
 def _friendly_error(platform: Platform, exc: Exception) -> ValidationError:
@@ -239,7 +297,7 @@ def probe(platform: Platform, url: str) -> MediaInfo:
             title=str(info.get("title") or info.get("description") or "pinterest-photo")[:200],
             uploader=str(info.get("uploader") or info.get("channel") or ""),
             duration=0,
-            thumbnail=youtube_service._fetch_thumbnail(image["url"]),
+            thumbnail=_fetch_thumbnail(image["url"]),
             height=int(image.get("height") or 0),
             kind="image",
             width=int(image.get("width") or 0),
@@ -249,7 +307,7 @@ def probe(platform: Platform, url: str) -> MediaInfo:
         title=str(info.get("title") or info.get("description") or platform.fallback_title)[:200],
         uploader=str(info.get("uploader") or info.get("channel") or ""),
         duration=int(info.get("duration") or 0),
-        thumbnail=youtube_service._fetch_thumbnail(info.get("thumbnail")),
+        thumbnail=_fetch_thumbnail(info.get("thumbnail")),
         height=max((int(entry.get("height") or 0) for entry in video_formats), default=0),
         width=max((int(entry.get("width") or 0) for entry in video_formats), default=0),
     )
@@ -257,7 +315,7 @@ def probe(platform: Platform, url: str) -> MediaInfo:
 
 def safe_title(platform: Platform, title: str) -> str:
     """Reduce a post title to something safe to use as a filename."""
-    return youtube_service.safe_title(title, fallback=platform.fallback_title)
+    return _safe_name(title, platform.fallback_title)
 
 
 def download(platform: Platform, url: str, target_dir: Path) -> Path:
@@ -271,7 +329,7 @@ def download(platform: Platform, url: str, target_dir: Path) -> Path:
         "outtmpl": str(target_dir / "download.%(ext)s"),
         "noplaylist": True,
         "playlist_items": "1",
-        "max_filesize": youtube_service.MAX_DOWNLOAD_BYTES,
+        "max_filesize": MAX_DOWNLOAD_BYTES,
         "retries": 2,
         "fragment_retries": 2,
     }
@@ -390,7 +448,7 @@ def _extract_post(url: str, target_dir: Path | None) -> dict:
             "merge_output_format": "mp4",
             "outtmpl": str(target_dir / "item-%(playlist_index|1)s.%(ext)s"),
             "match_filter": _skip_photo_slides,
-            "max_filesize": youtube_service.MAX_DOWNLOAD_BYTES,
+            "max_filesize": MAX_DOWNLOAD_BYTES,
             "retries": 2,
             "fragment_retries": 2,
         }
@@ -429,7 +487,7 @@ def probe_post(url: str) -> PostInfo:
     return PostInfo(
         title=_first_line(info.get("description")) or str(info.get("title") or INSTAGRAM.fallback_title),
         uploader=str(info.get("channel") or info.get("uploader") or ""),
-        thumbnail=youtube_service._fetch_thumbnail(cover["url"] if cover else None),
+        thumbnail=_fetch_thumbnail(cover["url"] if cover else None),
         items=items,
     )
 
@@ -457,7 +515,7 @@ def _fetch_image(url: str, output_path: Path, platform: Platform = INSTAGRAM) ->
     )
     try:
         with urllib.request.urlopen(  # noqa: S310 - host checked against the CDN allowlist above
-            request, timeout=youtube_service.NETWORK_TIMEOUT_SECONDS
+            request, timeout=NETWORK_TIMEOUT_SECONDS
         ) as response:
             payload = response.read(MAX_IMAGE_BYTES + 1)
     except OSError as exc:

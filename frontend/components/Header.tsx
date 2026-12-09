@@ -9,17 +9,14 @@ import AccountMenu from "@/components/AccountMenu";
 import ThemeToggle from "@/components/ThemeToggle";
 import Wordmark from "@/components/Wordmark";
 import { HOSTED, SITE_NAME } from "@/lib/site";
-import { DOMAINS, DOMAIN_META, TOOLS_BY_CATEGORY, tileStyle } from "@/lib/tools";
+import { DOMAIN_META, LIVE_DOMAINS, TOOLS_BY_CATEGORY } from "@/lib/tools";
 import type { Tool } from "@/lib/tools";
 
 function MenuItem({ tool, onNavigate }: { tool: Tool; onNavigate: () => void }) {
   const Icon = tool.icon;
   const label = (
     <>
-      <span
-        className="tile h-8 w-8 shrink-0"
-        style={tileStyle(tool.category)}
-      >
+      <span className="tile h-8 w-8 shrink-0">
         <Icon size={24} aria-hidden />
       </span>
       <span className="min-w-0 truncate text-sm">{tool.title}</span>
@@ -101,7 +98,7 @@ export default function Header() {
           <Wordmark size="header" />
         </Link>
 
-        {DOMAINS.map((domain) => {
+        {LIVE_DOMAINS.map((domain) => {
           const { href, label } = DOMAIN_META[domain];
           const current = pathname === href;
           return (
@@ -167,7 +164,7 @@ export default function Header() {
             <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6">
               {/* The hub links in the bar only fit from lg up, so below that they live here. */}
               <nav className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-5 lg:hidden">
-                {DOMAINS.map((domain) => {
+                {LIVE_DOMAINS.map((domain) => {
                   const { href, label } = DOMAIN_META[domain];
                   return (
                     <Link
