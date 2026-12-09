@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, RadioRow, Slider, SubmitButton, TextInput } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { IMAGE_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 type Method = "auto" | "colour";
@@ -111,9 +111,9 @@ export default function RemoveBackgroundPage() {
       description="Cut the subject out onto transparency, automatically or by colour."
       endpoint="remove-background"
       kind="image"
-      accept="image/*"
+      accept={IMAGE_ACCEPT}
       uploadLabel="Upload your image"
-      uploadHint="JPG, PNG, WEBP, TIFF and BMP. Up to 100 MB."
+      uploadHint="JPG, PNG, WEBP, TIFF, BMP and HEIC. Up to 100 MB."
       onRun={runTool}
       controls={({ file, busy, run }) => (
         <Controls key={file.file_id} file={file} busy={busy} run={run} />

@@ -6,7 +6,7 @@ import ImageCropper from "@/components/ImageCropper";
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, SubmitButton } from "@/components/ui";
 import type { Region } from "@/components/ImageCropper";
-import { runTool } from "@/lib/api";
+import { IMAGE_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 function Controls({
@@ -67,9 +67,9 @@ export default function CropImagePage() {
       description="Trim a picture down to the part that matters."
       endpoint="crop-image"
       kind="image"
-      accept="image/*"
+      accept={IMAGE_ACCEPT}
       uploadLabel="Upload your image"
-      uploadHint="JPG, PNG, WEBP, TIFF and BMP. Up to 100 MB."
+      uploadHint="JPG, PNG, WEBP, TIFF, BMP and HEIC. Up to 100 MB."
       onRun={runTool}
       controls={({ file, busy, run, inputUrl }) => (
         <Controls

@@ -4,6 +4,9 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
 export type UploadKind = "pdf" | "image" | "video" | "audio" | "damaged_pdf" | "any";
 
+/** Image pickers name HEIC and HEIF too: desktops often give those files no MIME type. */
+export const IMAGE_ACCEPT = "image/*,.heic,.heif";
+
 export type UploadedFile = {
   file_id: string;
   filename: string;
@@ -92,6 +95,23 @@ export async function uploadFile(
   });
   if (!response.ok) throw new ApiError(await readError(response));
   return response.json();
+}
+
+function isHeif(file: File): boolean {
+  return /\.hei[cf]$/i.test(file.name) || /^image\/hei[cf]/.test(file.type);
+}
+
+/**
+ * Object URL for showing an uploaded image. HEIC is shown from the server's
+ * JPEG copy, since most browsers cannot draw HEIC themselves.
+ */
+export async function imagePreviewUrl(file: File, uploaded: UploadedFile): Promise<string> {
+  if (!isHeif(file)) return URL.createObjectURL(file);
+  const response = await apiFetch(`${API_BASE}/api/v1/files/${uploaded.file_id}/content`, {
+    method: "GET",
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  return URL.createObjectURL(await response.blob());
 }
 
 /** Uploads in flight at once. Enough to keep the pipe full without flooding it. */

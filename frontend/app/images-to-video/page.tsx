@@ -7,6 +7,7 @@ import MultiInputTool from "@/components/MultiInputTool";
 import { formatSeconds } from "@/components/SingleFileTool";
 import UploadSlot from "@/components/UploadSlot";
 import { SubmitButton } from "@/components/ui";
+import { IMAGE_ACCEPT } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 const MAX_IMAGES = 20;
@@ -43,9 +44,9 @@ export default function ImagesToVideoPage() {
           <UploadSlot
             title="Pictures, in slideshow order"
             kind="image"
-            accept="image/*"
+            accept={IMAGE_ACCEPT}
             label="Upload your images"
-            hint="JPG, PNG, WEBP, TIFF or BMP. Up to 20. The first one sets the video size."
+            hint="JPG, PNG, WEBP, TIFF, BMP or HEIC. Up to 20. The first one sets the video size."
             multiple
             max={MAX_IMAGES}
             files={images}

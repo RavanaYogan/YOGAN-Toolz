@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import CompletedState from "@/components/CompletedState";
 import ToolShell from "@/components/ToolShell";
 import UploadZone from "@/components/UploadZone";
-import { ApiError, uploadFile } from "@/lib/api";
+import { ApiError, imagePreviewUrl, uploadFile } from "@/lib/api";
 import type { ProcessResult, UploadKind, UploadedFile } from "@/lib/api";
 
 type Props = {
@@ -119,7 +119,10 @@ export default function SingleFileTool({
       const uploaded = await uploadFile(selected[0], kind);
       releaseInputUrl();
       if (kind === "image" || kind === "audio") {
-        const url = URL.createObjectURL(selected[0]);
+        const url =
+          kind === "image"
+            ? await imagePreviewUrl(selected[0], uploaded)
+            : URL.createObjectURL(selected[0]);
         inputUrlRef.current = url;
         setInputUrl(url);
       } else {

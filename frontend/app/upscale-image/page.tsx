@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, RadioRow, SubmitButton, Toggle } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { IMAGE_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 type Scale = "2" | "3" | "4";
@@ -87,9 +87,9 @@ export default function UpscaleImagePage() {
       description="Enlarge a picture 2x to 4x with Lanczos and edge sharpening."
       endpoint="upscale-image"
       kind="image"
-      accept="image/*"
+      accept={IMAGE_ACCEPT}
       uploadLabel="Upload your image"
-      uploadHint="JPG, PNG, WEBP, TIFF and BMP. Up to 100 MB."
+      uploadHint="JPG, PNG, WEBP, TIFF, BMP and HEIC. Up to 100 MB."
       onRun={runTool}
       controls={({ file, busy, run }) => (
         <Controls key={file.file_id} file={file} busy={busy} run={run} />

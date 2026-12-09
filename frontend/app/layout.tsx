@@ -63,6 +63,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  // iPhone: the name under the home-screen icon, and no phone links on file sizes such as "4032 x 3024".
+  appleWebApp: { title: SITE_NAME },
+  formatDetection: { telephone: false },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,

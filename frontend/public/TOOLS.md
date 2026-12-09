@@ -97,8 +97,9 @@ into the output — mouse wheel, drag to pan, or the ± buttons, up to 8x. The
 comparison adapts to the tool: a draggable wipe when the picture keeps its
 dimensions, two panes side by side when the tool changed them.
 
-Uploads accept **JPG, PNG, WEBP, TIFF and BMP**, up to 100 MB. EXIF rotation
-is applied on load, so a photo tagged sideways is processed upright.
+Uploads accept **JPG, PNG, WEBP, TIFF, BMP and HEIC**, up to 100 MB. An iPhone
+HEIC or HEIF photo is turned into a JPEG on upload, so every tool takes it. EXIF
+rotation is applied on load, so a photo tagged sideways is processed upright.
 
 | Tool | What it does | Options |
 |---|---|---|
