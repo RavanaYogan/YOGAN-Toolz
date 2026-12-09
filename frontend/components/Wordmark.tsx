@@ -6,7 +6,7 @@ const SIZES = {
   header: {
     gap: "gap-1.5 min-[360px]:gap-2 sm:gap-2.5",
     mark: "h-6 w-6 min-[360px]:h-7 min-[360px]:w-7 sm:h-9 sm:w-9",
-    text: "text-[1.1rem] min-[360px]:text-[1.3rem] sm:text-[1.9rem]",
+    text: "text-[1rem] min-[360px]:text-[1.3rem] sm:text-[1.9rem]",
   },
   hero: {
     gap: "gap-3 sm:gap-4",
