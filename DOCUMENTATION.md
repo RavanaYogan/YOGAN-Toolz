@@ -473,7 +473,7 @@ the whole carousel). Photos are fetched directly, only from `*.fbcdn.net` and
 `*.cdninstagram.com` over HTTPS, capped at 50 MB, and re-saved as JPEG. One
 slide comes back as `.mp4` or `.jpg`; several come back as a ZIP in slide order.
 Instagram Stories are not supported: they always need a logged-in session, and
-Dokumentz reads no cookies.
+YOGAN-Toolz reads no cookies.
 
 Same legal position as YouTube: save your own content or content you have
 permission to keep. Off on hosted deployments with the same flag.

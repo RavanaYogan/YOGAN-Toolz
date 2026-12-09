@@ -1,13 +1,13 @@
 <p align="center">
   <a href="https://yogan-toolz.vercel.app">
-    <img src="docs/images/dokumentz-cover.svg" alt="Dokumentz: drop in a PDF, image, video, audio file or folder, pick one of 51 tools, download a checked result" width="100%">
+    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 51 tools, download a checked result" width="100%">
   </a>
 </p>
 
 # YOGAN-Toolz
 
 <p align="center">
-  <a href="https://yogan-toolz.vercel.app"><img src="https://img.shields.io/badge/Try%20it-Dokumentz-7c3aed.svg" alt="Try Dokumentz online"></a>
+  <a href="https://yogan-toolz.vercel.app"><img src="https://img.shields.io/badge/Try%20it-YOGAN--Toolz-7c3aed.svg" alt="Try YOGAN-Toolz online"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
   <a href="https://github.com/RavanaYogan/YOGAN-Toolz/releases"><img src="https://img.shields.io/github/v/release/RavanaYogan/YOGAN-Toolz" alt="Release"></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-blue.svg" alt="Python 3.12+">
@@ -18,8 +18,7 @@
 
 ## What is YOGAN-Toolz?
 
-YOGAN-Toolz is the open-source code behind [Dokumentz](https://yogan-toolz.vercel.app),
-a free set of 51 PDF, image, video and audio tools. Merge, split, compress, convert,
+YOGAN-Toolz is a free, open-source set of 51 PDF, image, video and audio tools. Merge, split, compress, convert,
 watermark, protect and unlock PDFs, edit images, cut videos and audio in the browser, or run
 the whole thing on your own computer so your files never leave it.
 
@@ -60,7 +59,7 @@ more. See the [roadmap](DOCUMENTATION.md#11-future-tools).
 
 ### Use it online
 
-Open [Dokumentz](https://yogan-toolz.vercel.app), sign in with Google, pick a tool and
+Open [YOGAN-Toolz](https://yogan-toolz.vercel.app), sign in with Google, pick a tool and
 drop in your file.
 
 ### Run it on your own computer

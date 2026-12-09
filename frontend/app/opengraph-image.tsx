@@ -5,13 +5,13 @@ import { ImageResponse } from "next/og";
 
 import { TOOLS } from "@/lib/tools";
 
-export const alt = "Dokumentz: free online PDF, image, video and audio tools";
+export const alt = "YOGAN-Toolz: free online PDF, image, video and audio tools";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /** The link preview card for every page that has no image of its own. */
 export default async function OpengraphImage() {
-  const logo = await readFile(join(process.cwd(), "public/brand/dokumentz-wordmark.png"));
+  const logo = await readFile(join(process.cwd(), "public/brand/yogan-toolz-wordmark.png"));
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
   return new ImageResponse(
@@ -28,7 +28,7 @@ export default async function OpengraphImage() {
           color: "#1e1b4b",
         }}
       >
-        <img src={logoSrc} alt="" width={480} height={88} />
+        <img src={logoSrc} alt="" width={546} height={88} />
         <div style={{ marginTop: 24, fontSize: 76, fontWeight: 700, lineHeight: 1.05 }}>
           Free PDF tools online
         </div>

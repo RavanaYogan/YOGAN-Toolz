@@ -212,7 +212,7 @@ function LoginForm() {
           <>
             No invite yet?{" "}
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Dokumentz invite request")}`}
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("YOGAN-Toolz invite request")}`}
               className="font-medium text-foreground hover:underline"
             >
               Request one

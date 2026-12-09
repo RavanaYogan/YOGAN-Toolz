@@ -5,7 +5,7 @@
  * Hosted (keys set): sign-in required, files processed on our server.
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-export const SITE_NAME = "Dokumentz";
+export const SITE_NAME = "YOGAN-Toolz";
 
 export const HOSTED = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
