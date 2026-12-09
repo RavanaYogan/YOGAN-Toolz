@@ -7,7 +7,7 @@ import CompletedState from "@/components/CompletedState";
 import ToolShell from "@/components/ToolShell";
 import UploadZone from "@/components/UploadZone";
 import { Field, SubmitButton, TextInput } from "@/components/ui";
-import { ApiError, runTool, uploadFile } from "@/lib/api";
+import { ApiError, IMAGE_ACCEPT, imagePreviewUrl, runTool, uploadFile } from "@/lib/api";
 import type { ProcessResult, UploadedFile } from "@/lib/api";
 
 type Picked = UploadedFile & { previewUrl: string };
@@ -32,9 +32,9 @@ function Slot({
     return (
       <UploadZone
         label={busy ? "Uploading…" : title}
-        accept="image/*"
+        accept={IMAGE_ACCEPT}
         disabled={busy}
-        hint="JPG, PNG, WEBP, TIFF or BMP"
+        hint="JPG, PNG, WEBP, TIFF, BMP or HEIC"
         onFiles={(files) => onFile(files[0])}
       />
     );
@@ -81,7 +81,7 @@ export default function CompareImagesPage() {
     setBusy(true);
     try {
       const uploaded = await uploadFile(file, "image");
-      setSide({ ...uploaded, previewUrl: URL.createObjectURL(file) });
+      setSide({ ...uploaded, previewUrl: await imagePreviewUrl(file, uploaded) });
     } catch (uploadError) {
       setError(
         uploadError instanceof ApiError

@@ -8,6 +8,7 @@ from typing import BinaryIO
 
 from app.config import settings
 from app.logging_config import file_label
+from app.services import image_service
 from app.services.auth_service import current_owner
 from app.services.validation_service import ValidationError, validation_service
 from app.services.workspace_service import RESULTS, UPLOADS, workspace_service
@@ -99,6 +100,9 @@ class FileService:
                 pdf_info = self.validator.inspect_pdf(target)
                 page_count, encrypted = pdf_info.page_count, pdf_info.encrypted
             elif kind == "image":
+                if image_service.is_heif(target):
+                    target = image_service.heif_to_jpeg(target)
+                    clean_name = target.name
                 image = self.validator.inspect_image(target)
                 page_count, encrypted = 0, False
                 # Crop and Remove watermark bound their inputs to the frame, so

@@ -9,7 +9,7 @@ import { Field, RadioRow } from "@/components/ui";
 import { ApiError, runTool, uploadFile } from "@/lib/api";
 import type { ProcessResult, UploadedFile } from "@/lib/api";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/tiff,image/bmp";
+const ACCEPT = "image/jpeg,image/png,image/webp,image/tiff,image/bmp,image/heic,image/heif,.heic,.heif";
 
 type PageSize = "auto" | "a4" | "letter";
 type Orientation = "auto" | "portrait" | "landscape";

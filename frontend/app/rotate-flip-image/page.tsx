@@ -5,7 +5,7 @@ import { FlipHorizontal2, FlipVertical2, Ban } from "lucide-react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, RadioRow, SubmitButton } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { IMAGE_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 type Angle = "0" | "90" | "180" | "270";
@@ -56,7 +56,7 @@ function Controls({
               onClick={() => setFlip(value)}
               className={`flex flex-col items-center gap-2 rounded-2xl px-3 py-4 text-xs font-medium transition-all duration-300 ${
                 flip === value
-                  ? "bg-accent/[0.1] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(124_58_237/0.5),0_14px_30px_-20px_rgb(124_58_237/0.9)]"
+                  ? "bg-accent/[0.1] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.24),inset_0_0_0_1px_rgb(var(--accent-rgb)/0.5),0_14px_30px_-20px_rgb(var(--accent-rgb)/0.9)]"
                   : "bg-ink/[0.035] text-muted shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.12)] hover:bg-accent/[0.07]"
               }`}
             >
@@ -91,9 +91,9 @@ export default function RotateFlipImagePage() {
       description="Turn a picture in quarter steps, or mirror it."
       endpoint="rotate-flip-image"
       kind="image"
-      accept="image/*"
+      accept={IMAGE_ACCEPT}
       uploadLabel="Upload your image"
-      uploadHint="JPG, PNG, WEBP, TIFF and BMP. Up to 100 MB."
+      uploadHint="JPG, PNG, WEBP, TIFF, BMP and HEIC. Up to 100 MB."
       onRun={runTool}
       controls={({ file, busy, run }) => (
         <Controls key={file.file_id} file={file} busy={busy} run={run} />

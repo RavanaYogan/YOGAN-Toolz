@@ -125,6 +125,7 @@ export default function SocialDownload({ slug, title, description, platform, pla
             <div className="flex gap-2">
               <div className="flex-1">
                 <TextInput
+                  type="url"
                   ariaLabel={`${platform} link`}
                   value={url}
                   placeholder={placeholder}
