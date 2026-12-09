@@ -85,7 +85,7 @@ export default function Header() {
   return (
     <div ref={navRef} className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <header
-        className={`panel-solid mx-auto flex max-w-7xl items-center gap-1 px-3 transition-all duration-500 sm:px-4 ${
+        className={`panel-solid mx-auto flex max-w-7xl items-center gap-1 px-2 transition-all duration-500 min-[360px]:px-3 sm:px-4 ${
           scrolled ? "h-14" : "h-16"
         }`}
       >
@@ -124,13 +124,14 @@ export default function Header() {
           aria-haspopup="true"
           aria-label="All tools"
           onClick={() => setOpen((value) => !value)}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-medium transition-colors min-[400px]:px-2.5 sm:px-3 ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-medium transition-colors max-[360px]:px-1.5 min-[400px]:px-2.5 sm:px-3 ${
             open
               ? "bg-accent/[0.1] text-foreground"
               : "text-foreground/75 hover:bg-accent/[0.07] hover:text-foreground"
           }`}
         >
-          {/* Below 400px the label gives way to an icon, so Sign in and the theme switch fit. */}
+          {/* Below 400px the label gives way to an icon, so Sign in and the theme switch fit;
+              below 360px the bar's spacing tightens too, or Sign in hangs past the edge. */}
           <LayoutGrid size={18} className="min-[400px]:hidden" aria-hidden />
           <span className="hidden min-[400px]:inline sm:hidden">Tools</span>
           <span className="hidden sm:inline">All tools</span>
