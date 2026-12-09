@@ -32,14 +32,12 @@ const DEFAULT_DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${DEFAULT_TITLE} | ${SITE_NAME} by Yogan`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${DEFAULT_TITLE} | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    "dokumentz",
-    "dokumentz pdf",
-    "dokuments",
     "yogan toolz",
+    "yogan-toolz",
     "yogan tools",
     "pdf tools",
     "compress pdf",
