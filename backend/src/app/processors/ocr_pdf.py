@@ -6,6 +6,7 @@ searched and copied while its original images and drawing stay exactly as they w
 
 import io
 import logging
+import re
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -35,6 +36,9 @@ OVERLAY_FONT = "Helvetica"
 FONT_HEIGHT_SHARE = 0.85
 BASELINE_LIFT_SHARE = 0.2
 INVISIBLE_TEXT_MODE = 3
+#: A vertical gap taller than this share of the line above starts a new paragraph.
+PARAGRAPH_GAP_SHARE = 0.8
+MARKDOWN_BLOCK_START = re.compile(r"^(#|>|[-*+]\s|\d+[.)]\s|```|---|===)")
 
 
 class OCRPDFProcessor(PDFProcessor):
@@ -55,7 +59,15 @@ class OCRPDFProcessor(PDFProcessor):
             target_indices = self._pick_pages(document, page_count, skip_text_pages)
             writer = PdfWriter(clone_from=reader)
             recognised_line_count = 0
-            for page_index in target_indices:
+            page_sections = []
+            for page_index in range(page_count):
+                if page_index not in target_indices:
+                    with _PDFIUM_LOCK:
+                        existing_text = _page_text(document, page_index)
+                    page_sections.append(
+                        _page_markdown(page_index, existing_text.splitlines())
+                    )
+                    continue
                 with _PDFIUM_LOCK:
                     page_image = _render_page(document, page_index)
                 try:
@@ -66,6 +78,9 @@ class OCRPDFProcessor(PDFProcessor):
                 finally:
                     page_image.close()
                 recognised_line_count += len(recognised_lines)
+                page_sections.append(
+                    _page_markdown(page_index, _paragraph_lines(recognised_lines))
+                )
         finally:
             with _PDFIUM_LOCK:
                 document.close()
@@ -90,6 +105,7 @@ class OCRPDFProcessor(PDFProcessor):
                 "Pages skipped (already searchable)": skipped_count,
                 "Lines found": recognised_line_count,
             },
+            text="\n\n".join(page_sections) + "\n",
         )
 
     def _pick_pages(
@@ -127,15 +143,51 @@ def _page_limit() -> int | None:
 
 
 def _has_text_layer(document: pdfium.PdfDocument, page_index: int) -> bool:
+    return bool(_page_text(document, page_index).strip())
+
+
+def _page_text(document: pdfium.PdfDocument, page_index: int) -> str:
+    """The text a page already carries, empty for a pure scan."""
     page = document[page_index]
     try:
         text_page = page.get_textpage()
         try:
-            return bool(text_page.get_text_range().strip())
+            return text_page.get_text_range()
         finally:
             text_page.close()
     finally:
         page.close()
+
+
+def _paragraph_lines(recognised_lines: list[RecognisedLine]) -> list[str]:
+    """Recognised lines in reading order, with an empty line where a wider gap starts a paragraph."""
+    paragraph_lines: list[str] = []
+    previous_line = None
+    for line in recognised_lines:
+        if previous_line is not None:
+            previous_height = previous_line.bottom - previous_line.top
+            if line.top - previous_line.bottom > previous_height * PARAGRAPH_GAP_SHARE:
+                paragraph_lines.append("")
+        paragraph_lines.append(line.text)
+        previous_line = line
+    return paragraph_lines
+
+
+def _page_markdown(page_index: int, page_lines: list[str]) -> str:
+    """One page as a Markdown section: a heading, then its lines, block markers escaped."""
+    body_lines = [_escape_line_start(line.rstrip()) for line in page_lines]
+    body = "\n".join(body_lines).strip("\n")
+    while "\n\n\n" in body:
+        body = body.replace("\n\n\n", "\n\n")
+    return f"## Page {page_index + 1}\n\n{body or '_No text found on this page._'}"
+
+
+def _escape_line_start(line: str) -> str:
+    """Keep a line that opens like Markdown syntax (#, -, 1., >) reading as plain text."""
+    stripped = line.lstrip()
+    if MARKDOWN_BLOCK_START.match(stripped):
+        return "\\" + stripped
+    return stripped
 
 
 def _render_page(document: pdfium.PdfDocument, page_index: int) -> Image.Image:

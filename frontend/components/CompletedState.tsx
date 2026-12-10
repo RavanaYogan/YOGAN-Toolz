@@ -3,6 +3,7 @@
 import { Download, RotateCcw } from "lucide-react";
 
 import BeforeAfter from "@/components/BeforeAfter";
+import MarkdownPreview from "@/components/MarkdownPreview";
 import { DoneDoodle } from "@/components/Doodles";
 import ZoomableImage from "@/components/ZoomableImage";
 import { downloadUrl, previewUrl } from "@/lib/api";
@@ -145,6 +146,13 @@ export default function CompletedState({
             </div>
           ))}
         </dl>
+      )}
+
+      {result.text && (
+        <MarkdownPreview
+          markdown={result.text}
+          filename={result.filename.replace(/\.[^.]+$/, "") + ".md"}
+        />
       )}
 
       <div className="mt-8 flex flex-col items-center gap-3">

@@ -48,4 +48,5 @@ def run_tool(
         file_count=result.file_count,
         details=result.details,
         download_token=download_token(stored.result_id),
+        text=result.text,
     )

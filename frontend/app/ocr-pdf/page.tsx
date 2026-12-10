@@ -18,10 +18,17 @@ export default function OcrPdfPage() {
       onRun={runTool}
       controls={({ busy, run }) => (
         <>
+          <p
+            className="mb-2 text-xs text-faint"
+            title="Image PDF OCR: reads the text in PDFs made of scans, photos or screenshots, where the words are pictures and cannot be selected."
+          >
+            Image PDF OCR: for scanned pages, photos and screenshots saved as PDF.
+          </p>
           <p className="mb-6 text-sm text-muted">
-            We read the text on each scanned page and lay it invisibly over the
-            scan, so you can search, select and copy it. The scan itself is not
-            changed. Expect a few seconds per page.
+            We read the text on each page and show it below as Markdown you can
+            preview, copy or save. You also get the PDF back with the text laid
+            invisibly over the scan, so it becomes searchable. Expect a few
+            seconds per page.
           </p>
           <Field label="Pages">
             <Toggle
