@@ -9,3 +9,9 @@ class CompressRequest(BaseModel):
 
 class RepairRequest(BaseModel):
     file_id: str
+
+
+class OCRRequest(BaseModel):
+    file_id: str
+    #: Leave pages that already carry text as they are.
+    skip_text_pages: bool = True

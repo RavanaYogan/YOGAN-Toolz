@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     #: Cap for kind=any uploads (Folder to ZIP). None keeps them unlimited,
     #: which only makes sense on your own machine.
     max_unchecked_upload_bytes: int | None = None
+    #: Most pages one OCR PDF run will recognise, at about 3 s a page on a laptop
+    #: CPU. None means 30 in hosted mode, so one request cannot hold a small
+    #: server for minutes, and no limit on your own machine.
+    ocr_max_pages: int | None = None
     #: Signs short-lived download links. A random one is made at startup when
     #: unset, which only invalidates links that were live during a restart.
     download_token_secret: str | None = None

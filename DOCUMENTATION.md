@@ -15,7 +15,7 @@ Companion documents:
 ## 1. What this is
 
 A local-first document, image and video toolkit. A browser UI on `:3000`, a
-FastAPI service on `:8000`, and 50 tools that process files entirely on the
+FastAPI service on `:8000`, and 51 tools that process files entirely on the
 machine they were opened on.
 
 The design thesis is one sentence: **your files never leave your machine.** No
@@ -41,9 +41,9 @@ PDF" processor.
 
 | | |
 |---|---|
-| Tools | 50 - 15 PDF, 11 image, 10 video, 9 audio, 2 file, 3 social |
+| Tools | 51 - 16 PDF, 11 image, 10 video, 9 audio, 2 file, 3 social |
 | Backend | Python 3.12, FastAPI, ~6,400 lines in `backend/src` |
-| Tests | 482 collected, 482 pass, ~5,600 lines |
+| Tests | 504 collected, 504 pass, ~5,900 lines |
 | Frontend | Next.js 16, React 19, ~3,600 lines, 44 static routes |
 | External services | none |
 | Outbound network calls | the three social downloaders, behind one flag |
@@ -65,13 +65,15 @@ transitive and must not be installed by hand.
 | `uvicorn[standard]` | 0.34+ | the ASGI server |
 | `python-multipart` | 0.0.20+ | multipart upload parsing |
 | `pydantic-settings` | 2.7+ | `YOGAN_`-prefixed configuration |
-| `pypdf` | 6.0+ | merge, split, rotate, crop, remove/extract/organize pages; merges the page number and watermark overlays onto pages |
+| `pypdf` | 6.0+ | merge, split, rotate, crop, remove/extract/organize pages; merges the page number, watermark and OCR text overlays onto pages |
 | `pikepdf` | 10.10+ | protect, unlock, repair, Compress PDF structure and in-place image replacement. Bundles `libqpdf`, so no system qpdf is needed |
-| `pypdfium2` | 5.0+ | rendering: PDF to JPG. Google's PDFium engine, Apache-2.0 / BSD-3-Clause, bundled in the wheel |
-| `reportlab` | 4.2+ | BSD. Draws the one-page overlays for Add page numbers and Add watermark |
+| `pypdfium2` | 5.0+ | rendering: PDF to JPG and the page images OCR PDF reads. Google's PDFium engine, Apache-2.0 / BSD-3-Clause, bundled in the wheel |
+| `reportlab` | 4.2+ | BSD. Draws the one-page overlays for Add page numbers and Add watermark, and the invisible text layer for OCR PDF |
 | `Pillow` | 12.3 | all image encode/decode; JPG to PDF; PDF to JPG encoding; Compress PDF JPEG re-encoding; GIF output checks |
 | `opencv-python-headless` | 5.0 | GrabCut, inpainting, CLAHE, non-local-means denoise, upscale sharpening |
-| `numpy` | 2.5 | the array bridge between Pillow and OpenCV in `image_service` |
+| `numpy` | 2.5 | the array bridge between Pillow and OpenCV in `image_service`, and between Pillow and RapidOCR |
+| `rapidocr` | 3.10+ (below 4) | Apache-2.0. OCR PDF: PP-OCR text detection and recognition. The wheel bundles the PP-OCRv6 detection and angle models; the English recognition model is vendored in `backend/src/app/models/ocr` |
+| `onnxruntime` | 1.20+ | MIT. Runs the PP-OCR models on the CPU for `rapidocr` |
 | `imageio-ffmpeg` | 0.6+ | ships a **static ffmpeg 7.0.2**; drives the video and audio tools and the social downloader mux |
 | `yt-dlp` | 2026.07 | Pinterest and Instagram metadata and download |
 | `pytest`, `httpx` | dev group | test runner and API test client, installed by `uv sync` by default |
@@ -84,7 +86,12 @@ backend Docker image installs no apt packages.
 
 Dropping PyMuPDF and the ghostscript binary also removed the last AGPL
 components, so anyone building on this MIT-licensed project (see
-[LICENSE](LICENSE)) takes on no AGPL obligations.
+[LICENSE](LICENSE)) takes on no AGPL obligations. OCR has since returned on a
+pip-only, permissive stack: RapidOCR (Apache-2.0) on ONNX Runtime (MIT) with
+PaddleOCR PP-OCR models (Apache-2.0). No Tesseract, no ghostscript, no system
+package. Its new transitive packages (`shapely`, `pyclipper`, `omegaconf`,
+`protobuf`, `flatbuffers`, `colorlog`, `requests`, `six`, `tqdm`) are MIT, BSD,
+Apache-2.0 or, for `tqdm`, MPL-2.0 and MIT; none is GPL or AGPL.
 
 **Explicitly not needed:** a system qpdf, a system ffmpeg (the wheel's static build is used and
 a system copy is ignored), a system OpenCV (the headless wheel bundles its own
@@ -166,16 +173,21 @@ backend/src/app/
     page_selection.py      the "1-5, 8" range syntax, shared by every page tool
     overlay_service.py     reportlab-drawn overlays merged onto pages with pypdf,
                            shared by Add page numbers and Add watermark
+    ocr_service.py         the RapidOCR engine: built once, model SHA-256
+                           checked, inference serialised
     tool_service.py        runs a processor into a result slot
 
-  processors/          one module per operation - 47 of them
+  processors/          one module per operation - 48 of them
     base.py            the shared contract: logging + mandatory validation
+
+  models/ocr/          the vendored English recognition model, its README
+                       (source, SHA-256) and its Apache-2.0 LICENSE
 
 frontend/
   app/page.tsx              landing: choose a hub
   app/pdf|images|videos|audio|files|social/
                             one hub per domain
-  app/<slug>/page.tsx       one page per tool, 50 of them
+  app/<slug>/page.tsx       one page per tool, 51 of them
   app/globals.css           the liquid-glass design system (713 lines)
   components/               shared UI
   lib/tools.ts              the tool registry that drives all navigation
@@ -296,13 +308,13 @@ raises `KeyError` at runtime.
 
 ---
 
-## 5. The 50 tools
+## 5. The 51 tools
 
 Every row is a shipped vertical: processor, tests, schema, endpoint, page and
 registry entry. A tool lives on the hub for the file you *bring* it, not the file
 it returns — JPG to PDF starts from an image, so it sits under Images.
 
-### 5.1 PDF tools (15)
+### 5.1 PDF tools (16)
 
 | Tool | Endpoint | Library | Verified behaviour |
 |---|---|---|---|
@@ -313,6 +325,7 @@ it returns — JPG to PDF starts from an image, so it sits under Images.
 | Organize PDF | `POST /tools/organize` | pypdf | drag-reorder and delete, verified by page labels |
 | Compress PDF | `POST /tools/compress` | pikepdf + Pillow | 6.2 MB two-page 300 DPI scan to 434 KB at balanced, 92 KB at maximum |
 | Repair PDF | `POST /tools/repair` | pikepdf | chopped xref table, all 8 pages recovered |
+| OCR PDF | `POST /tools/ocr-pdf` | pypdfium2 + RapidOCR + reportlab + pypdf | three-page sample (upright scan, sideways scan shown via `/Rotate 90`, born-digital page): 2 of 3 pages recognised, 8 lines, every word read back by pypdf, scan images byte-identical |
 | PDF to JPG | `POST /tools/pdf-to-image` | pypdfium2 + Pillow | 1 page to a bare image, many to a ZIP; 300 DPI gives 2480x3509 |
 | Rotate PDF | `POST /tools/rotate` | pypdf | `/Rotate` per page; two 90 turns accumulate to 180 |
 | Add page numbers | `POST /tools/page-numbers` | reportlab + pypdf | position and start number honoured on every page |
@@ -344,9 +357,55 @@ draws a one-page overlay per target page and pypdf merges it on. A rotated
 page has its `/Rotate` baked into the content first, so the stamp lands upright
 as the page is seen.
 
-OCR PDF and PDF to PDF/A were removed together with PyMuPDF, ocrmypdf and the
-system packages they needed. Their old URLs (`/ocr-pdf`, `/pdf-to-pdfa`)
-permanently redirect to `/pdf`.
+**OCR PDF** adds an invisible, searchable text layer to scanned pages and leaves
+everything already on the page alone. Per page:
+
+1. PDFium (pypdfium2) checks for an existing text layer. Pages that have one are
+   skipped unless the user turns off *Skip pages that already have text*.
+2. The page is rendered in greyscale at 300 DPI, as it is seen, so `/Rotate` is
+   applied. Rendering shares PDF to JPG's module-level PDFium lock, taken per
+   page so a long OCR run never blocks other PDFium work for minutes.
+3. RapidOCR finds and reads the text lines: PP-OCRv6 small detection and the
+   angle classifier come inside the `rapidocr` wheel; recognition uses the
+   English PP-OCRv5 mobile model vendored in
+   [backend/src/app/models/ocr](backend/src/app/models/ocr). The bundled
+   multilingual model drops the space between letters and digits
+   ("INVOICE2026-1187"); the English model kept every word in testing.
+4. reportlab draws each line in Helvetica with text render mode 3 (invisible),
+   sized to the box height and stretched horizontally to the box width, so a
+   selection lines up with the scan.
+5. pypdf merges that overlay onto the page in the writer, mapped back through
+   the page's `/Rotate` and crop box. Unlike the stamp tools, `/Rotate` is kept
+   and the original content stream is wrapped in `q`/`Q`, not rewritten; image
+   streams are copied byte for byte.
+
+The engine is built lazily, once per process, behind a lock, and inference is
+serialised by a second lock because RapidOCR keeps per-call state on the
+instance. Before first use the recognition model's SHA-256 is checked
+(`c3461add...24be8`); a missing or different file stops the tool with a message
+pointing at the model README. Nothing is downloaded at runtime, which a test
+proves by refusing every socket connection while a fresh engine loads and reads.
+
+Licenses: RapidOCR Apache-2.0, ONNX Runtime MIT, PP-OCR models Apache-2.0
+(PaddleOCR weights, RapidAI ONNX conversion; the text ships next to the model).
+
+Limits, stated plainly:
+
+- Tuned for printed English and other Latin-script text. Handwriting, other
+  scripts and vertical text come out poorly or not at all.
+- About 3 s per A4 page on a laptop CPU (2 pages in 5.4 s, model load included),
+  slower on a small shared CPU. `YOGAN_OCR_MAX_PAGES` caps the pages one run
+  recognises; unset, hosted mode allows 30 and a self-hosted install has no cap.
+- A page whose existing text layer is wrong or partial is skipped by default.
+  With skipping off it is read again and the new layer is added beside the old
+  one, so a search can match twice.
+- Password-protected PDFs are refused with a request to unlock them first; a
+  PDF that is already searchable on every page is refused while skipping is on.
+- Pages larger than A3 are rendered at a lower DPI (longest side 5,000 px).
+
+PDF to PDF/A was removed together with PyMuPDF, ocrmypdf and the system packages
+it needed; its old URL `/pdf-to-pdfa` permanently redirects to `/pdf`. `/ocr-pdf`
+used to redirect there too and now serves the new tool.
 
 ### 5.2 Image tools (12)
 
@@ -486,6 +545,7 @@ POST /tools/extract-pages      {file_id, pages}
 POST /tools/organize           {file_id, order}
 POST /tools/compress           {file_id, level}
 POST /tools/repair             {file_id}
+POST /tools/ocr-pdf            {file_id, skip_text_pages?}
 POST /tools/pdf-to-image       {file_id, image_format, dpi, quality, pages?}
 POST /tools/rotate             {file_id, rotation, pages?}
 POST /tools/page-numbers       {file_id, position, start, ...}
@@ -570,7 +630,7 @@ Six hubs, chosen by **what you bring**, not what you get back:
 | Route | Hub |
 |---|---|
 | `/` | landing - the choice between the hubs |
-| `/pdf` | 13 PDF tools |
+| `/pdf` | 14 PDF tools |
 | `/images` | 13 image tools |
 | `/videos` | 10 video tools |
 | `/audio` | 9 audio tools |
@@ -652,7 +712,7 @@ download the user did not make. Only the explicit Download button produces
 ## 8. Testing
 
 ```bash
-cd backend  && uv run pytest -q          # 482 passed
+cd backend  && uv run pytest -q          # 504 passed
 cd frontend && npm run lint
 cd frontend && npx tsc --noEmit
 cd frontend && npm run build             # catches build-only failures
@@ -673,6 +733,8 @@ The default suite is **hermetic**: yt-dlp is replaced with fakes, so a plain
 | `test_convert_processors.py` | 14 | pdf-to-image |
 | `test_split_pdf_processor.py` | 15 | split modes |
 | `test_optimize_processors.py` | 15 | compress, repair |
+| `test_ocr_pdf_processor.py` | 16 | OCR PDF: text found, scan untouched, rotated pages placed where seen, skip rules, page cap, model checksum, no network |
+| `test_ocr_pdf_api.py` | 4 | OCR PDF endpoint end to end |
 | `test_page_tools_processors.py` | 14 | remove, extract, organize |
 | `test_security_hardening.py` | 13 | file modes, redaction, audit coverage, no password leaks |
 | others | 146 | hosted auth, audio processors and API, folder to ZIP, compare images, merge, split, convert, edit APIs, workspace service |
@@ -697,6 +759,7 @@ Backend settings read from the environment with a `YOGAN_` prefix
 | `YOGAN_CORS_ORIGINS` | `["http://localhost:3000"]` | allowed browser origins |
 | `YOGAN_AUDIT_LOG_FILE` | `~/.local/share/yogan-toolz/audit.log` | audit trail, `0600` |
 | `YOGAN_LOG_FILENAMES` | `false` | log real names instead of digests |
+| `YOGAN_OCR_MAX_PAGES` | unset | most pages one OCR PDF run recognises. Unset: 30 in hosted mode, no limit self-hosted |
 
 Frontend: `NEXT_PUBLIC_API_BASE`, default `http://localhost:8000`. Read at build
 time as well as in dev, so rebuild after changing it.
@@ -733,8 +796,8 @@ reliably.
 
 Everything in section 11.1 is possible with what is **already installed** —
 verified against the probes in section 2.3 and 2.4, not assumed. The exceptions
-are entries whose library reads *to be chosen*: the library they were planned
-around has since been removed.
+are entries whose library reads *to be chosen*: no installed library covers
+them yet.
 
 ### 11.1 PDF
 
@@ -756,7 +819,7 @@ around has since been removed.
 
 | Tool | What | Library |
 |---|---|---|
-| **Image to text (OCR)** | recognise the text in a picture. Needs an OCR engine: none is installed since OCR PDF was removed | to be chosen |
+| **Image to text (OCR)** | recognise the text in a picture and return it as `.txt`. The engine is now available: OCR PDF's `ocr_service` already reads a Pillow image | RapidOCR (installed) |
 | **Blur / pixelate region** | faces, plates, ID numbers. Reuses the existing `ImageCropper` region picker | OpenCV |
 | **Add watermark** | text or logo. Closes the asymmetry with Remove watermark. freetype2 and raqm are both present, so real font rendering and shaping work | Pillow |
 | **Strip / view EXIF** | show GPS, camera and timestamp, then remove. Save already strips; this makes it visible and deliberate | Pillow |
@@ -804,12 +867,12 @@ Decide on these deliberately; do not drift into them.
 
 ### 11.5 Recommended next five
 
-All but one need zero new dependencies, and all five are privacy tools - the
-same reason the LLM tools were removed in the first place:
+None needs a new dependency, and all five are privacy tools - the same reason
+the LLM tools were removed in the first place:
 
 1. **Redact PDF** — the most-wanted tool the catalog lacks, and the one most often faked badly elsewhere.
 2. **Blur / pixelate region (image)** — reuses the crop region picker already built.
-3. **Image to text (OCR)** - the one exception: it needs an OCR engine chosen first.
+3. **Image to text (OCR)** - the engine is now available: RapidOCR, installed for OCR PDF.
 4. **Extract frames (video)** — smallest effort on the list, obvious gap.
 5. **Strip metadata (PDF and image)** — two small tools, high perceived value.
 

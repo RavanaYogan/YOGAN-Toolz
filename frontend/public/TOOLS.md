@@ -1,6 +1,6 @@
 # YOGAN-Toolz: the complete tool reference
 
-50 tools across six hubs: **PDF**, **Images**, **Videos**, **Audio**, **Files**,
+51 tools across six hubs: **PDF**, **Images**, **Videos**, **Audio**, **Files**,
 **Social**. No cloud, no API
 keys, no telemetry, no account — the files you process never leave the computer
 they were opened on.
@@ -46,7 +46,7 @@ repeated in every entry.
 
 ---
 
-## PDF tools (15)
+## PDF tools (16)
 
 ### Organize
 
@@ -64,6 +64,7 @@ repeated in every entry.
 |---|---|---|
 | **Compress PDF** | Reduces file size by tidying the document structure losslessly. Balanced and maximum also shrink high-resolution photos and scans inside (balanced: above 200 DPI down to 150; maximum: above 120 DPI down to 96) and re-save them as JPEG. Plain colour and greyscale pictures are the ones touched; CMYK, indexed and specially encoded images are left as they are, and transparency is kept. Text stays sharp because it is never rasterised. | Level: low / balanced / maximum |
 | **Repair PDF** | Recovers a damaged or corrupt PDF — a chopped cross-reference table, a truncated download. The only tool that accepts a file which fails the normal readable-PDF check, since that is the whole reason it needs repairing. | — |
+| **OCR PDF** | Makes a scanned PDF searchable. Each scanned page is read and its text laid over the scan invisibly, so you can search, select and copy it; the scan itself is not changed, and turned pages are handled as you see them. Tuned for printed English and other Latin-script text; handwriting and other scripts come out poorly. Takes a few seconds per page, and a PDF that already has text on every page is turned away unless you choose to read every page. On the hosted site one run reads at most 30 pages. | Skip pages that already have text (on by default) |
 
 ### Convert
 
@@ -173,9 +174,11 @@ aspirational. Three things were removed rather than shipped:
   suite and scanner drivers respectively — neither of which could be made to
   work reliably offline on every machine.
 
-**OCR PDF** and **PDF to PDF/A** shipped once and have since been retired. They
-depended on AGPL-licensed components and system packages that every other tool
-manages without. Old links to them now open the PDF hub.
+**PDF to PDF/A** shipped once and has since been retired. It depended on
+AGPL-licensed components and system packages that every other tool manages
+without. Old links to it now open the PDF hub. **OCR PDF** was retired with it
+and has since returned, rebuilt on permissively licensed components that install
+with the rest of the app and need nothing extra on the machine.
 
 ## Known limits, stated plainly
 

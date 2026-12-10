@@ -168,6 +168,9 @@ const MARK = {
       <path d="M23.9 23.6h.1M25.2 24.9h.1M24.5 22.3l2.9 2.9" />
     </>
   ),
+  search: (
+    <path d="M23 19.6c1.9-.1 3.4 1.4 3.4 3.3 0 1.9-1.5 3.4-3.4 3.4-1.9 0-3.4-1.5-3.4-3.4 0-1.9 1.5-3.3 3.4-3.3zM25.5 25.4c.9.9 1.8 1.8 2.8 2.8" />
+  ),
   rotate: (
     <path d="M27.8 23.1c-.4-2.3-2-3.9-4.3-3.9-2.4 0-4.2 1.9-4.2 4.3 0 2.5 1.9 4.4 4.4 4.3 1.6 0 2.9-.8 3.7-2.1M28.2 19.6c0 1.2-.1 2.3-.3 3.5-1.1-.1-2.2-.2-3.3-.4" />
   ),
@@ -288,6 +291,7 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "organize-pdf": doodle("organize-pdf", withSticker(PAGES, MARK.shuffle)),
   "compress-pdf": doodle("compress-pdf", withSticker(PAGE, MARK.compress)),
   "repair-pdf": doodle("repair-pdf", withSticker(PAGE, MARK.bandage)),
+  "ocr-pdf": doodle("ocr-pdf", withSticker(PAGE, MARK.search)),
   "resize-image": doodle("resize-image", withSticker(PICTURE, MARK.resize)),
   "compress-image": doodle("compress-image", withSticker(PICTURE, MARK.compress)),
   "convert-image": doodle("convert-image", withSticker(PICTURE, MARK.swap)),

@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://yogan-toolz.vercel.app">
-    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 50 tools, download a checked result" width="100%">
+    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 51 tools, download a checked result" width="100%">
   </a>
 </p>
 
@@ -18,7 +18,7 @@
 
 ## What is YOGAN-Toolz?
 
-YOGAN-Toolz is a free, open-source set of 50 PDF, image, video, audio and social tools. Merge, split, compress, convert,
+YOGAN-Toolz is a free, open-source set of 51 PDF, image, video, audio and social tools. Merge, split, compress, convert,
 watermark, protect and unlock PDFs, edit images, cut videos and audio in the browser, or run
 the whole thing on your own computer so your files never leave it.
 
@@ -26,8 +26,8 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
 
 ## Features
 
-- **PDF tools (15):** Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF,
-  Compress PDF, Repair PDF, Rotate PDF, Add page numbers, Add watermark, Crop PDF,
+- **PDF tools (16):** Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF,
+  Compress PDF, Repair PDF, OCR PDF (make scans searchable), Rotate PDF, Add page numbers, Add watermark, Crop PDF,
   Protect PDF (AES-256 password), Unlock PDF, PDF to JPG, JPG to PDF
 - **Image tools (11):** Resize, Compress, Convert (JPG, PNG, WebP, TIFF, BMP), Crop,
   Rotate and flip, Upscale, Remove background, Remove watermark, Auto enhance,
@@ -50,7 +50,7 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
 - **No watermarks, no daily limits:** the output is yours, as many times as you like.
 - **Simple to use:** drag and drop or paste a file, pick the options, download.
 - **Built on proven libraries:** pypdf, pikepdf (qpdf), PDFium, reportlab, Pillow,
-  OpenCV and ffmpeg.
+  OpenCV, ffmpeg, and RapidOCR on ONNX Runtime for OCR.
 
 ### Coming soon
 
@@ -116,6 +116,9 @@ Based on [YOGAN-Toolz](https://github.com/RavanaYogan/YOGAN-Toolz) by
 ```
 
 Third-party components keep their own licenses. No Python dependency is AGPL or GPL.
+OCR PDF uses RapidOCR (Apache-2.0), ONNX Runtime (MIT) and PaddleOCR PP-OCR models
+(Apache-2.0); the vendored recognition model's license and source are in
+[backend/src/app/models/ocr](backend/src/app/models/ocr).
 The video tools run the static ffmpeg binary shipped by `imageio-ffmpeg` (a GPL-3.0
 build) as a separate program; it is not linked into this code.
 
