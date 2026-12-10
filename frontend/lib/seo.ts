@@ -16,6 +16,7 @@ const SEARCH_TITLES: Record<string, string> = {
   "extract-pages": "Extract Pages from PDF Online Free",
   "organize-pdf": "Organize PDF Pages Online: Reorder and Sort",
   "repair-pdf": "Repair PDF Online Free: Fix Corrupted PDF",
+  "ocr-pdf": "OCR PDF Online Free: Make Scanned PDF Searchable",
   "jpg-to-pdf": "JPG to PDF Converter Online Free",
   "pdf-to-jpg": "PDF to JPG Converter Online Free",
   "rotate-pdf": "Rotate PDF Online Free: Turn PDF Pages",
@@ -82,6 +83,7 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "remove-pages": ["edit pdf", "delete pdf pages", "remove pages from pdf"],
   "extract-pages": ["extract pdf pages", "save pdf pages separately"],
   "repair-pdf": ["repair pdf", "fix corrupted pdf", "recover pdf"],
+  "ocr-pdf": ["ocr pdf", "searchable pdf", "make pdf searchable", "scanned pdf to text", "pdf text recognition"],
   "resize-image": ["resize image", "change image size", "image resizer", "resize photo"],
   "convert-image": ["convert image", "png to jpg", "jpg to png", "webp to jpg"],
   "crop-image": ["crop image", "crop photo online", "image cropper"],
@@ -110,6 +112,7 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
 const HOW_TO: Record<string, string> = {
   "jpg-to-pdf": "convert JPG to PDF",
   "pdf-to-jpg": "convert PDF to JPG",
+  "ocr-pdf": "make a scanned PDF searchable",
   "rotate-flip-image": "rotate and flip an image",
   "auto-enhance": "enhance a photo",
   "pinterest-download": "download a Pinterest video or photo",

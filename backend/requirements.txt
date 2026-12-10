@@ -36,6 +36,12 @@ opencv-python-headless>=4.10
 # opencv anyway; listed because the code imports it directly.
 numpy>=2.0
 
+# OCR PDF: text detection and recognition (PP-OCR models, Apache-2.0) run on
+# ONNX Runtime (MIT). Pip wheels only: no Tesseract, no system packages.
+# The English recognition model is vendored in src/app/models/ocr.
+rapidocr>=3.10,<4
+onnxruntime>=1.20
+
 # Video decode, GIF encode, and the muxer for the social downloaders. Ships its own
 # static ffmpeg binary, so no system ffmpeg is required.
 imageio-ffmpeg>=0.6.0

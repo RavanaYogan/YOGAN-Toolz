@@ -53,6 +53,7 @@ Backend (`backend/pyproject.toml`, pinned by `backend/uv.lock`):
 | `imageio-ffmpeg` | the video and audio tools and the social downloader mux; bundles a static ffmpeg 7.x |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening; bundles its own libs, no system package |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service`. Arrives with opencv anyway; declared because the code imports it directly |
+| `rapidocr`, `onnxruntime` | OCR PDF: PP-OCR text detection and recognition on the CPU. Pip wheels only, no Tesseract; the English model is vendored in `backend/src/app/models/ocr` |
 | `yt-dlp` | Pinterest and Instagram download, the only networked tools (section 13) |
 | `pytest`, `httpx` | dev group: test runner and the API test client |
 
@@ -110,7 +111,7 @@ document processing — is fully offline.
 ### Verify the install before trusting it
 
 ```bash
-cd backend  && uv run pytest -q                 # expect: 482 passed
+cd backend  && uv run pytest -q                 # expect: 504 passed
 cd ../frontend && npx tsc --noEmit && npm run build
 curl -s localhost:8000/health                   # expect: {"status":"ok"}
 ```
@@ -173,6 +174,7 @@ Backend settings read from env with the `YOGAN_` prefix (`backend/src/app/config
 | `YOGAN_CORS_ORIGINS` | `["http://localhost:3000"]` | allowed browser origins |
 | `YOGAN_AUDIT_LOG_FILE` | `~/.local/share/yogan-toolz/audit.log` | JSON audit trail, created `0600` |
 | `YOGAN_LOG_FILENAMES` | `false` | log real filenames instead of digests |
+| `YOGAN_OCR_MAX_PAGES` | unset | most pages one OCR PDF run recognises. Unset: 30 in hosted mode, no limit self-hosted |
 
 Frontend: `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`).
 
@@ -184,7 +186,7 @@ Abandoned files still expire on schedule.
 ## 5. Tests
 
 ```bash
-cd backend  && uv run pytest                 # 482 processor + API tests pass
+cd backend  && uv run pytest                 # 504 processor + API tests pass
 cd frontend && npm run lint && npx tsc --noEmit
 cd frontend && npm run build                 # catches build-only failures
 ```
@@ -260,6 +262,7 @@ you know what landed on the box.
 | `Pillow` | image encode/decode; JPG to PDF, PDF to JPG encoding, Compress PDF re-encoding and the Pillow-backed image tools |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service` |
+| `rapidocr`, `onnxruntime` | OCR PDF text detection and recognition (Apache-2.0, MIT). The English recognition model is vendored in the repo, so nothing is downloaded at runtime |
 | `imageio-ffmpeg` | the video and audio tools, plus the social downloader mux. Ships a static ffmpeg 7.x |
 | `yt-dlp` | Pinterest and Instagram download (section 13) |
 | `pytest`, `httpx` | dev group, installed by default: the test suite and its API client |
@@ -321,7 +324,7 @@ cd backend && uv sync                       # builds .venv, installs the 7.2 lis
 cd ../frontend && npm ci                    # installs exactly what the lockfile pins
 cd ..
 
-cd backend && uv run pytest -q               # expect: 482 passed
+cd backend && uv run pytest -q               # expect: 504 passed
 cd ../frontend && npx tsc --noEmit && npm run build
 cd .. && ./scripts/start.sh                  # http://localhost:3000
 ```
@@ -366,6 +369,7 @@ Pick the mature library for the operation rather than forcing everything through
 | Protect, Unlock, Repair | `pikepdf` |
 | Compress PDF | `pikepdf` (lossless qpdf structure pass); balanced/maximum also downsample 8-bit RGB/grey images to JPEG with `Pillow`, written back in place via `pikepdf` |
 | PDF to JPG | `pypdfium2` renders (behind a module-level lock: PDFium is not thread-safe), `Pillow` encodes JPG/PNG/WEBP |
+| OCR PDF | `pypdfium2` renders at 300 DPI (same lock), `rapidocr` on `onnxruntime` reads the lines, `reportlab` draws them as invisible text, `pypdf` merges the layer on |
 | Add page numbers, Add watermark | `reportlab` draws a one-page overlay per target page, `pypdf` merges it on, via the shared `overlay_service` |
 | Image encoding (WEBP) | `Pillow` |
 | Video to GIF | `imageio-ffmpeg` (bundled static ffmpeg), two-pass palette |
@@ -456,12 +460,13 @@ the formatter scrubs any key named password/secret/token as a backstop.
 
 ## 12. Current status
 
-50 tools, all working end-to-end. The catalog is closed: every card does
+51 tools, all working end-to-end. The catalog is closed: every card does
 something. Office conversions, Scan to PDF, and the LLM tools (AI Summarizer,
 Translate) were removed — the last two because they would have sent documents to
 a third-party API. OCR PDF and PDF to PDF/A were removed later, along with the
-AGPL dependencies and system packages they relied on; their old URLs redirect to
-`/pdf`.
+AGPL dependencies and system packages they relied on. OCR PDF has since returned
+on a pip-only, permissive stack (RapidOCR and ONNX Runtime, no system packages)
+and is served at `/ocr-pdf` again; `/pdf-to-pdfa` still redirects to `/pdf`.
 
 | Tool | Verified behaviour |
 |---|---|
@@ -472,6 +477,7 @@ AGPL dependencies and system packages they relied on; their old URLs redirect to
 | Organize PDF | drag-reorder and delete, verified by page labels |
 | Compress PDF | 6.2 MB two-page 300 DPI scan -> 434 KB (93.2%) at balanced, 92 KB (98.6%) at maximum |
 | Repair PDF | chopped xref table -> all 8 pages recovered |
+| OCR PDF | upright scan + sideways scan (`/Rotate 90`) + born-digital page -> 2 of 3 pages recognised, every word read back by pypdf, scan images byte-identical |
 | PDF to JPG | 1 page -> bare image; many -> ZIP; 300 DPI -> 2480x3509 px |
 | Rotate PDF | /Rotate set per page; two 90 turns accumulate to 180 |
 | Protect PDF | AES-256 verified (bits=256, aesv3, R=6); wrong password refused |
