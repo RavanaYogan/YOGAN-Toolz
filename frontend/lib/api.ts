@@ -28,6 +28,8 @@ export type ProcessResult = {
   details: Record<string, string | number>;
   /** Short-lived download permission on the hosted site, where links cannot carry a login header. */
   download_token?: string | null;
+  /** Text read from the file as Markdown, for tools that extract it (OCR PDF). */
+  text?: string | null;
 };
 
 export class ApiError extends Error {}

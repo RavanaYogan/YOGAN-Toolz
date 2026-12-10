@@ -14,6 +14,7 @@ from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen.canvas import Canvas
 
 from app.config import settings
+from app.processors import ocr_pdf
 from app.processors.ocr_pdf import HOSTED_MAX_PAGES, OCRPDFProcessor, _page_limit
 from app.services.ocr_service import OCREngine, OCRModelError
 from app.services.validation_service import ValidationError
@@ -175,6 +176,28 @@ def test_pages_with_text_are_skipped_by_default(tmp_path: Path):
     first_page, second_page = PdfReader(output).pages
     assert first_page.extract_text().strip() == "Already searchable"
     assert "invoice" in _words(second_page.extract_text())
+
+
+def test_markdown_covers_every_page_in_order(tmp_path: Path):
+    source = _mixed_pdf(tmp_path)
+
+    result = processor.process(tmp_path / "out.pdf", input_path=source)
+
+    first_section, second_section = result.text.split("## Page 2")
+    assert first_section.startswith("## Page 1\n\nAlready searchable")
+    assert "invoice" in _words(second_section)
+
+
+def test_markdown_escapes_lines_that_look_like_syntax():
+    page_markdown = ocr_pdf._page_markdown(
+        0, ["# Total", "- 3 items", "1. first", "plain"]
+    )
+
+    assert page_markdown == "## Page 1\n\n\\# Total\n\\- 3 items\n\\1. first\nplain"
+
+
+def test_markdown_marks_a_page_with_no_text():
+    assert ocr_pdf._page_markdown(4, []).endswith("_No text found on this page._")
 
 
 def test_ocr_all_pages_recognises_text_pages_too(tmp_path: Path):

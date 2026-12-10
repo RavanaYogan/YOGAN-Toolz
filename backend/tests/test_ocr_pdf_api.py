@@ -47,6 +47,8 @@ def test_ocr_pdf_roundtrip(client, tmp_path: Path):
     assert body["filename"] == "scan_ocr.pdf"
     assert body["page_count"] == 1
     assert body["details"]["Pages recognised"] == "1 of 1"
+    assert body["text"].startswith("## Page 1\n\n")
+    assert "Searchable invoice 1187" in body["text"]
     download = client.get(f"/api/v1/results/{body['result_id']}/download")
     assert download.headers["content-type"] == "application/pdf"
     text = PdfReader(io.BytesIO(download.content)).pages[0].extract_text()
