@@ -25,6 +25,8 @@ class ProcessResponse(BaseModel):
     details: dict[str, Any] = {}
     #: Hosted mode only: signs the download link, which cannot carry a header.
     download_token: str | None = None
+    #: Text read from the file as Markdown, for tools that extract it (OCR PDF).
+    text: str | None = None
 
 
 class ErrorResponse(BaseModel):
