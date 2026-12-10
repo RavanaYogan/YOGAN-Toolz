@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Python-3.12%2B-blue.svg" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/Next.js-16-black.svg" alt="Next.js 16">
   <a href="#run-it-on-your-own-computer"><img src="https://img.shields.io/badge/Docker-compose-2496ED.svg" alt="Docker"></a>
+  <a href="https://pypi.org/project/yogan-toolz-mcp/"><img src="https://img.shields.io/pypi/v/yogan-toolz-mcp?label=MCP%20server" alt="YOGAN-Toolz MCP server on PyPI"></a>
   <a href="https://github.com/RavanaYogan/YOGAN-Toolz/stargazers"><img src="https://img.shields.io/github/stars/RavanaYogan/YOGAN-Toolz?style=social" alt="GitHub stars"></a>
 </p>
 
@@ -78,6 +79,36 @@ Open http://localhost:3000. Stop it with `docker compose down`. It is reachable 
 your computer only, and works offline (apart from the Pinterest and Instagram downloaders).
 
 Prefer running it without Docker? Follow [RUNBOOK.md](RUNBOOK.md).
+
+### Use it from Claude, Cursor and other AI agents (MCP)
+
+The same tools are available to AI agents through
+[yogan-toolz-mcp](https://github.com/RavanaYogan/yogan-toolz-mcp), an MCP (Model Context
+Protocol) server on [PyPI](https://pypi.org/project/yogan-toolz-mcp/). Ask your agent to
+"compress this PDF" or "turn this clip into a GIF" and it runs the tool on your own
+computer. No Docker, no upload, nothing to host. It needs [uv](https://docs.astral.sh/uv/).
+
+Claude Code:
+
+```bash
+claude mcp add yogan-toolz --scope user -- uvx yogan-toolz-mcp
+```
+
+Claude Desktop, Cursor, VS Code and other MCP clients use this server entry:
+
+```json
+{
+  "mcpServers": {
+    "yogan-toolz": {
+      "command": "uvx",
+      "args": ["yogan-toolz-mcp"]
+    }
+  }
+}
+```
+
+The [yogan-toolz-mcp README](https://github.com/RavanaYogan/yogan-toolz-mcp#readme) has the
+setup for each client, the full tool list and an optional folder allowlist.
 
 ## Documentation
 
