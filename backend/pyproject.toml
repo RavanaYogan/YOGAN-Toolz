@@ -30,6 +30,11 @@ dependencies = [
     # Array bridge between Pillow and OpenCV in image_service. Comes in with
     # opencv anyway; declared because the code imports it directly.
     "numpy>=2.0",
+    # OCR PDF: text detection and recognition (PP-OCR models, Apache-2.0) run
+    # on ONNX Runtime (MIT). Pip wheels only: no Tesseract, no system packages.
+    # The English recognition model is vendored in src/app/models/ocr.
+    "rapidocr>=3.10,<4",
+    "onnxruntime>=1.20",
     # Video decode and GIF encode. Ships a static ffmpeg binary, so Video to GIF
     # needs no system package.
     "imageio-ffmpeg>=0.6.0",

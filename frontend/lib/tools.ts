@@ -36,7 +36,7 @@ export const DOMAIN_META: Record<
     label: "PDF",
     title: "PDF tools",
     blurb:
-      "Merge, split, compress, rotate, watermark, unlock and repair documents.",
+      "Merge, split, compress, rotate, watermark, unlock, repair and OCR documents.",
   },
   image: {
     href: "/images",
@@ -154,6 +154,17 @@ const ALL_TOOLS: Tool[] = [
     domain: "pdf",
     icon: DOODLES["repair-pdf"],
     available: true,
+  },
+  {
+    slug: "ocr-pdf",
+    title: "OCR PDF",
+    description:
+      "Make a scanned PDF searchable and copyable, with the scan itself left untouched.",
+    category: "Optimize PDF",
+    domain: "pdf",
+    icon: DOODLES["ocr-pdf"],
+    available: true,
+    isNew: true,
   },
 
 
