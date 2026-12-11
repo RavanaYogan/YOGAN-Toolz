@@ -108,6 +108,22 @@ def test_crop_image_returns_the_requested_box(client, make_photo):
         assert image.size == (100, 80)
 
 
+def test_a_truncated_upload_is_a_400_not_a_server_error(client, make_photo, tmp_path):
+    complete = make_photo("in.jpg", size=(800, 600), noise=40)
+    truncated = tmp_path / "truncated.jpg"
+    truncated.write_bytes(complete.read_bytes()[:4000])
+    upload = _upload(client, truncated, mime="image/jpeg")
+    assert upload.status_code == 200
+
+    response = client.post(
+        "/api/v1/tools/resize-image",
+        json={"file_id": upload.json()["file_id"], "width": 100},
+    )
+
+    assert response.status_code == 400
+    assert "damaged or incomplete" in response.json()["detail"]
+
+
 def test_crop_outside_the_frame_is_a_400(client, make_photo):
     stored = _upload(client, make_photo("in.png", size=(240, 180))).json()
 
