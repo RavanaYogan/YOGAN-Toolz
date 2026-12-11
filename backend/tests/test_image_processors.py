@@ -89,6 +89,17 @@ def test_resize_needs_at_least_one_dimension(make_photo, tmp_path):
         )
 
 
+def test_a_truncated_image_is_a_validation_error(make_photo, tmp_path):
+    complete = make_photo("in.jpg", size=(800, 600), noise=40)
+    truncated = tmp_path / "truncated.jpg"
+    truncated.write_bytes(complete.read_bytes()[:4000])
+
+    with pytest.raises(ValidationError, match="damaged or incomplete"):
+        image_resize_processor.process(
+            tmp_path / "out.jpg", input_path=truncated, width=100
+        )
+
+
 def test_resize_refuses_an_output_beyond_the_pixel_budget(make_photo, tmp_path):
     with pytest.raises(ValidationError, match="too large to produce"):
         image_resize_processor.process(
@@ -313,6 +324,37 @@ def test_remove_background_auto_keeps_the_subject(make_photo, tmp_path):
 
     assert _pixel(output, 120, 90)[3] == 255
     assert _pixel(output, 2, 2)[3] == 0
+
+
+def test_remove_background_auto_segments_large_photos_on_a_smaller_copy(
+    make_photo, tmp_path, monkeypatch
+):
+    import cv2
+
+    from app.processors import image_remove_background
+
+    segmented_sizes = []
+    real_grabcut = cv2.grabCut
+
+    def recording_grabcut(image, *args, **kwargs):
+        segmented_sizes.append(image.shape[:2])
+        return real_grabcut(image, *args, **kwargs)
+
+    monkeypatch.setattr(cv2, "grabCut", recording_grabcut)
+    monkeypatch.setattr(image_remove_background, "GRABCUT_MAX_PIXELS", 20_000)
+    output = tmp_path / "out.png"
+
+    image_remove_background_processor.process(
+        output,
+        input_path=make_photo("in.png", size=(480, 360)),
+        method="auto",
+    )
+
+    height, width = segmented_sizes[0]
+    assert height * width <= 20_000
+    assert _size(output) == (480, 360)
+    assert _pixel(output, 240, 180)[3] == 255
+    assert _pixel(output, 3, 3)[3] == 0
 
 
 def test_remove_background_accepts_an_explicit_colour(make_photo, tmp_path):
