@@ -6,6 +6,7 @@ import { AUDIO_ACCEPT, AUDIO_HINT, VIDEO_HINT, durationOf } from "@/components/A
 import MultiInputTool from "@/components/MultiInputTool";
 import UploadSlot from "@/components/UploadSlot";
 import { Field, Slider, SubmitButton } from "@/components/ui";
+import { VIDEO_ACCEPT } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 export default function ReplaceVideoAudioPage() {
@@ -28,7 +29,7 @@ export default function ReplaceVideoAudioPage() {
     >
       {({ busy, run, setError }) => (
         <>
-          <UploadSlot title="Video" kind="video" accept="video/*" label="Upload your video" hint={VIDEO_HINT} files={video} onChange={setVideo} onError={setError} />
+          <UploadSlot title="Video" kind="video" accept={VIDEO_ACCEPT} label="Upload your video" hint={VIDEO_HINT} files={video} onChange={setVideo} onError={setError} />
           <UploadSlot
             title="New audio"
             kind="audio"

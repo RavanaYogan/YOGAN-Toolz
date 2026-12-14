@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, Slider, SubmitButton, Toggle } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { VIDEO_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 function Controls({
@@ -71,7 +71,7 @@ export default function CompressVideoPage() {
       description="Shrink a video's file size without wrecking the picture."
       endpoint="compress-video"
       kind="video"
-      accept="video/*"
+      accept={VIDEO_ACCEPT}
       uploadLabel="Upload your video"
       uploadHint="MP4, MOV, WEBM, MKV, AVI and anything else ffmpeg reads. Up to 100 MB."
       onRun={runTool}

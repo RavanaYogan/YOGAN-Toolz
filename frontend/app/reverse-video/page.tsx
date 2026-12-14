@@ -2,7 +2,7 @@
 
 import { SubmitButton } from "@/components/ui";
 import SingleFileTool from "@/components/SingleFileTool";
-import { runTool } from "@/lib/api";
+import { VIDEO_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 const MAX_SECONDS = 20;
@@ -52,7 +52,7 @@ export default function ReverseVideoPage() {
       description="Play a short clip backwards, sound included."
       endpoint="reverse-video"
       kind="video"
-      accept="video/*"
+      accept={VIDEO_ACCEPT}
       uploadLabel="Upload your video"
       uploadHint={`MP4, MOV, WEBM, MKV, AVI. Up to ${MAX_SECONDS}s of footage.`}
       onRun={runTool}

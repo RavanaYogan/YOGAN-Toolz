@@ -57,7 +57,7 @@ Backend (`backend/pyproject.toml`, pinned by `backend/uv.lock`):
 | `reportlab` | draws the overlays for Add page numbers and Add watermark, and the signature on Sign PDF |
 | `weasyprint` | HTML to PDF and EPUB to PDF (BSD). Needs the system Pango library; never fetches from the network or disk |
 | `Pillow` | image encode/decode, JPG to PDF, PDF to JPG encoding, Compress PDF JPEG re-encoding, GIF output checks |
-| `imageio-ffmpeg` | the video and audio tools and the social downloader mux; bundles a static ffmpeg 7.x |
+| `imageio-ffmpeg` | the video and audio tools and the social downloader mux; bundles a static ffmpeg 9.x |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening; bundles its own libs, no system package |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service`. Arrives with opencv anyway; declared because the code imports it directly |
 | `rapidocr`, `onnxruntime` | OCR PDF: PP-OCR text detection and recognition on the CPU. Pip wheels only, no Tesseract; the English model is vendored in `backend/src/app/models/ocr` |
@@ -271,7 +271,7 @@ you know what landed on the box.
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening |
 | `numpy` | the array bridge between Pillow and OpenCV in `image_service` |
 | `rapidocr`, `onnxruntime` | OCR PDF text detection and recognition (Apache-2.0, MIT). The English recognition model is vendored in the repo, so nothing is downloaded at runtime |
-| `imageio-ffmpeg` | the video and audio tools, plus the social downloader mux. Ships a static ffmpeg 7.x |
+| `imageio-ffmpeg` | the video and audio tools, plus the social downloader mux. Ships a static ffmpeg 9.x |
 | `yt-dlp` | Pinterest and Instagram download (section 13) |
 | `pytest`, `httpx` | dev group, installed by default: the test suite and its API client |
 
@@ -499,7 +499,7 @@ and is served at `/ocr-pdf` again; `/pdf-to-pdfa` still redirects to `/pdf`.
 | Compress video | 640x480 clip at CRF 32 -> 131 KB to 88 KB (32%) |
 | Convert video | MP4 -> WEBM re-encodes to VP9 + Opus and plays back |
 | Extract audio | video with a tone track -> playable MP3; a track-less video is rejected before encoding, not after |
-| Merge video | two clips, one with no audio -> one clip, silence-padded to match, correct combined duration |
+| Merge video | two clips, one with no audio -> one clip, silence-padded to match, correct combined duration; matching clips -> stream copy, codec unchanged |
 | Rotate video | 320x240 rotated 90 degrees -> 240x320 |
 | Crop video | 320x240 cropped to 200x150 at (10,10) -> exactly 200x150 |
 | Reverse video | 1.5s clip -> 1.5s clip playing end to front, audio included |

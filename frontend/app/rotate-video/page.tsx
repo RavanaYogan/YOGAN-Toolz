@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, RadioRow, SubmitButton } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { VIDEO_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 type Angle = "90" | "180" | "270";
@@ -51,7 +51,7 @@ export default function RotateVideoPage() {
       description="Turn a sideways or upside-down clip the right way up."
       endpoint="rotate-video"
       kind="video"
-      accept="video/*"
+      accept={VIDEO_ACCEPT}
       uploadLabel="Upload your video"
       uploadHint="MP4, MOV, WEBM, MKV, AVI and anything else ffmpeg reads. Up to 100 MB."
       onRun={runTool}

@@ -1,3 +1,4 @@
+import base64
 import io
 from pathlib import Path
 
@@ -206,6 +207,58 @@ def test_merge_video_combines_two_uploads(client, make_video):
 
     assert body["status"] == "completed"
     assert body["details"]["Clips"] == 2
+
+
+def test_merge_video_keeps_the_uploaded_container(client, make_video):
+    first = _upload(client, make_video("a.mkv", seconds=1.0), mime="video/x-matroska").json()
+    second = _upload(client, make_video("b.mkv", seconds=1.0), mime="video/x-matroska").json()
+
+    body = client.post(
+        "/api/v1/tools/merge-video",
+        json={"file_ids": [first["file_id"], second["file_id"]]},
+    ).json()
+
+    assert body["filename"] == "merged.mkv"
+    assert body["details"]["Quality"].startswith("Original quality")
+
+
+def test_video_frames_returns_one_still_per_time(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=2.0, size="320x240")).json()
+
+    body = client.post(
+        "/api/v1/tools/video-frames",
+        json={"file_id": stored["file_id"], "times": [0, 1.0, 99], "width": 160},
+    ).json()
+
+    assert len(body["frames"]) == 3
+    # A time past the end still shows the last frame rather than nothing.
+    assert all(frame and frame.startswith("data:image/jpeg;base64,") for frame in body["frames"])
+    jpeg = base64.b64decode(body["frames"][1].split(",", 1)[1])
+    with Image.open(io.BytesIO(jpeg)) as image:
+        assert image.size == (160, 120)
+
+
+def test_mpeg_ts_uploads_and_previews(client, make_video):
+    """MPEG-TS crashed the ffmpeg 7.0.2 binary that imageio-ffmpeg 0.6 shipped."""
+    stored = _upload(client, make_video("clip.ts", seconds=1.0), mime="video/mp2t").json()
+
+    body = client.post(
+        "/api/v1/tools/video-frames", json={"file_id": stored["file_id"], "times": [0.5]}
+    ).json()
+
+    assert stored["kind"] == "video"
+    assert body["frames"][0].startswith("data:image/jpeg;base64,")
+
+
+def test_video_frames_limits_the_count(client, make_video):
+    stored = _upload(client, make_video("clip.mp4", seconds=1.0)).json()
+
+    response = client.post(
+        "/api/v1/tools/video-frames",
+        json={"file_id": stored["file_id"], "times": [0.1] * 13},
+    )
+
+    assert response.status_code == 422
 
 
 def test_merge_video_needs_two_files(client, make_video):

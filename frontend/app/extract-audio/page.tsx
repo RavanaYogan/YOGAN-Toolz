@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, RadioRow, SubmitButton } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { VIDEO_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 type Format = "mp3" | "wav" | "aac" | "m4a";
@@ -52,7 +52,7 @@ export default function ExtractAudioPage() {
       description="Pull the soundtrack out of a video as MP3, WAV, AAC or M4A."
       endpoint="extract-audio"
       kind="video"
-      accept="video/*"
+      accept={VIDEO_ACCEPT}
       uploadLabel="Upload your video"
       uploadHint="MP4, MOV, WEBM, MKV, AVI and anything else ffmpeg reads. Up to 100 MB."
       onRun={runTool}
