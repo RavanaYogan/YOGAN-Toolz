@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, Slider, SubmitButton } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { VIDEO_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 function Controls({
@@ -51,7 +51,7 @@ export default function SpeedVideoPage() {
       description="Speed a clip up or slow it down, from 0.25x to 4x."
       endpoint="speed-video"
       kind="video"
-      accept="video/*"
+      accept={VIDEO_ACCEPT}
       uploadLabel="Upload your video"
       uploadHint="MP4, MOV, WEBM, MKV, AVI and anything else ffmpeg reads. Up to 100 MB."
       onRun={runTool}

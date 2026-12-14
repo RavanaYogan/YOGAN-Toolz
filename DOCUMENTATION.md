@@ -43,7 +43,7 @@ PDF" processor.
 |---|---|
 | Tools | 63 - 23 PDF, 11 image, 10 video, 9 audio, 7 file, 3 social |
 | Backend | Python 3.12, FastAPI, ~6,400 lines in `backend/src` |
-| Tests | 561 collected, 561 pass |
+| Tests | 569 collected, 569 pass |
 | Frontend | Next.js 16, React 19, ~3,600 lines, 44 static routes |
 | External services | none |
 | Outbound network calls | the three social downloaders, behind one flag |
@@ -76,7 +76,7 @@ transitive and must not be installed by hand.
 | `numpy` | 2.5 | the array bridge between Pillow and OpenCV in `image_service`, and between Pillow and RapidOCR |
 | `rapidocr` | 3.10+ (below 4) | Apache-2.0. OCR PDF: PP-OCR text detection and recognition. The wheel bundles the PP-OCRv6 detection and angle models; the English recognition model is vendored in `backend/src/app/models/ocr` |
 | `onnxruntime` | 1.20+ | MIT. Runs the PP-OCR models on the CPU for `rapidocr` |
-| `imageio-ffmpeg` | 0.6+ | ships a **static ffmpeg 7.0.2**; drives the video and audio tools and the social downloader mux |
+| `imageio-ffmpeg` | 0.8.2+ | ships a **static ffmpeg 9.0.2**; drives the video and audio tools and the social downloader mux. The 7.0.2 binary in earlier releases crashed on MPEG-TS (`.ts`, `.mts`, `.m2ts`) |
 | `yt-dlp` | 2026.07 | Pinterest and Instagram metadata and download |
 | `pytest`, `httpx` | dev group | test runner and API test client, installed by `uv sync` by default |
 
@@ -101,13 +101,12 @@ libraries and needs no `libgl1`/`libglib2.0`), any database, any broker, any key
 
 ### 2.3 Bundled ffmpeg capabilities
 
-`imageio-ffmpeg` ships ffmpeg **7.0.2-static** (johnvansickle build). What it can
+`imageio-ffmpeg` ships ffmpeg **9.0.2** (static, GPL-3.0 build). What it can
 and cannot do decides what video tools are possible without new dependencies.
 Probed directly:
 
-| Present | `subtitles`, `ass` (libass), `overlay`, `drawbox`, `delogo`, `loudnorm`, `volume`, `amix`, `acrossfade`, `xfade`, `fade`, `vidstabdetect`, `tile`, `hstack`, `vstack`, `boxblur`, `pixelize`, `reverse`, `colorchannelmixer` |
+| Present | `subtitles`, `ass` (libass), `overlay`, `drawbox`, `drawtext`, `delogo`, `loudnorm`, `volume`, `amix`, `acrossfade`, `xfade`, `fade`, `vidstabdetect`, `tile`, `hstack`, `vstack`, `boxblur`, `pixelize`, `reverse`, `colorchannelmixer` |
 |---|---|
-| **Absent** | **`drawtext`** — text burned onto video must be rendered to a PNG with Pillow and composited with `overlay` |
 
 Encoders available: `libx264`, `libx265`, `libvpx-vp9`, `libmp3lame`, `aac`,
 `gif`, `webp`.
@@ -450,7 +449,7 @@ resize or upscale before it is built.
 | Compress video | `POST /tools/compress-video` | 640x480 at CRF 32 goes 131 KB to 88 KB |
 | Convert video | `POST /tools/convert-video` | MP4 to WEBM re-encodes to VP9 + Opus and plays |
 | Extract audio | `POST /tools/extract-audio` | tone track to playable MP3; a track-less video is rejected *before* encoding |
-| Merge video | `POST /tools/merge-video` | two clips, one silent, one output silence-padded to match |
+| Merge video | `POST /tools/merge-video` | matching clips joined by stream copy (no re-encode, container kept); mixed clips re-encoded at CRF 18 to the largest frame and highest frame rate, a silent clip padded to match |
 | Rotate video | `POST /tools/rotate-video` | 320x240 rotated 90° gives 240x320 |
 | Crop video | `POST /tools/crop-video` | 320x240 cropped to 200x150 at (10,10) gives exactly 200x150 |
 | Reverse video | `POST /tools/reverse-video` | 1.5s clip plays end to front, audio included |
@@ -599,6 +598,7 @@ POST /tools/compress-video     {file_id, crf?, max_width?}
 POST /tools/convert-video      {file_id, format}       mp4|mov|mkv|webm|avi
 POST /tools/extract-audio      {file_id, format}       mp3|wav|aac|m4a
 POST /tools/merge-video        {file_ids}
+POST /tools/video-frames       {file_id, times, width?}  JPEG data URLs, max 12, for previews
 POST /tools/rotate-video       {file_id, angle}        90|180|270
 POST /tools/crop-video         {file_id, x, y, width, height}
 POST /tools/reverse-video      {file_id}
@@ -857,7 +857,7 @@ them yet.
 
 ### 11.3 Video
 
-All confirmed available in the bundled ffmpeg 7.0.2 static build.
+All confirmed available in the bundled ffmpeg 9.0.2 static build.
 
 | Tool | What | ffmpeg piece |
 |---|---|---|
@@ -865,7 +865,7 @@ All confirmed available in the bundled ffmpeg 7.0.2 static build.
 | **Mute audio** | strip the track | `-an` |
 | **Replace / add audio** | swap the track, or mix one in | `-map`, `amix` |
 | **Normalize volume** | fix clips that are too quiet | `loudnorm` |
-| **Add logo watermark** | PNG corner overlay with opacity. For *text*, render it to a PNG with Pillow first — `drawtext` is **not** in this build | `overlay` |
+| **Add logo watermark** | PNG corner overlay with opacity. Text can use `drawtext`, present since the ffmpeg 9 upgrade | `overlay` |
 | **Burn in subtitles** | upload an SRT alongside the video | `subtitles` (libass present) |
 | **Stabilize** | two-pass shake removal | `vidstabdetect` + `vidstabtransform` |
 | **Contact sheet** | a grid of thumbnails as one image | `tile` |

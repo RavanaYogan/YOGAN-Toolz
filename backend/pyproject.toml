@@ -36,8 +36,9 @@ dependencies = [
     "rapidocr>=3.10,<4",
     "onnxruntime>=1.20",
     # Video decode and GIF encode. Ships a static ffmpeg binary, so Video to GIF
-    # needs no system package.
-    "imageio-ffmpeg>=0.6.0",
+    # needs no system package. 0.8.2+ ships ffmpeg 9: the 7.0.2 binary of earlier
+    # releases crashes on MPEG-TS (.ts, .mts, .m2ts) files.
+    "imageio-ffmpeg>=0.8.2",
     # Pinterest and Instagram download. The ONLY component here that touches
     # the network, and only when those tools are used. See RUNBOOK.md section 13.
     "yt-dlp>=2024.8.6",

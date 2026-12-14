@@ -5,7 +5,7 @@ import { Repeat, Rewind, Sparkles } from "lucide-react";
 
 import SingleFileTool from "@/components/SingleFileTool";
 import { Field, RadioRow, Slider, SubmitButton, Toggle } from "@/components/ui";
-import { runTool } from "@/lib/api";
+import { VIDEO_ACCEPT, runTool } from "@/lib/api";
 import type { UploadedFile } from "@/lib/api";
 
 type Dither = "sierra2_4a" | "bayer" | "none";
@@ -248,7 +248,7 @@ export default function VideoToGifPage() {
       description="Turn a clip into a looping GIF. Trim it, size it, and pick how it moves."
       endpoint="video-to-gif"
       kind="video"
-      accept="video/*"
+      accept={VIDEO_ACCEPT}
       uploadLabel="Upload your video"
       uploadHint="MP4, MOV, WEBM, MKV, AVI and anything else ffmpeg reads. Up to 100 MB."
       onRun={runTool}

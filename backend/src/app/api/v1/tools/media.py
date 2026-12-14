@@ -1,5 +1,7 @@
 """Endpoints for the media tools."""
 
+import base64
+
 from fastapi import APIRouter, HTTPException
 
 from app.config import settings
@@ -33,12 +35,17 @@ from app.schemas.media import (
     SocialVideoInfoResponse,
     SpeedVideoRequest,
     TrimVideoRequest,
+    VideoFramesRequest,
+    VideoFramesResponse,
     VideoToGifRequest,
 )
-from app.services import social_video_service
+from app.services import ffmpeg_service, social_video_service
 from app.services.file_service import file_service
 from app.services.tool_service import resolve_inputs, run_tool
-from app.services.validation_service import ValidationError
+from app.services.validation_service import ValidationError, validation_service
+
+#: How far before the end the last frame is read, since a seek to the very end finds none.
+END_OF_VIDEO_MARGIN_SECONDS = 0.1
 
 router = APIRouter(prefix="/tools", tags=["tools"])
 
@@ -129,8 +136,26 @@ def extract_audio(request: ExtractAudioRequest) -> ProcessResponse:
 @router.post("/merge-video", response_model=ProcessResponse)
 def merge_video(request: MergeVideoRequest) -> ProcessResponse:
     inputs = resolve_inputs(request.file_ids, kind="video")
+    suffix = video_merge_processor.output_suffix(inputs)
 
-    return run_tool(video_merge_processor, "merged.mp4", input_paths=inputs)
+    return run_tool(video_merge_processor, f"merged{suffix}", input_paths=inputs)
+
+
+@router.post("/video-frames", response_model=VideoFramesResponse)
+def video_frames(request: VideoFramesRequest) -> VideoFramesResponse:
+    """Stills of an uploaded video, so any format can be previewed, not only what a browser plays."""
+    stored = _get_video(request.file_id)
+    duration = validation_service.inspect_video(stored.path).duration
+    last = max(duration - END_OF_VIDEO_MARGIN_SECONDS, 0.0) if duration else None
+
+    frames = []
+    for seconds in request.times:
+        at = min(seconds, last) if last is not None else seconds
+        jpeg = ffmpeg_service.grab_frame(stored.path, at, request.width)
+        frames.append(
+            f"data:image/jpeg;base64,{base64.b64encode(jpeg).decode('ascii')}" if jpeg else None
+        )
+    return VideoFramesResponse(frames=frames)
 
 
 @router.post("/rotate-video", response_model=ProcessResponse)
