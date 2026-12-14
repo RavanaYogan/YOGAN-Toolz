@@ -15,6 +15,7 @@ from pptx import Presentation
 from pptx.util import Emu
 
 from app.processors.base import Outcome, PDFProcessor
+from app.processors.pdf_to_image import _PDFIUM_LOCK
 from app.services.validation_service import ValidationError
 
 logger = logging.getLogger(__name__)
@@ -57,7 +58,8 @@ class PDFToPPTProcessor(PDFProcessor):
 
     def _run(self, output_path: Path, *, input_path: Path) -> Outcome:
         try:
-            document = pdfium.PdfDocument(input_path)
+            with _PDFIUM_LOCK:
+                document = pdfium.PdfDocument(input_path)
         except pdfium.PdfiumError as exc:
             if "password" in str(exc).lower():
                 raise ValidationError(
@@ -71,17 +73,21 @@ class PDFToPPTProcessor(PDFProcessor):
                 raise ValidationError(f"PDF to PPT takes at most {MAX_PAGES} pages.")
 
             presentation = Presentation()
-            slide_emu = slide_size(*document[0].get_size())
+            with _PDFIUM_LOCK:
+                slide_emu = slide_size(*document[0].get_size())
             presentation.slide_width, presentation.slide_height = (Emu(side) for side in slide_emu)
             slide_width, slide_height = presentation.slide_width, presentation.slide_height
 
             for index in range(page_count):
-                page = document[index]
-                try:
-                    page_width, page_height = page.get_size()
-                    picture = _render_page(page)
-                finally:
-                    page.close()
+                # PDFium is not thread-safe; the lock is taken per page so a long
+                # run never blocks other PDFium work for minutes.
+                with _PDFIUM_LOCK:
+                    page = document[index]
+                    try:
+                        page_width, page_height = page.get_size()
+                        picture = _render_page(page)
+                    finally:
+                        page.close()
 
                 fit = min(slide_width / page_width, slide_height / page_height)
                 width, height = round(page_width * fit), round(page_height * fit)
@@ -95,7 +101,8 @@ class PDFToPPTProcessor(PDFProcessor):
                 )
             presentation.save(str(output_path))
         finally:
-            document.close()
+            with _PDFIUM_LOCK:
+                document.close()
 
         logger.info(
             "Slides written",
