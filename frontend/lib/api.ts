@@ -14,6 +14,12 @@ export type UploadKind =
 
 /** Image pickers name HEIC and HEIF too: desktops often give those files no MIME type. */
 export const IMAGE_ACCEPT = "image/*,.heic,.heif";
+/**
+ * Every video container ffmpeg reads. Extensions as well as video/*, since
+ * browsers give some of these (.mkv, .ts, .mts, .vob) no video MIME type.
+ */
+export const VIDEO_ACCEPT =
+  "video/*,.mp4,.m4v,.mov,.mkv,.webm,.avi,.wmv,.asf,.flv,.f4v,.3gp,.3g2,.ts,.mts,.m2ts,.mpg,.mpeg,.vob,.ogv,.mxf,.dv,.rm,.rmvb,.divx";
 
 export type UploadedFile = {
   file_id: string;
@@ -189,6 +195,22 @@ export function zipFiles(
 
 export function mergeVideos(fileIds: string[]): Promise<ProcessResult> {
   return runTool("merge-video", { file_ids: fileIds });
+}
+
+/** JPEG stills of an uploaded video at `times` seconds, as data URLs; null where none could be read. */
+export async function videoFrames(
+  fileId: string,
+  times: number[],
+  width = 320,
+): Promise<(string | null)[]> {
+  const response = await apiFetch(`${API_BASE}/api/v1/tools/video-frames`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file_id: fileId, times, width }),
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  const body: { frames: (string | null)[] } = await response.json();
+  return body.frames;
 }
 
 export type SocialVideoInfo = {

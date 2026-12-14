@@ -6,6 +6,8 @@ from app.processors.video_compress import CRF_RANGE, WIDTH_RANGE
 from app.processors.video_merge import MAX_FILES, MIN_FILES
 from app.processors.video_speed import FACTOR_RANGE
 
+MAX_PREVIEW_FRAMES = 12
+
 
 class VideoToGifRequest(BaseModel):
     file_id: str
@@ -47,6 +49,21 @@ class ConvertVideoRequest(BaseModel):
 class ExtractAudioRequest(BaseModel):
     file_id: str
     format: Literal["mp3", "wav", "aac", "m4a"] = "mp3"
+
+
+class VideoFramesRequest(BaseModel):
+    """Stills for a trim preview: a filmstrip, or the frame under a handle."""
+
+    file_id: str
+    #: Seconds into the video, one frame each. Past the end means the last frame.
+    times: list[float] = Field(min_length=1, max_length=MAX_PREVIEW_FRAMES)
+    #: Frame width in pixels. Height follows the source aspect ratio.
+    width: int = Field(default=320, ge=64, le=960)
+
+
+class VideoFramesResponse(BaseModel):
+    #: JPEG data URLs in the order asked for; None where no frame could be read.
+    frames: list[str | None]
 
 
 class MergeVideoRequest(BaseModel):

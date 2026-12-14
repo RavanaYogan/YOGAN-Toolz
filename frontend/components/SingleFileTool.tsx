@@ -28,7 +28,7 @@ type Props = {
     run: (payload: Record<string, unknown>) => void;
     /**
      * Object URL for the upload as the browser already holds it, so a tool can
-     * show or play what it is about to act on. Null unless an image or audio upload.
+     * show or play what it is about to act on. Null unless an image, audio or video upload.
      */
     inputUrl: string | null;
     /** The file as the user picked it, for tools that draw its pages in the browser. */
@@ -133,7 +133,7 @@ export default function SingleFileTool({
     try {
       const uploaded = await uploadFile(selected[0], kind);
       releaseInputUrl();
-      if (kind === "image" || kind === "audio") {
+      if (kind === "image" || kind === "audio" || kind === "video") {
         const url =
           kind === "image"
             ? await imagePreviewUrl(selected[0], uploaded)

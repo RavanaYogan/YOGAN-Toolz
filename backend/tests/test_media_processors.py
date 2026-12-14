@@ -339,7 +339,46 @@ def test_merge_concatenates_clips(make_video, tmp_path):
 
     info = validation_service.inspect_video(result.output_path)
     assert info.duration == pytest.approx(2.5, abs=0.4)
-    assert (info.width, info.height) == (320, 240)
+    # The largest clip sets the frame, so no clip is scaled down.
+    assert (info.width, info.height) == (640, 480)
+    assert result.details["Quality"].startswith("Re-encoded")
+
+
+def test_merge_keeps_the_highest_frame_rate(make_video, tmp_path):
+    output = tmp_path / "out.mp4"
+    slow = make_video("a.mp4", seconds=1.0, fps=24)
+    fast = make_video("b.mp4", seconds=1.0, fps=50)
+
+    result = video_merge_processor.process(output, input_paths=[slow, fast])
+
+    assert validation_service.inspect_video(result.output_path).fps == pytest.approx(50, abs=0.5)
+
+
+def test_merge_joins_matching_clips_without_re_encoding(make_video, tmp_path):
+    """Same codec, size and rate: the streams are copied, so quality is untouched."""
+    a = make_video("a.mp4", seconds=1.0, audio=True)
+    b = make_video("b.mp4", seconds=1.5, audio=True)
+    output = tmp_path / f"out{video_merge_processor.output_suffix([a, b])}"
+
+    result = video_merge_processor.process(output, input_paths=[a, b])
+
+    info = validation_service.inspect_video(result.output_path)
+    assert result.details["Quality"].startswith("Original quality")
+    # The fixture encodes mpeg4; a re-encode would have produced h264.
+    assert info.codec == "mpeg4"
+    assert info.duration == pytest.approx(2.5, abs=0.3)
+
+
+def test_merge_keeps_the_clips_own_container(make_video):
+    clips = [make_video("a.mkv", seconds=1.0), make_video("b.mkv", seconds=1.0)]
+
+    assert video_merge_processor.output_suffix(clips) == ".mkv"
+
+
+def test_merge_of_mismatched_clips_is_mp4(make_video):
+    clips = [make_video("a.mkv", seconds=1.0), make_video("b.mkv", seconds=1.0, size="640x480")]
+
+    assert video_merge_processor.output_suffix(clips) == ".mp4"
 
 
 def test_merge_fills_silence_for_a_clip_with_no_audio(make_video, tmp_path):
