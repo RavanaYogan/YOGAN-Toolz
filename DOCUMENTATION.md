@@ -15,7 +15,7 @@ Companion documents:
 ## 1. What this is
 
 A local-first document, image and video toolkit. A browser UI on `:3000`, a
-FastAPI service on `:8000`, and 51 tools that process files entirely on the
+FastAPI service on `:8000`, and 63 tools that process files entirely on the
 machine they were opened on.
 
 The design thesis is one sentence: **your files never leave your machine.** No
@@ -41,9 +41,9 @@ PDF" processor.
 
 | | |
 |---|---|
-| Tools | 51 - 16 PDF, 11 image, 10 video, 9 audio, 2 file, 3 social |
+| Tools | 63 - 23 PDF, 11 image, 10 video, 9 audio, 7 file, 3 social |
 | Backend | Python 3.12, FastAPI, ~6,400 lines in `backend/src` |
-| Tests | 504 collected, 504 pass, ~5,900 lines |
+| Tests | 561 collected, 561 pass |
 | Frontend | Next.js 16, React 19, ~3,600 lines, 44 static routes |
 | External services | none |
 | Outbound network calls | the three social downloaders, behind one flag |
@@ -68,7 +68,9 @@ transitive and must not be installed by hand.
 | `pypdf` | 6.0+ | merge, split, rotate, crop, remove/extract/organize pages; merges the page number, watermark and OCR text overlays onto pages |
 | `pikepdf` | 10.10+ | protect, unlock, repair, Compress PDF structure and in-place image replacement. Bundles `libqpdf`, so no system qpdf is needed |
 | `pypdfium2` | 5.0+ | rendering: PDF to JPG and the page images OCR PDF reads. Google's PDFium engine, Apache-2.0 / BSD-3-Clause, bundled in the wheel |
-| `reportlab` | 4.2+ | BSD. Draws the one-page overlays for Add page numbers and Add watermark, and the invisible text layer for OCR PDF |
+| `reportlab` | 4.2+ | BSD. Draws the one-page overlays for Add page numbers and Add watermark, the invisible text layer for OCR PDF, and the pages of TXT and CSV to PDF |
+| `python-pptx` | 1.0+ | MIT. Writes PDF to PPT's slides. Pulls in `lxml` (BSD-3-Clause) and `XlsxWriter` (BSD-2-Clause) |
+| `weasyprint` | 66+ | BSD-3-Clause. HTML and EPUB to PDF. Pulls in `pydyf`, `tinycss2`, `cssselect2` (BSD), `tinyhtml5`, `fonttools` (MIT) and `Pyphen` (used under MPL-1.1 / LGPL). Needs the system Pango library (LGPL) |
 | `Pillow` | 12.3 | all image encode/decode; JPG to PDF; PDF to JPG encoding; Compress PDF JPEG re-encoding; GIF output checks |
 | `opencv-python-headless` | 5.0 | GrabCut, inpainting, CLAHE, non-local-means denoise, upscale sharpening |
 | `numpy` | 2.5 | the array bridge between Pillow and OpenCV in `image_service`, and between Pillow and RapidOCR |
@@ -187,7 +189,7 @@ frontend/
   app/page.tsx              landing: choose a hub
   app/pdf|images|videos|audio|files|social/
                             one hub per domain
-  app/<slug>/page.tsx       one page per tool, 51 of them
+  app/<slug>/page.tsx       one page per tool, 63 of them
   app/globals.css           the liquid-glass design system (713 lines)
   components/               shared UI
   lib/tools.ts              the tool registry that drives all navigation
@@ -308,13 +310,13 @@ raises `KeyError` at runtime.
 
 ---
 
-## 5. The 51 tools
+## 5. The 63 tools
 
 Every row is a shipped vertical: processor, tests, schema, endpoint, page and
 registry entry. A tool lives on the hub for the file you *bring* it, not the file
 it returns — JPG to PDF starts from an image, so it sits under Images.
 
-### 5.1 PDF tools (16)
+### 5.1 PDF tools (23)
 
 | Tool | Endpoint | Library | Verified behaviour |
 |---|---|---|---|
@@ -333,6 +335,13 @@ it returns — JPG to PDF starts from an image, so it sits under Images.
 | Crop PDF | `POST /tools/crop` | pypdf | margins trimmed on one page or the whole document |
 | Protect PDF | `POST /tools/protect` | pikepdf | AES-256 verified (bits=256, aesv3, R=6) |
 | Unlock PDF | `POST /tools/unlock` | pikepdf | encryption removed, pages intact, wrong password rejected |
+| Flatten PDF | `POST /tools/flatten` | pikepdf | a filled text field's value is in the page text and `/AcroForm` is gone; an annotation with an appearance is drawn into the page |
+| PDF to PPT | `POST /tools/pdf-to-ppt` | pypdfium2 + python-pptx | 3 pages to 3 slides, slide size from the first page, clamped to PowerPoint's 1 to 56 inch range |
+| PDF Reader | none, in the browser | pdf.js | renders pages as they scroll into view; nothing is uploaded |
+| Sign PDF | `POST /tools/sign-pdf` | reportlab + pypdf | a signature placed at (0.5, 0.5) on page 2 lands there and nowhere else; transparency kept |
+| PDF Form Filler | `POST /tools/form-fields`, `POST /tools/fill-form` | pypdf + pikepdf | text, checkbox, radio and choice fields read and filled; max length and options enforced; Lock the answers flattens them into the page |
+| Redact PDF | `POST /tools/redact` | pypdfium2 + pypdf | a found word is gone from the extracted text; redacted pages are re-rendered as images, document info and forms dropped |
+| Share PDF | `POST /shares`, `GET /shares/{id}` | none | link opens without sign-in, only its owner can switch it off, 404 after 24 hours, then purged |
 
 Unlock is **not a cracker**. It removes protection from a PDF the user can
 already open, and its wrong-password error is vague on purpose so it confirms
@@ -448,6 +457,22 @@ resize or upscale before it is built.
 | Speed control | `POST /tools/speed-video` | factor 2.0 halves duration; 0.25 quadruples it |
 | Folder to ZIP | `POST /tools/folder-to-zip` | files land at their folder paths; `..` and duplicate paths rejected |
 | Files to ZIP | `POST /tools/folder-to-zip` | same endpoint, each path a bare file name; the page renames repeats to `name (2).ext` |
+| TXT to PDF | `POST /tools/txt-to-pdf` | line order kept, form feed starts a page, cp1252 and UTF-16 read, binary refused at upload |
+| CSV to PDF | `POST /tools/csv-to-pdf` | header on every page of a 300-row table, semicolons sniffed, markup in cells drawn as text |
+| ZIP to PDF | `POST /tools/zip-to-pdf` | page1, page2, page10 in that order; entry names never touch the disk; unpacking past the size limit refused |
+| HTML to PDF | `POST /tools/html-to-pdf` | Cyrillic and Tamil shaped; `file://`, plain paths and `http` images and stylesheets are not loaded, `data:` ones are |
+| EPUB to PDF | `POST /tools/epub-to-pdf` | spine order kept, title kept; the book's own images and CSS load, `../` escapes and outside URLs do not; DRM refused |
+
+TXT and CSV to PDF draw with the DejaVu Sans fonts vendored in
+[backend/src/app/fonts](backend/src/app/fonts) (Bitstream Vera licence, text
+alongside), because reportlab's built-in Helvetica covers Latin-1 only. Uploads
+for them use the `text` kind, which decodes UTF-8, UTF-16 or cp1252 and refuses
+binary data; ZIP to PDF uses the `zip` kind.
+
+HTML and EPUB to PDF render with WeasyPrint. Its fetcher is replaced: it serves
+`data:` URIs and, for an EPUB, files from inside the uploaded archive, and refuses
+everything else, so a page cannot make the server read its disk or call out.
+Pango is the one system library this needs (section 2).
 
 Every video tool runs through
 [ffmpeg_service.py](backend/src/app/services/ffmpeg_service.py), so ffmpeg is
@@ -719,7 +744,8 @@ cd frontend && npm run build             # catches build-only failures
 ```
 
 The default suite is **hermetic**: yt-dlp is replaced with fakes, so a plain
-`pytest` run makes no network call. It needs no system packages either.
+`pytest` run makes no network call. It needs no system packages either: the
+HTML and EPUB to PDF tests skip themselves when Pango is missing.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -803,12 +829,10 @@ them yet.
 
 | Tool | What | Library |
 |---|---|---|
-| **Redact PDF** | true removal: pypdfium2 locates the text, pikepdf rewrites the content stream to delete the text object, not a black rectangle over it | pypdfium2 + pikepdf |
 | **Strip metadata** | drop `/Info` and XMP: author, producer, dates, edit history | pikepdf |
 | **PDF to text** | one `.txt`, or a ZIP per page | pypdfium2 |
 | **Extract images** | pull every embedded image into a ZIP | pikepdf |
 | **Deskew / auto-rotate scan** | straighten skewed scans and turn sideways pages upright | to be chosen |
-| **Flatten PDF** | bake form fields and annotations in so they cannot be edited back | pikepdf |
 | **Grayscale PDF** | strip colour; shrinks print jobs substantially | pikepdf + Pillow |
 | **N-up / booklet** | 2 or 4 pages per sheet | pypdf |
 | **Change page size** | A4 to Letter and back, scaled not cropped | pypdf |

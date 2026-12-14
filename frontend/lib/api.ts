@@ -2,7 +2,15 @@ import { getAccessToken, supabase } from "@/lib/supabase";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
-export type UploadKind = "pdf" | "image" | "video" | "audio" | "damaged_pdf" | "any";
+export type UploadKind =
+  | "pdf"
+  | "image"
+  | "video"
+  | "audio"
+  | "text"
+  | "zip"
+  | "damaged_pdf"
+  | "any";
 
 /** Image pickers name HEIC and HEIF too: desktops often give those files no MIME type. */
 export const IMAGE_ACCEPT = "image/*,.heic,.heif";
@@ -234,4 +242,55 @@ export function downloadUrl(resultId: string, downloadToken?: string | null): st
 export function previewUrl(resultId: string, downloadToken?: string | null): string {
   const url = downloadUrl(resultId, downloadToken);
   return `${url}${url.includes("?") ? "&" : "?"}preview=true`;
+}
+
+export type FormField = {
+  name: string;
+  kind: "text" | "checkbox" | "radio" | "choice";
+  value: string | boolean;
+  options: string[];
+  multiline: boolean;
+  max_length: number | null;
+};
+
+/** The fillable fields of an uploaded PDF, for PDF Form Filler. */
+export async function formFields(fileId: string): Promise<FormField[]> {
+  const response = await apiFetch(`${API_BASE}/api/v1/tools/form-fields`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file_id: fileId }),
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  const body: { fields: FormField[] } = await response.json();
+  return body.fields;
+}
+
+export type ShareLink = {
+  share_id: string;
+  filename: string;
+  /** Epoch second the link stops working. */
+  expires_at: number;
+  /** Full public URL of the link. */
+  url: string;
+};
+
+/** Makes a 24-hour public link to an uploaded PDF. */
+export async function createShare(fileId: string): Promise<ShareLink> {
+  const response = await apiFetch(`${API_BASE}/api/v1/shares`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file_id: fileId }),
+  });
+  if (!response.ok) throw new ApiError(await readError(response));
+  const body: Omit<ShareLink, "url"> & { path: string } = await response.json();
+  return { ...body, url: `${API_BASE}${body.path}` };
+}
+
+/** Stops a share link working now. */
+export async function revokeShare(shareId: string): Promise<void> {
+  const response = await apiFetch(
+    `${API_BASE}/api/v1/shares/${encodeURIComponent(shareId)}/revoke`,
+    { method: "POST" },
+  );
+  if (!response.ok) throw new ApiError(await readError(response));
 }

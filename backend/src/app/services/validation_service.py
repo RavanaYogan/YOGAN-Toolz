@@ -44,6 +44,17 @@ class ArchiveInfo:
 
 
 @dataclass(frozen=True)
+class ZipInfo:
+    #: Files in the archive, folders not counted.
+    entry_count: int
+
+
+@dataclass(frozen=True)
+class PresentationInfo:
+    slide_count: int
+
+
+@dataclass(frozen=True)
 class ImageInfo:
     width: int
     height: int
@@ -136,6 +147,19 @@ class ValidationService:
             return PDFInfo(page_count=len(reader.pages), encrypted=reader.is_encrypted)
         except (PdfReadError, ValueError) as exc:
             raise ValidationError("PDF structure is unreadable.") from exc
+
+    def inspect_zip(self, path: Path) -> ZipInfo:
+        """Validate an uploaded ZIP opens and holds at least one file."""
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValidationError("File is empty or missing.")
+        try:
+            with zipfile.ZipFile(path) as archive:
+                entry_count = sum(1 for info in archive.infolist() if not info.is_dir())
+        except (zipfile.BadZipFile, OSError, ValueError) as exc:
+            raise ValidationError("File is not a readable ZIP archive.") from exc
+        if entry_count == 0:
+            raise ValidationError("The ZIP archive is empty.")
+        return ZipInfo(entry_count=entry_count)
 
     def inspect_image(self, path: Path) -> ImageInfo:
         """Validate an uploaded image and return its dimensions and format."""
@@ -301,6 +325,34 @@ class ValidationService:
                     f"Archive has {file_count} files, expected {expected_files}."
                 )
             return ArchiveInfo(file_count=file_count)
+        except OutputValidationError:
+            path.unlink(missing_ok=True)
+            raise
+
+    def validate_presentation_output(
+        self, path: Path, expected_slides: int | None = None
+    ) -> PresentationInfo:
+        """Verify a produced PowerPoint file opens and has the slides it should.
+
+        Mirrors validate_output: deletes the file on failure.
+        """
+        from pptx import Presentation
+        from pptx.exc import PackageNotFoundError
+
+        try:
+            if not path.is_file() or path.stat().st_size == 0:
+                raise OutputValidationError("Output presentation was not created.")
+            try:
+                slide_count = len(Presentation(str(path)).slides)
+            except (PackageNotFoundError, zipfile.BadZipFile, KeyError, ValueError) as exc:
+                raise OutputValidationError("Output presentation is not readable.") from exc
+            if slide_count == 0:
+                raise OutputValidationError("Output presentation has no slides.")
+            if expected_slides is not None and slide_count != expected_slides:
+                raise OutputValidationError(
+                    f"Presentation has {slide_count} slides, expected {expected_slides}."
+                )
+            return PresentationInfo(slide_count=slide_count)
         except OutputValidationError:
             path.unlink(missing_ok=True)
             raise

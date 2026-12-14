@@ -7,13 +7,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import files, results, session
+from app.api.v1 import files, results, session, shares
 from app.api.v1.tools import (
     archive,
     audio,
     convert,
+    documents,
     edit,
     edit_more,
+    forms,
     images,
     media,
     merge,
@@ -25,6 +27,7 @@ from app.api.v1.tools import (
 from app.config import settings
 from app.logging_config import configure_logging
 from app.services.auth_service import require_user
+from app.services.share_service import share_service
 from app.services.validation_service import OutputValidationError, ValidationError
 from app.services.workspace_service import workspace_service
 
@@ -38,6 +41,7 @@ async def _purge_loop() -> None:
         await asyncio.sleep(PURGE_INTERVAL_SECONDS)
         try:
             await asyncio.to_thread(workspace_service.purge_expired)
+            await asyncio.to_thread(share_service.purge_expired)
         except Exception:
             logger.exception("Workspace purge failed")
 
@@ -46,6 +50,7 @@ async def _purge_loop() -> None:
 async def lifespan(app: FastAPI):
     configure_logging()
     workspace_service.purge_expired()
+    share_service.purge_expired()
     task = asyncio.create_task(_purge_loop())
     yield
     task.cancel()
@@ -96,6 +101,8 @@ async def _output_error(request: Request, exc: OutputValidationError) -> JSONRes
 
 # Results authorize themselves: a download link cannot carry a bearer token.
 app.include_router(results.router, prefix="/api/v1")
+# A share link is opened by people without an account: the random id is the key.
+app.include_router(shares.public_router, prefix="/api/v1")
 
 for router in (
     files.router,
@@ -105,13 +112,16 @@ for router in (
     pages.router,
     optimize.router,
     convert.router,
+    documents.router,
     edit.router,
     edit_more.router,
+    forms.router,
     images.router,
     media.router,
     audio.router,
     security.router,
     session.router,
+    shares.router,
 ):
     app.include_router(router, prefix="/api/v1", dependencies=[Depends(require_user)])
 

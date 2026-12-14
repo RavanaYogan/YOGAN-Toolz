@@ -3,11 +3,12 @@
 from fastapi import APIRouter
 
 from app.processors.pdf_to_image import FORMATS, pdf_to_image_processor
+from app.processors.pdf_to_ppt import pdf_to_ppt_processor
 from app.schemas.common import ProcessResponse
-from app.schemas.convert import PDFToImageRequest
+from app.schemas.convert import PDFToImageRequest, PDFToPPTRequest
 from app.services.file_service import file_service
 from app.services.page_selection import parse_page_selection
-from app.services.tool_service import run_tool
+from app.services.tool_service import resolve_inputs, run_tool
 
 router = APIRouter(prefix="/tools", tags=["tools"])
 
@@ -35,3 +36,9 @@ def pdf_to_image(request: PDFToImageRequest) -> ProcessResponse:
         quality=request.quality,
         pages=request.pages,
     )
+
+
+@router.post("/pdf-to-ppt", response_model=ProcessResponse)
+def pdf_to_ppt(request: PDFToPPTRequest) -> ProcessResponse:
+    (input_path,) = resolve_inputs([request.file_id])
+    return run_tool(pdf_to_ppt_processor, f"{input_path.stem}.pptx", input_path=input_path)

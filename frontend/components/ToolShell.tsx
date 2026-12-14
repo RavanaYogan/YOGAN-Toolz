@@ -10,10 +10,18 @@ type Props = {
   description: string;
   /** Tool slug, used to pick the icon and hue. Falls back to a neutral pane. */
   slug?: string;
+  /** False for tools that work in the browser alone, like PDF Reader: no sign-in needed. */
+  requiresSignIn?: boolean;
   children: ReactNode;
 };
 
-export default function ToolShell({ title, description, slug, children }: Props) {
+export default function ToolShell({
+  title,
+  description,
+  slug,
+  requiresSignIn = true,
+  children,
+}: Props) {
   const tool = slug ? TOOLS.find((entry) => entry.slug === slug) : undefined;
   const Icon = tool?.icon;
 
@@ -40,7 +48,7 @@ export default function ToolShell({ title, description, slug, children }: Props)
       </div>
 
       <div className="mt-10">
-        <AuthGate>{children}</AuthGate>
+        {requiresSignIn ? <AuthGate>{children}</AuthGate> : children}
       </div>
     </main>
   );
