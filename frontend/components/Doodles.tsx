@@ -115,6 +115,33 @@ const SOUND = (
   </>
 );
 
+/** A page of plain text, for TXT to PDF. */
+const TEXT_FILE = (
+  <>
+    <path d={PAGE_OUTLINE} />
+    <path d="M16.8 3.7c-.1 1.7 0 3.2.2 4.8 1.5.1 3 0 4.5-.1" />
+    <path d="M9.3 10.4c2.4-.2 4.8-.2 7.1 0M9.3 13.4c3-.2 5.9-.2 8.9 0M9.3 16.4c2.2-.1 4.4-.1 6.6 0M9.3 19.4c1.6-.1 3.2-.1 4.7 0" />
+  </>
+);
+
+/** A page ruled into cells, for CSV to PDF. */
+const SHEET = (
+  <>
+    <path d={PAGE_OUTLINE} />
+    <path d="M8.6 10.6c3.7-.2 7.4-.2 11.1 0M8.6 14.2c3.7-.2 7.4-.2 11.1 0M8.6 17.8c3.7-.2 7.4-.2 11.1 0" />
+    <path d="M12.4 7.4c-.2 3.9-.2 7.8 0 11.8M16.1 7.4c-.2 3.9-.2 7.8 0 11.8" />
+  </>
+);
+
+/** A page with a zip pull running down it, for ZIP to PDF. */
+const ZIP_FILE = (
+  <>
+    <path d={PAGE_OUTLINE} />
+    <path d="M12.9 4c-.1 2.4-.1 4.8 0 7.2M11.6 5.2h2.6M11.6 7.4h2.6M11.6 9.6h2.6" />
+    <path d="M11.8 11.4c.8-.1 1.6-.1 2.3 0 .1.9.1 1.7 0 2.6-.8.1-1.6.1-2.3 0-.1-.9-.1-1.7 0-2.6z" />
+  </>
+);
+
 /** Two pages fanned out, for the tools that take several documents. */
 const PAGES = (
   <>
@@ -253,8 +280,38 @@ const MARK = {
   mix: (
     <path d="M19.6 22.5c1.4-1.9 2.8-1.9 4.2 0 1.4 1.9 2.8 1.9 4.4 0M19.6 26.4c1.4-1.9 2.8-1.9 4.2 0 1.4 1.9 2.8 1.9 4.4 0" />
   ),
+  eye: (
+    <path d="M19.6 24c1.3-2.2 2.8-3.3 4.4-3.3 1.6 0 3.1 1.1 4.4 3.3-1.3 2.2-2.8 3.3-4.4 3.3-1.6 0-3.1-1.1-4.4-3.3zM24 22.8c.7 0 1.2.5 1.2 1.2 0 .7-.5 1.2-1.2 1.2-.7 0-1.2-.5-1.2-1.2 0-.7.5-1.2 1.2-1.2z" />
+  ),
+  slides: (
+    <path d="M19.8 20.2c2.8-.1 5.6-.1 8.4 0 .1 1.9.1 3.8 0 5.7-2.8.1-5.6.1-8.4 0-.1-1.9-.1-3.8 0-5.7zM24 26v2.2M22.2 28.6c.6-.5 1.2-1.1 1.8-1.6.6.5 1.2 1.1 1.8 1.6M21.8 24.4v-1.2M23.6 24.4v-2.4M25.4 24.4v-1.8" />
+  ),
+  press: (
+    <path d="M20 27.8c2.7-.1 5.3-.1 8 0M20.4 25.5c2.4-.1 4.8-.1 7.2 0M24 19.1c-.1 1.4-.1 2.8 0 4.2M22.3 21.6c.6.6 1.1 1.1 1.7 1.7.6-.6 1.1-1.1 1.7-1.7" />
+  ),
   zipper: (
     <path d="M24 19.3c-.1 2.4-.1 4.7 0 7.1M22.7 20.4h2.6M22.7 22.4h2.6M22.7 24.4h2.6M22.9 26.3c.8-.1 1.6-.1 2.3 0 .1.9.1 1.7 0 2.6-.8.1-1.6.1-2.3 0-.1-.9-.1-1.7 0-2.6z" />
+  ),
+  pen: (
+    <path d="M20.2 28c.3-1.2.6-2.3 1-3.4 2-2 4-4 6-5.9.5-.5 1.2-.5 1.6 0 .4.4.4 1.1 0 1.6-2 2-4 4-5.9 6-1.1.4-2.2.7-3.4 1zM25.9 20.7c.5.5 1.1 1.1 1.6 1.6" />
+  ),
+  tick: (
+    <path d="M19.9 20.3c1.8-.1 3.5-.1 5.3 0 .1 1.8.1 3.5 0 5.3-1.8.1-3.5.1-5.3 0-.1-1.8-.1-3.5 0-5.3zM21.2 23c.5.5 1 1 1.4 1.5 1-1.4 2.2-2.8 3.4-4.1M26.9 22.2h1.5M26.9 25h1.5M20.2 28.2c2.7-.1 5.4-.1 8.1 0" />
+  ),
+  redact: (
+    <>
+      <path d="M19.8 20.4c2.8-.1 5.6-.1 8.4 0 .1.8.1 1.5 0 2.3-2.8.1-5.6.1-8.4 0-.1-.8-.1-1.5 0-2.3zM19.8 25.2c1.9-.1 3.8-.1 5.6 0 .1.8.1 1.5 0 2.3-1.9.1-3.8.1-5.6 0-.1-.8-.1-1.5 0-2.3z" fill={MARK_STROKE} />
+      <path d="M26.7 26.4h1.6" />
+    </>
+  ),
+  code: (
+    <path d="M21.8 21c-.8 1-1.6 2-2.3 3 .7 1 1.5 2 2.3 3M26.2 21c.8 1 1.6 2 2.3 3-.7 1-1.5 2-2.3 3M24.8 20.2c-.5 2.6-1 5.1-1.6 7.6" />
+  ),
+  book: (
+    <path d="M24 21.1c-1.3-.9-2.8-1.2-4.4-1.1.1 2.4.1 4.8 0 7.2 1.6-.1 3.1.2 4.4 1.1 1.3-.9 2.8-1.2 4.4-1.1-.1-2.4-.1-4.8 0-7.2-1.6-.1-3.1.2-4.4 1.1zM24 21.1c0 2.4 0 4.8 0 7.1" />
+  ),
+  link: (
+    <path d="M23.1 21.4c.3-.3.7-.7 1-1 1-1 2.6-1 3.6 0s1 2.6 0 3.6c-.3.3-.7.7-1 1M24.9 26.6c-.3.3-.7.7-1 1-1 1-2.6 1-3.6 0s-1-2.6 0-3.6c.3-.3.7-.7 1-1M22.4 25.6c1.1-1.1 2.1-2.1 3.2-3.2" />
   ),
 } as const;
 
@@ -335,6 +392,18 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "add-audio-to-video": doodle("add-audio-to-video", withSticker(FILM, MARK.mix)),
   "folder-to-zip": doodle("folder-to-zip", withSticker(FOLDER, MARK.zipper)),
   "files-to-zip": doodle("files-to-zip", withSticker(PAGES, MARK.zipper)),
+  "txt-to-pdf": doodle("txt-to-pdf", withSticker(TEXT_FILE, MARK.page)),
+  "csv-to-pdf": doodle("csv-to-pdf", withSticker(SHEET, MARK.page)),
+  "zip-to-pdf": doodle("zip-to-pdf", withSticker(ZIP_FILE, MARK.page)),
+  "pdf-to-ppt": doodle("pdf-to-ppt", withSticker(PAGE, MARK.slides)),
+  "flatten-pdf": doodle("flatten-pdf", withSticker(PAGE, MARK.press)),
+  "pdf-reader": doodle("pdf-reader", withSticker(PAGE, MARK.eye)),
+  "sign-pdf": doodle("sign-pdf", withSticker(PAGE, MARK.pen)),
+  "pdf-form-filler": doodle("pdf-form-filler", withSticker(PAGE, MARK.tick)),
+  "redact-pdf": doodle("redact-pdf", withSticker(PAGE, MARK.redact)),
+  "share-pdf": doodle("share-pdf", withSticker(PAGE, MARK.link)),
+  "html-to-pdf": doodle("html-to-pdf", withSticker(TEXT_FILE, MARK.code)),
+  "epub-to-pdf": doodle("epub-to-pdf", withSticker(PAGES, MARK.book)),
 };
 
 /** A speech bubble with a heart in it, for the social tools. */

@@ -13,3 +13,7 @@ class UnlockRequest(BaseModel):
     file_id: str
     #: Never logged, never echoed back, never stored.
     password: str = ""
+
+
+class FlattenRequest(BaseModel):
+    file_id: str
