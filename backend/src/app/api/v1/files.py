@@ -13,11 +13,14 @@ router = APIRouter(prefix="/files", tags=["files"])
 @router.post("/upload", response_model=FileUploadResponse)
 def upload_file(
     file: UploadFile = File(...),
-    kind: Literal["pdf", "image", "video", "audio", "damaged_pdf", "any"] = Query(
+    kind: Literal[
+        "pdf", "image", "video", "audio", "text", "zip", "damaged_pdf", "any"
+    ] = Query(
         default="pdf",
         description=(
             "What the upload is validated as. 'image' for JPG to PDF, "
-            "'video' for Video to GIF; 'damaged_pdf' checks the signature "
+            "'video' for Video to GIF; 'text' for TXT and CSV to PDF; 'zip' "
+            "for ZIP to PDF; 'damaged_pdf' checks the signature "
             "only, for Repair PDF; 'any' takes the file unchecked and "
             "unlimited, for Folder to ZIP."
         ),

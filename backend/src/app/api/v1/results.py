@@ -23,6 +23,7 @@ router = APIRouter(prefix="/results", tags=["results"])
 MEDIA_TYPES = {
     ".pdf": "application/pdf",
     ".zip": "application/zip",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",

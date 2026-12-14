@@ -60,6 +60,12 @@ const SEARCH_TITLES: Record<string, string> = {
   "add-audio-to-video": "Add Music to Video Online Free",
   "folder-to-zip": "Folder to ZIP Online Free: Zip a Folder",
   "files-to-zip": "Create ZIP File Online Free",
+  "txt-to-pdf": "TXT to PDF Converter Online Free",
+  "csv-to-pdf": "CSV to PDF Converter Online Free",
+  "zip-to-pdf": "ZIP to PDF: Combine Images and PDFs in a ZIP",
+  "pdf-to-ppt": "PDF to PPT Converter Online Free",
+  "pdf-reader": "PDF Reader Online Free: View PDF in Browser",
+  "flatten-pdf": "Flatten PDF Online Free: Lock Form Fields",
 };
 
 /** Extra phrasings people type for the same job. */
@@ -103,6 +109,12 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "replace-video-audio": ["replace audio in video", "change video audio", "remove audio from video"],
   "add-audio-to-video": ["add music to video", "add audio to video", "add background music"],
   "folder-to-zip": ["zip folder", "folder to zip", "compress folder"],
+  "txt-to-pdf": ["txt to pdf", "text to pdf", "convert notepad to pdf", "text file to pdf"],
+  "csv-to-pdf": ["csv to pdf", "convert csv to pdf", "csv table to pdf", "spreadsheet to pdf"],
+  "zip-to-pdf": ["zip to pdf", "convert zip to pdf", "images in zip to pdf", "combine zip into pdf"],
+  "pdf-to-ppt": ["pdf to ppt", "pdf to powerpoint", "pdf to pptx", "convert pdf to slides"],
+  "pdf-reader": ["pdf reader", "pdf viewer", "open pdf online", "view pdf in browser"],
+  "flatten-pdf": ["flatten pdf", "flatten pdf form", "make pdf form not editable", "lock pdf fields"],
   "pinterest-download": ["pinterest video downloader", "download pinterest video", "save pinterest video", "pinterest to mp4", "pinterest image downloader", "download pinterest image"],
   "instagram-reels-download": ["instagram reels downloader", "download instagram reels", "save instagram reel", "reels to mp4"],
   "instagram-post-download": ["instagram photo downloader", "download instagram post", "instagram carousel downloader", "save instagram photos"],
@@ -126,6 +138,11 @@ const HOW_TO: Record<string, string> = {
   "audio-speed": "change audio speed",
   "folder-to-zip": "zip a folder",
   "files-to-zip": "zip files",
+  "txt-to-pdf": "convert TXT to PDF",
+  "csv-to-pdf": "convert CSV to PDF",
+  "zip-to-pdf": "convert a ZIP to PDF",
+  "pdf-to-ppt": "convert PDF to PPT",
+  "pdf-reader": "read a PDF online",
 };
 
 export function findTool(slug: string): Tool | undefined {

@@ -36,7 +36,7 @@ export const DOMAIN_META: Record<
     label: "PDF",
     title: "PDF tools",
     blurb:
-      "Merge, split, compress, rotate, watermark, unlock, repair and OCR documents.",
+      "Merge, split, compress, convert, watermark, unlock, flatten and OCR documents.",
   },
   image: {
     href: "/images",
@@ -61,7 +61,8 @@ export const DOMAIN_META: Record<
     href: "/files",
     label: "Files",
     title: "File tools",
-    blurb: "Pack files or whole folders of anything into a single archive.",
+    blurb:
+      "Pack files or whole folders into one archive, or turn text, CSV and ZIP files into a PDF.",
   },
   social: {
     href: "/social",
@@ -292,6 +293,43 @@ const ALL_TOOLS: Tool[] = [
     available: true,
   },
 
+  {
+    slug: "txt-to-pdf",
+    title: "TXT to PDF",
+    description:
+      "Turn a plain text file into a clean PDF, with every line break kept.",
+    category: "Convert to PDF",
+    domain: "files",
+    alsoIn: ["pdf"],
+    icon: DOODLES["txt-to-pdf"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "csv-to-pdf",
+    title: "CSV to PDF",
+    description:
+      "Print a CSV spreadsheet as a tidy table, with the header on every page.",
+    category: "Convert to PDF",
+    domain: "files",
+    alsoIn: ["pdf"],
+    icon: DOODLES["csv-to-pdf"],
+    available: true,
+    isNew: true,
+  },
+  {
+    slug: "zip-to-pdf",
+    title: "ZIP to PDF",
+    description:
+      "Combine every image and PDF inside a ZIP into one PDF, in file-name order.",
+    category: "Convert to PDF",
+    domain: "files",
+    alsoIn: ["pdf"],
+    icon: DOODLES["zip-to-pdf"],
+    available: true,
+    isNew: true,
+  },
+
   // --- Convert from PDF ---
   {
     slug: "pdf-to-jpg",
@@ -301,6 +339,18 @@ const ALL_TOOLS: Tool[] = [
     domain: "image",
     icon: DOODLES["pdf-to-jpg"],
     available: true,
+  },
+
+  {
+    slug: "pdf-to-ppt",
+    title: "PDF to PPT",
+    description:
+      "Turn each PDF page into a PowerPoint slide that looks exactly like the page.",
+    category: "Convert from PDF",
+    domain: "pdf",
+    icon: DOODLES["pdf-to-ppt"],
+    available: true,
+    isNew: true,
   },
 
   // --- Edit PDF ---
@@ -344,6 +394,18 @@ const ALL_TOOLS: Tool[] = [
     available: true,
   },
 
+  {
+    slug: "pdf-reader",
+    title: "PDF Reader",
+    description:
+      "Open and read a PDF right in your browser. The file never leaves your device.",
+    category: "Edit PDF",
+    domain: "pdf",
+    icon: DOODLES["pdf-reader"],
+    available: true,
+    isNew: true,
+  },
+
   // --- PDF Security ---
   {
     slug: "unlock-pdf",
@@ -364,6 +426,18 @@ const ALL_TOOLS: Tool[] = [
     domain: "pdf",
     icon: DOODLES["protect-pdf"],
     available: true,
+  },
+
+  {
+    slug: "flatten-pdf",
+    title: "Flatten PDF",
+    description:
+      "Bake form fields, comments and stamps into the pages so nobody can edit them.",
+    category: "PDF Security",
+    domain: "pdf",
+    icon: DOODLES["flatten-pdf"],
+    available: true,
+    isNew: true,
   },
 
   // --- Social ---

@@ -74,6 +74,18 @@ function fileSummary(file: UploadedFile): string {
     ].filter(Boolean);
     return parts.join(" · ") || "Audio";
   }
+  if (file.kind === "text") {
+    const lines = Number(file.details?.lines ?? 0);
+    const parts = [
+      lines ? `${lines.toLocaleString()} ${lines === 1 ? "line" : "lines"}` : null,
+      file.details?.encoding ?? null,
+    ].filter(Boolean);
+    return parts.join(" · ") || "Text";
+  }
+  if (file.kind === "zip") {
+    const files = Number(file.details?.files ?? 0);
+    return files ? `${files} ${files === 1 ? "file" : "files"} inside` : "ZIP archive";
+  }
   if (file.kind !== "pdf") return "Ready";
   // An encrypted PDF reports 0 pages: they cannot be counted without the
   // password. Say that rather than claim "0 pages".

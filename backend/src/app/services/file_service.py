@@ -9,6 +9,7 @@ from typing import BinaryIO
 from app.config import settings
 from app.logging_config import file_label
 from app.services import image_service
+from app.services.text_service import decode_text
 from app.services.auth_service import current_owner
 from app.services.validation_service import ValidationError, validation_service
 from app.services.workspace_service import RESULTS, UPLOADS, workspace_service
@@ -64,6 +65,8 @@ class FileService:
           image         a readable image (JPG to PDF)
           video         a decodable video (Video to GIF)
           audio         anything with a decodable sound track: audio files, or a video's sound
+          text          plain text in UTF-8, UTF-16 or cp1252 (TXT and CSV to PDF)
+          zip           a ZIP archive that opens and holds at least one file (ZIP to PDF)
           damaged_pdf   claims to be a PDF but need not open — Repair's input,
                         which by definition fails the normal check
           any           taken as-is, with no size limit: one file out of a
@@ -71,7 +74,7 @@ class FileService:
 
         The entry is removed if validation fails, so no unusable file lingers.
         """
-        if kind not in ("pdf", "image", "video", "audio", "damaged_pdf", "any"):
+        if kind not in ("pdf", "image", "video", "audio", "text", "zip", "damaged_pdf", "any"):
             raise ValueError(f"Unknown upload kind: {kind}")
 
         file_id, entry_dir = self.workspace.create_entry(UPLOADS)
@@ -126,6 +129,17 @@ class FileService:
                     "duration_seconds": f"{audio.duration:.2f}",
                     "format": target.suffix.lstrip(".").upper() or "Audio",
                 }
+            elif kind == "text":
+                content, encoding = decode_text(target)
+                page_count, encrypted = 0, False
+                details = {
+                    "lines": str(len(content.splitlines()) or 1),
+                    "encoding": encoding,
+                }
+            elif kind == "zip":
+                archive = self.validator.inspect_zip(target)
+                page_count, encrypted = 0, False
+                details = {"files": str(archive.entry_count)}
             elif kind == "any":
                 page_count, encrypted = 0, False
             else:

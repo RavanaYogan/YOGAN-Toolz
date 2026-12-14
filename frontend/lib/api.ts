@@ -2,7 +2,15 @@ import { getAccessToken, supabase } from "@/lib/supabase";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
-export type UploadKind = "pdf" | "image" | "video" | "audio" | "damaged_pdf" | "any";
+export type UploadKind =
+  | "pdf"
+  | "image"
+  | "video"
+  | "audio"
+  | "text"
+  | "zip"
+  | "damaged_pdf"
+  | "any";
 
 /** Image pickers name HEIC and HEIF too: desktops often give those files no MIME type. */
 export const IMAGE_ACCEPT = "image/*,.heic,.heif";

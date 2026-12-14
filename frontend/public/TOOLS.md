@@ -1,6 +1,6 @@
 # YOGAN-Toolz: the complete tool reference
 
-51 tools across six hubs: **PDF**, **Images**, **Videos**, **Audio**, **Files**,
+57 tools across six hubs: **PDF**, **Images**, **Videos**, **Audio**, **Files**,
 **Social**. No cloud, no API
 keys, no telemetry, no account — the files you process never leave the computer
 they were opened on.
@@ -46,7 +46,7 @@ repeated in every entry.
 
 ---
 
-## PDF tools (16)
+## PDF tools (19)
 
 ### Organize
 
@@ -72,6 +72,7 @@ repeated in every entry.
 |---|---|---|
 | **JPG to PDF** | Lays images out as PDF pages, one per image. Honours EXIF rotation, so phone photos are not sideways. | 1–100 images, page size (auto/A4/Letter), orientation, margin |
 | **PDF to JPG** | Renders each page to a raster image. One page comes back as a bare image; several come back zipped. | Format (JPG/PNG/WEBP), DPI 20–600, quality, page range |
+| **PDF to PPT** | Makes a PowerPoint file with one slide per page, each slide a picture of its page, so it looks exactly like the PDF. Text on the slides is part of the picture and cannot be edited. The slide size follows the first page. | Up to 300 pages |
 
 ### Edit
 
@@ -81,6 +82,7 @@ repeated in every entry.
 | **Add page numbers** | Stamps a number on each page at the corner or centre you choose, starting from any number. | Position, start number, font size 6–72, page range |
 | **Add watermark** | Stamps text diagonally across pages at low opacity. | Text (≤120 chars), opacity 0.01–1.0, rotation ±180°, font size 6–200, page range |
 | **Crop PDF** | Trims margins by moving the visible box inward from each edge. Applies to one page or the whole document. | Left / top / right / bottom in points, page range |
+| **PDF Reader** | Opens a PDF in the browser with pdf.js, the engine Firefox uses. The file is never uploaded, so it works without signing in on the hosted site. Pages draw as you scroll to them. | Page jump, zoom 50–300% |
 
 ### Security
 
@@ -88,6 +90,7 @@ repeated in every entry.
 |---|---|---|
 | **Protect PDF** | Encrypts with AES-256, so the document cannot be opened without the password. | Password |
 | **Unlock PDF** | Removes protection from a PDF you can already open, leaving the pages intact. **Not a cracker** — you must supply the password. Wrong-password errors stay deliberately vague so they confirm nothing. | Password |
+| **Flatten PDF** | Bakes filled-in form fields, comments, highlights and stamps into the page, so they print as seen and can no longer be edited or removed. An annotation with no drawn appearance of its own is left in place and counted. | — |
 
 ---
 
@@ -145,6 +148,9 @@ bound each tool's controls.
 |---|---|---|
 | **Folder to ZIP** | Pick or drop a folder; every file inside, subfolders included, is zipped at its place in the folder. No size limit. Empty subfolders are left out, since browsers do not hand them over. | — |
 | **Files to ZIP** | Pick any files, of any type and size, add more or remove some, and get one ZIP. Two files with the same name become `name.ext` and `name (2).ext`. | — |
+| **TXT to PDF** | Lays a plain text file out on pages, keeping every line break and blank line; long lines wrap, and a form feed starts a new page. Reads UTF-8, UTF-16 and Windows text. Latin, Greek and Cyrillic print correctly; Tamil and other Indic scripts are not laid out correctly. | Font (sans/monospace), size, page size (A4/Letter); up to 5 MB |
+| **CSV to PDF** | Draws a CSV as a table. The separator (comma, semicolon, tab or pipe) is detected, cells wrap inside their column, and the header row repeats on every page. | Header row on/off, orientation (auto turns landscape above 6 columns), page size; up to 20,000 rows and 40 columns |
+| **ZIP to PDF** | Joins every image and PDF inside a ZIP into one PDF, in natural name order (page2 before page10), folders included. Other files, hidden files and macOS metadata are skipped; so is a password-protected PDF inside. | Up to 300 files, 500 MB unpacked |
 
 ## Social (3)
 

@@ -460,7 +460,7 @@ the formatter scrubs any key named password/secret/token as a backstop.
 
 ## 12. Current status
 
-51 tools, all working end-to-end. The catalog is closed: every card does
+57 tools, all working end-to-end. The catalog is closed: every card does
 something. Office conversions, Scan to PDF, and the LLM tools (AI Summarizer,
 Translate) were removed — the last two because they would have sent documents to
 a third-party API. OCR PDF and PDF to PDF/A were removed later, along with the

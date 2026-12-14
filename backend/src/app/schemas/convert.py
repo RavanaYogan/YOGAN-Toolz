@@ -11,3 +11,7 @@ class PDFToImageRequest(BaseModel):
     quality: int = Field(default=85, ge=1, le=100)
     #: Page range, e.g. "1-5, 8". None converts every page.
     pages: str | None = None
+
+
+class PDFToPPTRequest(BaseModel):
+    file_id: str

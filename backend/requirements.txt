@@ -52,3 +52,6 @@ yt-dlp>=2024.8.6
 
 # Hosted mode only: verifies Supabase access tokens (HS256 or JWKS keys).
 pyjwt[crypto]>=2.10
+
+# PDF to PPT: writes the PowerPoint file, one slide per rendered page (MIT).
+python-pptx>=1.0
