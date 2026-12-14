@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://yogan-toolz.vercel.app">
-    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 57 tools, download a checked result" width="100%">
+    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 63 tools, download a checked result" width="100%">
   </a>
 </p>
 
@@ -19,7 +19,7 @@
 
 ## What is YOGAN-Toolz?
 
-YOGAN-Toolz is a free, open-source set of 57 PDF, image, video, audio and social tools. Merge, split, compress, convert,
+YOGAN-Toolz is a free, open-source set of 63 PDF, image, video, audio and social tools. Merge, split, compress, convert,
 watermark, protect and unlock PDFs, edit images, cut videos and audio in the browser, or run
 the whole thing on your own computer so your files never leave it.
 
@@ -31,10 +31,11 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
 
 ## Features
 
-- **PDF tools (19):** Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF,
+- **PDF tools (23):** Merge PDF, Split PDF, Remove pages, Extract pages, Organize PDF,
   Compress PDF, Repair PDF, OCR PDF (make scans searchable), Rotate PDF, Add page numbers, Add watermark, Crop PDF,
   Protect PDF (AES-256 password), Unlock PDF, Flatten PDF, PDF to JPG, JPG to PDF, PDF to PPT,
-  PDF Reader (in the browser, nothing uploaded)
+  PDF Reader (in the browser, nothing uploaded), Sign PDF, PDF Form Filler,
+  Redact PDF (true removal, not a black box on top), Share PDF (24-hour link)
 - **Image tools (11):** Resize, Compress, Convert (JPG, PNG, WebP, TIFF, BMP), Crop,
   Rotate and flip, Upscale, Remove background, Remove watermark, Auto enhance,
   Denoise, Compare images. iPhone HEIC photos are accepted everywhere and turned
@@ -45,7 +46,8 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
 - **Audio tools (9):** MP3 cutter, Split, Merge, Volume up or down, Fade in and out,
   Speed up or slow down, Images plus audio to video, Replace video audio, Add audio
   to video. Works with MP3, WAV, M4A, AAC, FLAC, OGG and more
-- **File tools (5):** Folder to ZIP, Files to ZIP, TXT to PDF, CSV to PDF, ZIP to PDF
+- **File tools (7):** Folder to ZIP, Files to ZIP, TXT to PDF, CSV to PDF, ZIP to PDF,
+  HTML to PDF, EPUB to PDF
 - **Social tools (3):** Pinterest download (videos and photos), Instagram Reels
   download, Instagram Post download (photos, videos and carousels)
 - **Private by design:** when you run it yourself, every file is processed on your
@@ -56,11 +58,11 @@ A private, self-hosted alternative to iLovePDF, Smallpdf and online file convert
 - **No watermarks, no daily limits:** the output is yours, as many times as you like.
 - **Simple to use:** drag and drop or paste a file, pick the options, download.
 - **Built on proven libraries:** pypdf, pikepdf (qpdf), PDFium, pdf.js, reportlab,
-  python-pptx, Pillow, OpenCV, ffmpeg, and RapidOCR on ONNX Runtime for OCR.
+  python-pptx, WeasyPrint, Pillow, OpenCV, ffmpeg, and RapidOCR on ONNX Runtime for OCR.
 
 ### Coming soon
 
-Redact PDF, PDF to text, EXIF viewer, extract video frames, burn-in subtitles and
+PDF to text, EXIF viewer, extract video frames, burn-in subtitles and
 more. See the [roadmap](DOCUMENTATION.md#11-future-tools).
 
 ## Getting started

@@ -5,23 +5,13 @@ import { AlertTriangle, Minus, Plus, X } from "lucide-react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 
 import UploadZone from "@/components/UploadZone";
+import { openDocument } from "@/lib/pdfDocument";
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 /** Pages this far outside the viewport are rendered ahead, so scrolling stays smooth. */
 const RENDER_MARGIN = "800px 0px";
 
 type PageSize = { width: number; height: number };
-
-/** Starts loading a PDF. The task owns destroy(), which tears down the worker. */
-async function openDocument(file: File): Promise<PDFDocumentLoadingTask> {
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
-    import.meta.url,
-  ).toString();
-  const data = new Uint8Array(await file.arrayBuffer());
-  return pdfjs.getDocument({ data });
-}
 
 /** One page: a placeholder of the right size that draws itself only while near the viewport. */
 function PageView({

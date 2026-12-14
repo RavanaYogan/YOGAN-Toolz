@@ -25,6 +25,12 @@ curl -LsSf https://astral.sh/uv/install.sh | sh     # or: pipx install uv
 `pikepdf` bundles `libqpdf` and `pypdfium2` bundles PDFium, so protect, unlock,
 repair, compress and PDF to JPG all work on a bare machine.
 
+**One exception: HTML to PDF and EPUB to PDF need the Pango text library**
+(LGPL), which no wheel can ship. Linux desktops already have it; on a server run
+`sudo apt install libpango-1.0-0 libpangoft2-1.0-0`, on macOS `brew install pango`.
+The Docker image installs it, with Noto fonts for Tamil and other scripts. Without
+it those two tools say so; everything else works.
+
 **Do not install a system ffmpeg.** Every video tool, and the muxing step of
 the Pinterest and Instagram downloaders, uses the static binary inside the `imageio-ffmpeg` wheel,
 which is what the tests run against. A system copy is ignored.
@@ -48,7 +54,8 @@ Backend (`backend/pyproject.toml`, pinned by `backend/uv.lock`):
 | `pypdf` | merge, split, rotate, crop, remove/extract/organize pages; lays the page number and watermark overlays onto pages |
 | `pikepdf` | protect, unlock, repair, Compress PDF structure and in-place image replacement (bundles libqpdf) |
 | `pypdfium2` | rendering: PDF to JPG (Google PDFium, Apache-2.0 / BSD-3-Clause) |
-| `reportlab` | draws the overlays for Add page numbers and Add watermark |
+| `reportlab` | draws the overlays for Add page numbers and Add watermark, and the signature on Sign PDF |
+| `weasyprint` | HTML to PDF and EPUB to PDF (BSD). Needs the system Pango library; never fetches from the network or disk |
 | `Pillow` | image encode/decode, JPG to PDF, PDF to JPG encoding, Compress PDF JPEG re-encoding, GIF output checks |
 | `imageio-ffmpeg` | the video and audio tools and the social downloader mux; bundles a static ffmpeg 7.x |
 | `opencv-python-headless` | Remove background, Remove watermark, Auto enhance, Denoise, Upscale sharpening; bundles its own libs, no system package |
@@ -238,7 +245,8 @@ Install these three by hand. Nothing else is a prerequisite.
 | **Python 3.12+** | not a separate step: `uv sync` downloads a matching interpreter if the box has none | the backend |
 | **Node.js 20.9+ / npm** | `nvm install 24`, or the distro package | the frontend |
 
-Explicitly **not** needed: any system package at all. That covers ffmpeg,
+Explicitly **not** needed: any system package beyond Pango for HTML and EPUB to
+PDF (see above). That covers ffmpeg,
 OpenCV, qpdf (`pikepdf` bundles `libqpdf`) and PDFium (`pypdfium2` bundles it),
 plus any database, any broker, any API key.
 
@@ -460,7 +468,7 @@ the formatter scrubs any key named password/secret/token as a backstop.
 
 ## 12. Current status
 
-57 tools, all working end-to-end. The catalog is closed: every card does
+63 tools, all working end-to-end. The catalog is closed: every card does
 something. Office conversions, Scan to PDF, and the LLM tools (AI Summarizer,
 Translate) were removed — the last two because they would have sent documents to
 a third-party API. OCR PDF and PDF to PDF/A were removed later, along with the

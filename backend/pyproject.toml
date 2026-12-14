@@ -45,6 +45,8 @@ dependencies = [
     "pyjwt[crypto]>=2.10",
     # PDF to PPT: writes the PowerPoint file, one slide per rendered page (MIT).
     "python-pptx>=1.0",
+    # HTML to PDF and EPUB to PDF (BSD). Needs the system Pango library; see Dockerfile.
+    "weasyprint>=66",
 ]
 
 [dependency-groups]

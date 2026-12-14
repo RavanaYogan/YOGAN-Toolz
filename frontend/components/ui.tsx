@@ -83,6 +83,10 @@ export function RadioRow<T extends string>({
   );
 }
 
+/** The look of every text box, shared by inputs, text areas and drop-downs. */
+export const INPUT_CLASS =
+  "w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.17),inset_0_0_0_1px_rgb(var(--ink-rgb)/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(var(--accent-rgb)/0.6),0_0_0_4px_rgb(var(--accent-rgb)/0.12)]";
+
 export function TextInput({
   value,
   onChange,
@@ -108,7 +112,7 @@ export function TextInput({
       aria-label={ariaLabel}
       placeholder={placeholder}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-2xl bg-ink/[0.05] px-4 py-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(var(--ink-rgb)/0.17),inset_0_0_0_1px_rgb(var(--ink-rgb)/0.14)] outline-none transition-all placeholder:text-faint focus:bg-white/[0.08] focus:shadow-[inset_0_0_0_1px_rgb(var(--accent-rgb)/0.6),0_0_0_4px_rgb(var(--accent-rgb)/0.12)]"
+      className={INPUT_CLASS}
     />
   );
 }

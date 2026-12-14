@@ -22,3 +22,14 @@ class CSVToPDFRequest(BaseModel):
 
 class ZipToPDFRequest(BaseModel):
     file_id: str
+
+
+class HTMLToPDFRequest(BaseModel):
+    file_id: str
+    #: "auto" keeps the page size and margins the HTML's own CSS sets.
+    page_size: Literal["auto", "a4", "a5", "letter"] = "auto"
+
+
+class EpubToPDFRequest(BaseModel):
+    file_id: str
+    page_size: Literal["a5", "a4", "letter"] = "a5"

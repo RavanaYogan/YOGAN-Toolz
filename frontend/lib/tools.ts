@@ -330,6 +330,32 @@ const ALL_TOOLS: Tool[] = [
     isNew: true,
   },
 
+  {
+    slug: "html-to-pdf",
+    title: "HTML to PDF",
+    description:
+      "Turn a saved web page or HTML file into a PDF, with its styles and layout.",
+    category: "Convert to PDF",
+    domain: "files",
+    alsoIn: ["pdf"],
+    icon: DOODLES["html-to-pdf"],
+    available: true,
+    isNew: true,
+  },
+
+  {
+    slug: "epub-to-pdf",
+    title: "EPUB to PDF",
+    description:
+      "Turn a DRM-free e-book into a PDF, chapters in reading order.",
+    category: "Convert to PDF",
+    domain: "files",
+    alsoIn: ["pdf"],
+    icon: DOODLES["epub-to-pdf"],
+    available: true,
+    isNew: true,
+  },
+
   // --- Convert from PDF ---
   {
     slug: "pdf-to-jpg",
@@ -406,6 +432,30 @@ const ALL_TOOLS: Tool[] = [
     isNew: true,
   },
 
+  {
+    slug: "sign-pdf",
+    title: "Sign PDF",
+    description:
+      "Draw, type or upload your signature and place it anywhere on the PDF.",
+    category: "Edit PDF",
+    domain: "pdf",
+    icon: DOODLES["sign-pdf"],
+    available: true,
+    isNew: true,
+  },
+
+  {
+    slug: "pdf-form-filler",
+    title: "PDF Form Filler",
+    description:
+      "Fill in a PDF form's fields, tick boxes and options, then save or lock it.",
+    category: "Edit PDF",
+    domain: "pdf",
+    icon: DOODLES["pdf-form-filler"],
+    available: true,
+    isNew: true,
+  },
+
   // --- PDF Security ---
   {
     slug: "unlock-pdf",
@@ -436,6 +486,30 @@ const ALL_TOOLS: Tool[] = [
     category: "PDF Security",
     domain: "pdf",
     icon: DOODLES["flatten-pdf"],
+    available: true,
+    isNew: true,
+  },
+
+  {
+    slug: "redact-pdf",
+    title: "Redact PDF",
+    description:
+      "Black out names, numbers and areas for good, not just cover them.",
+    category: "PDF Security",
+    domain: "pdf",
+    icon: DOODLES["redact-pdf"],
+    available: true,
+    isNew: true,
+  },
+
+  {
+    slug: "share-pdf",
+    title: "Share PDF",
+    description:
+      "Get a link anyone can open for 24 hours. Then the PDF is deleted.",
+    category: "PDF Security",
+    domain: "pdf",
+    icon: DOODLES["share-pdf"],
     available: true,
     isNew: true,
   },

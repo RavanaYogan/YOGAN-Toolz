@@ -66,6 +66,12 @@ const SEARCH_TITLES: Record<string, string> = {
   "pdf-to-ppt": "PDF to PPT Converter Online Free",
   "pdf-reader": "PDF Reader Online Free: View PDF in Browser",
   "flatten-pdf": "Flatten PDF Online Free: Lock Form Fields",
+  "sign-pdf": "Sign PDF Online Free: Add Your Signature",
+  "pdf-form-filler": "PDF Form Filler Online Free: Fill PDF Forms",
+  "redact-pdf": "Redact PDF Online Free: Black Out Text for Good",
+  "share-pdf": "Share PDF Online: 24-Hour Link, Then Deleted",
+  "html-to-pdf": "HTML to PDF Converter Online Free",
+  "epub-to-pdf": "EPUB to PDF Converter Online Free",
 };
 
 /** Extra phrasings people type for the same job. */
@@ -115,6 +121,12 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "pdf-to-ppt": ["pdf to ppt", "pdf to powerpoint", "pdf to pptx", "convert pdf to slides"],
   "pdf-reader": ["pdf reader", "pdf viewer", "open pdf online", "view pdf in browser"],
   "flatten-pdf": ["flatten pdf", "flatten pdf form", "make pdf form not editable", "lock pdf fields"],
+  "sign-pdf": ["sign pdf", "esign pdf", "add signature to pdf", "draw signature on pdf"],
+  "pdf-form-filler": ["pdf form filler", "fill pdf form", "fill out pdf online", "fillable pdf"],
+  "redact-pdf": ["redact pdf", "black out text in pdf", "remove sensitive information from pdf", "pdf redaction tool"],
+  "share-pdf": ["share pdf", "pdf link", "share pdf online", "temporary pdf link"],
+  "html-to-pdf": ["html to pdf", "convert html to pdf", "save web page as pdf", "html file to pdf"],
+  "epub-to-pdf": ["epub to pdf", "convert epub to pdf", "ebook to pdf", "epub converter"],
   "pinterest-download": ["pinterest video downloader", "download pinterest video", "save pinterest video", "pinterest to mp4", "pinterest image downloader", "download pinterest image"],
   "instagram-reels-download": ["instagram reels downloader", "download instagram reels", "save instagram reel", "reels to mp4"],
   "instagram-post-download": ["instagram photo downloader", "download instagram post", "instagram carousel downloader", "save instagram photos"],
@@ -143,6 +155,12 @@ const HOW_TO: Record<string, string> = {
   "zip-to-pdf": "convert a ZIP to PDF",
   "pdf-to-ppt": "convert PDF to PPT",
   "pdf-reader": "read a PDF online",
+  "sign-pdf": "sign a PDF",
+  "pdf-form-filler": "fill in a PDF form",
+  "redact-pdf": "redact a PDF",
+  "share-pdf": "share a PDF with a link",
+  "html-to-pdf": "convert HTML to PDF",
+  "epub-to-pdf": "convert EPUB to PDF",
 };
 
 export function findTool(slug: string): Tool | undefined {

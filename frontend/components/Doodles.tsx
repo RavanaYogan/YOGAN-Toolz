@@ -292,6 +292,27 @@ const MARK = {
   zipper: (
     <path d="M24 19.3c-.1 2.4-.1 4.7 0 7.1M22.7 20.4h2.6M22.7 22.4h2.6M22.7 24.4h2.6M22.9 26.3c.8-.1 1.6-.1 2.3 0 .1.9.1 1.7 0 2.6-.8.1-1.6.1-2.3 0-.1-.9-.1-1.7 0-2.6z" />
   ),
+  pen: (
+    <path d="M20.2 28c.3-1.2.6-2.3 1-3.4 2-2 4-4 6-5.9.5-.5 1.2-.5 1.6 0 .4.4.4 1.1 0 1.6-2 2-4 4-5.9 6-1.1.4-2.2.7-3.4 1zM25.9 20.7c.5.5 1.1 1.1 1.6 1.6" />
+  ),
+  tick: (
+    <path d="M19.9 20.3c1.8-.1 3.5-.1 5.3 0 .1 1.8.1 3.5 0 5.3-1.8.1-3.5.1-5.3 0-.1-1.8-.1-3.5 0-5.3zM21.2 23c.5.5 1 1 1.4 1.5 1-1.4 2.2-2.8 3.4-4.1M26.9 22.2h1.5M26.9 25h1.5M20.2 28.2c2.7-.1 5.4-.1 8.1 0" />
+  ),
+  redact: (
+    <>
+      <path d="M19.8 20.4c2.8-.1 5.6-.1 8.4 0 .1.8.1 1.5 0 2.3-2.8.1-5.6.1-8.4 0-.1-.8-.1-1.5 0-2.3zM19.8 25.2c1.9-.1 3.8-.1 5.6 0 .1.8.1 1.5 0 2.3-1.9.1-3.8.1-5.6 0-.1-.8-.1-1.5 0-2.3z" fill={MARK_STROKE} />
+      <path d="M26.7 26.4h1.6" />
+    </>
+  ),
+  code: (
+    <path d="M21.8 21c-.8 1-1.6 2-2.3 3 .7 1 1.5 2 2.3 3M26.2 21c.8 1 1.6 2 2.3 3-.7 1-1.5 2-2.3 3M24.8 20.2c-.5 2.6-1 5.1-1.6 7.6" />
+  ),
+  book: (
+    <path d="M24 21.1c-1.3-.9-2.8-1.2-4.4-1.1.1 2.4.1 4.8 0 7.2 1.6-.1 3.1.2 4.4 1.1 1.3-.9 2.8-1.2 4.4-1.1-.1-2.4-.1-4.8 0-7.2-1.6-.1-3.1.2-4.4 1.1zM24 21.1c0 2.4 0 4.8 0 7.1" />
+  ),
+  link: (
+    <path d="M23.1 21.4c.3-.3.7-.7 1-1 1-1 2.6-1 3.6 0s1 2.6 0 3.6c-.3.3-.7.7-1 1M24.9 26.6c-.3.3-.7.7-1 1-1 1-2.6 1-3.6 0s-1-2.6 0-3.6c.3-.3.7-.7 1-1M22.4 25.6c1.1-1.1 2.1-2.1 3.2-3.2" />
+  ),
 } as const;
 
 function withSticker(base: ReactNode, mark: ReactNode): ReactNode {
@@ -377,6 +398,12 @@ export const DOODLES: Record<string, DoodleIcon> = {
   "pdf-to-ppt": doodle("pdf-to-ppt", withSticker(PAGE, MARK.slides)),
   "flatten-pdf": doodle("flatten-pdf", withSticker(PAGE, MARK.press)),
   "pdf-reader": doodle("pdf-reader", withSticker(PAGE, MARK.eye)),
+  "sign-pdf": doodle("sign-pdf", withSticker(PAGE, MARK.pen)),
+  "pdf-form-filler": doodle("pdf-form-filler", withSticker(PAGE, MARK.tick)),
+  "redact-pdf": doodle("redact-pdf", withSticker(PAGE, MARK.redact)),
+  "share-pdf": doodle("share-pdf", withSticker(PAGE, MARK.link)),
+  "html-to-pdf": doodle("html-to-pdf", withSticker(TEXT_FILE, MARK.code)),
+  "epub-to-pdf": doodle("epub-to-pdf", withSticker(PAGES, MARK.book)),
 };
 
 /** A speech bubble with a heart in it, for the social tools. */

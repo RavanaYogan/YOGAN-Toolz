@@ -31,6 +31,8 @@ type Props = {
      * show or play what it is about to act on. Null unless an image or audio upload.
      */
     inputUrl: string | null;
+    /** The file as the user picked it, for tools that draw its pages in the browser. */
+    sourceFile: File | null;
   }) => ReactNode;
   /** Tool endpoint name, e.g. "split" for POST /api/v1/tools/split. */
   endpoint: string;
@@ -113,6 +115,7 @@ export default function SingleFileTool({
   // from the API instead would mean a second request for bytes that never
   // left this machine, and an audit entry for a file nobody downloaded.
   const [inputUrl, setInputUrl] = useState<string | null>(null);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
   const inputUrlRef = useRef<string | null>(null);
 
   function releaseInputUrl() {
@@ -140,6 +143,7 @@ export default function SingleFileTool({
       } else {
         setInputUrl(null);
       }
+      setSourceFile(selected[0]);
       setFile(uploaded);
     } catch (uploadError) {
       setError(
@@ -172,6 +176,7 @@ export default function SingleFileTool({
   function reset() {
     releaseInputUrl();
     setInputUrl(null);
+    setSourceFile(null);
     setFile(null);
     setResult(null);
     setError(null);
@@ -243,7 +248,7 @@ export default function SingleFileTool({
           {inputUrl && kind === "audio" && (
             <audio src={inputUrl} controls preload="metadata" className="mb-7 w-full" />
           )}
-          {controls({ file, busy, run, inputUrl })}
+          {controls({ file, busy, run, inputUrl, sourceFile })}
         </div>
       )}
     </ToolShell>
