@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. **Security issues go through [SECURITY.md](https://github.com/RavanaYogan/YOGAN-Toolz/blob/main/SECURITY.md), not here.**
+        Thanks for reporting. **Security issues go through [SECURITY.md](https://github.com/RavanaYogan/yogan-toolz/blob/main/SECURITY.md), not here.**
         Never attach a confidential document. Reproduce with a dummy file instead.
   - type: input
     id: tool

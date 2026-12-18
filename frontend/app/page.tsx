@@ -127,7 +127,7 @@ export default function Home() {
       name: SITE_NAME,
       alternateName: ["Yogan Toolz", "Yogan Tools", "YOGAN Toolz PDF Tools"],
       url: absoluteUrl("/"),
-      sameAs: ["https://github.com/RavanaYogan/YOGAN-Toolz"],
+      sameAs: ["https://github.com/RavanaYogan/yogan-toolz"],
     },
     {
       "@context": "https://schema.org",
@@ -135,7 +135,7 @@ export default function Home() {
       name: SITE_NAME,
       url: absoluteUrl("/"),
       logo: absoluteUrl("/brand/yogan-toolz-mark.png"),
-      sameAs: ["https://github.com/RavanaYogan/YOGAN-Toolz"],
+      sameAs: ["https://github.com/RavanaYogan/yogan-toolz"],
     },
     {
       "@context": "https://schema.org",

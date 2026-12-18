@@ -1,20 +1,33 @@
+<h1 align="center">YOGAN-Toolz: free, private, self-hosted PDF, image, video and audio tools</h1>
+
 <p align="center">
-  <a href="https://yogan-toolz.vercel.app">
-    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 63 tools, download a checked result" width="100%">
-  </a>
+  <b>63 file tools in one app: merge, split, compress, OCR and protect PDFs, resize and upscale images,<br>
+  trim videos to GIF, cut and join audio. Run it on your own computer and your files never leave it.</b>
 </p>
 
-# YOGAN-Toolz
+<p align="center">
+  <a href="https://yogan-toolz.vercel.app"><b>Live demo</b></a> ·
+  <a href="#run-it-on-your-own-computer"><b>Self-host with Docker</b></a> ·
+  <a href="#use-it-from-claude-cursor-and-other-ai-agents-mcp"><b>MCP server for AI agents</b></a> ·
+  <a href="DOCUMENTATION.md"><b>Docs</b></a>
+</p>
 
 <p align="center">
+  <a href="https://github.com/RavanaYogan/yogan-toolz/stargazers"><img src="https://img.shields.io/github/stars/RavanaYogan/yogan-toolz?style=social" alt="GitHub stars"></a>
+  <a href="https://yogan-toolz.vercel.app"><img src="https://img.shields.io/website?url=https%3A%2F%2Fyogan-toolz.vercel.app&label=live%20site" alt="Live site status"></a>
   <a href="https://yogan-toolz.vercel.app"><img src="https://img.shields.io/badge/Try%20it-YOGAN--Toolz-c62828.svg" alt="Try YOGAN-Toolz online"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <a href="https://github.com/RavanaYogan/YOGAN-Toolz/releases"><img src="https://img.shields.io/github/v/release/RavanaYogan/YOGAN-Toolz" alt="Release"></a>
+  <a href="https://github.com/RavanaYogan/yogan-toolz/releases/latest"><img src="https://img.shields.io/github/v/release/RavanaYogan/yogan-toolz" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-blue.svg" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/Next.js-16-black.svg" alt="Next.js 16">
   <a href="#run-it-on-your-own-computer"><img src="https://img.shields.io/badge/Docker-compose-2496ED.svg" alt="Docker"></a>
   <a href="https://pypi.org/project/yogan-toolz-mcp/"><img src="https://img.shields.io/pypi/v/yogan-toolz-mcp?label=MCP%20server" alt="YOGAN-Toolz MCP server on PyPI"></a>
-  <a href="https://github.com/RavanaYogan/YOGAN-Toolz/stargazers"><img src="https://img.shields.io/github/stars/RavanaYogan/YOGAN-Toolz?style=social" alt="GitHub stars"></a>
+</p>
+
+<p align="center">
+  <a href="https://yogan-toolz.vercel.app">
+    <img src="docs/images/yogan-toolz-cover.svg" alt="YOGAN-Toolz: drop in a PDF, image, video, audio file or folder, pick one of 63 tools, download a checked result" width="100%">
+  </a>
 </p>
 
 ## What is YOGAN-Toolz?
@@ -77,8 +90,8 @@ drop in your file.
 All you need is [Docker](https://docs.docker.com/get-docker/):
 
 ```bash
-git clone https://github.com/RavanaYogan/YOGAN-Toolz.git
-cd YOGAN-Toolz
+git clone https://github.com/RavanaYogan/yogan-toolz.git
+cd yogan-toolz
 docker compose up -d --build
 ```
 
@@ -125,7 +138,7 @@ setup for each client, the full tool list and an optional folder allowlist.
 
 ## Get help and support
 
-Found a bug or want a tool? [Open an issue](https://github.com/RavanaYogan/YOGAN-Toolz/issues).
+Found a bug or want a tool? [Open an issue](https://github.com/RavanaYogan/yogan-toolz/issues).
 Found a security problem? Report it privately as described in [SECURITY.md](SECURITY.md).
 
 ## Contributing
@@ -149,7 +162,7 @@ notice and the license text are kept** in every copy.
 visibly, for example in your README, about page or footer:
 
 ```markdown
-Based on [YOGAN-Toolz](https://github.com/RavanaYogan/YOGAN-Toolz) by
+Based on [YOGAN-Toolz](https://github.com/RavanaYogan/yogan-toolz) by
 [Ravana Yogan](https://github.com/RavanaYogan), MIT License.
 ```
 
@@ -160,5 +173,20 @@ OCR PDF uses RapidOCR (Apache-2.0), ONNX Runtime (MIT) and PaddleOCR PP-OCR mode
 The video tools run the static ffmpeg binary shipped by `imageio-ffmpeg` (a GPL-3.0
 build) as a separate program; it is not linked into this code.
 
-Citation metadata is in [CITATION.cff](CITATION.cff). A star on the repo helps others
-find it.
+Citation metadata is in [CITATION.cff](CITATION.cff).
+
+## Support the project
+
+If YOGAN-Toolz saved you a trip to an upload-your-file website, please
+[star the repo](https://github.com/RavanaYogan/yogan-toolz/stargazers) so others can find it,
+and [follow @RavanaYogan](https://github.com/RavanaYogan) for new tools and releases.
+
+## More from Ravana Yogan
+
+- [Notch Island for Linux](https://github.com/RavanaYogan/notch-island): Dynamic Island-style notch for GNOME
+- [Notch Island for Windows](https://github.com/RavanaYogan/notch-island-windows): the same notch for Windows 10 and 11
+- [yogan-toolz-mcp](https://github.com/RavanaYogan/yogan-toolz-mcp): 50 local file tools for any MCP client
+- [AI Email Assistant](https://github.com/RavanaYogan/email-assistant-summarizer): CrewAI agents that triage Gmail and draft replies
+- [Kumbha](https://github.com/RavanaYogan/kumbha): offline voice assistant for Windows
+- [Nyabagam](https://github.com/RavanaYogan/nyabagam): local-first diary that answers questions about your past
+- Portfolio: [ravanayogan.github.io](https://ravanayogan.github.io/)
