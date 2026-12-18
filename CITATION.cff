@@ -12,8 +12,8 @@ authors:
     family-names: Yogan
     alias: RavanaYogan
     website: "https://github.com/RavanaYogan"
-repository-code: "https://github.com/RavanaYogan/YOGAN-Toolz"
-url: "https://github.com/RavanaYogan/YOGAN-Toolz"
+repository-code: "https://github.com/RavanaYogan/yogan-toolz"
+url: "https://github.com/RavanaYogan/yogan-toolz"
 license: MIT
 version: "2.0.0"
 date-released: "2026-12-04"

@@ -22,14 +22,14 @@ export default function TermsPage() {
       <h2>The service</h2>
       <p>
         {SITE_NAME} is free. It is open source under the MIT License; the code is on{" "}
-        <a href="https://github.com/RavanaYogan/YOGAN-Toolz">GitHub</a>. Features may change,
+        <a href="https://github.com/RavanaYogan/yogan-toolz">GitHub</a>. Features may change,
         and the service may be paused or discontinued at any time.
       </p>
 
       <h2>Credits</h2>
       <p>
         {SITE_NAME} is built on{" "}
-        <a href="https://github.com/RavanaYogan/YOGAN-Toolz">YOGAN-Toolz</a>, the open-source PDF,
+        <a href="https://github.com/RavanaYogan/yogan-toolz">YOGAN-Toolz</a>, the open-source PDF,
         image and video toolkit by <a href="https://github.com/RavanaYogan">Ravana Yogan</a>,
         released under the MIT License.
       </p>

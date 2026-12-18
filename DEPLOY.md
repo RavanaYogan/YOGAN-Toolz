@@ -130,7 +130,7 @@ With this path `<api>` is `https://<hf-user>-<space>.hf.space`.
 
 ## 3. Vercel (website)
 
-1. https://vercel.com/new > import `RavanaYogan/YOGAN-Toolz`.
+1. https://vercel.com/new > import `RavanaYogan/yogan-toolz`.
 2. **Root Directory**: `frontend`. Framework preset: Next.js.
 3. **Environment Variables** (Production):
 

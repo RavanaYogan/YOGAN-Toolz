@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the roadmap in [DOCUMENTATION.md, section 11](https://github.com/RavanaYogan/YOGAN-Toolz/blob/main/DOCUMENTATION.md#11-future-tools) first. It may already be planned.
+        Check the roadmap in [DOCUMENTATION.md, section 11](https://github.com/RavanaYogan/yogan-toolz/blob/main/DOCUMENTATION.md#11-future-tools) first. It may already be planned.
   - type: textarea
     id: problem
     attributes:

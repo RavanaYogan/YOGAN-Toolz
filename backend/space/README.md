@@ -11,7 +11,7 @@ short_description: API behind the free YOGAN-Toolz PDF, image and video tools
 
 # YOGAN-Toolz API
 
-The processing API for [YOGAN-Toolz](https://github.com/RavanaYogan/YOGAN-Toolz),
+The processing API for [YOGAN-Toolz](https://github.com/RavanaYogan/yogan-toolz),
 deployed automatically from the `backend/` folder of that repository by
 `.github/workflows/deploy-api.yml`. Do not edit files here: changes are overwritten
 on the next deploy.
