@@ -132,13 +132,13 @@ export default function RootLayout({
             {DOWNLOADS_ENABLED && <Link href="/social" className="hover:text-foreground">Social tools</Link>}
             {HOSTED && <Link href="/privacy" className="hover:text-foreground">Privacy</Link>}
             {HOSTED && <Link href="/terms" className="hover:text-foreground">Terms</Link>}
-            <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="hover:text-foreground">
+            <a href="https://github.com/RavanaYogan/yogan-toolz" className="hover:text-foreground">
               Open source on GitHub
             </a>
           </nav>
           <p className="mt-3">
             Built on{" "}
-            <a href="https://github.com/RavanaYogan/YOGAN-Toolz" className="font-medium text-accent hover:underline">
+            <a href="https://github.com/RavanaYogan/yogan-toolz" className="font-medium text-accent hover:underline">
               YOGAN-Toolz
             </a>{" "}
             (Yogan Tools) by{" "}

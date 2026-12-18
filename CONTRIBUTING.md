@@ -7,8 +7,8 @@ Security problems go through [SECURITY.md](SECURITY.md), never a public issue.
 
 ## Ways to contribute
 
-- **Report a bug:** open a [bug report](https://github.com/RavanaYogan/YOGAN-Toolz/issues/new?template=bug_report.yml).
-- **Propose a tool or feature:** open a [feature request](https://github.com/RavanaYogan/YOGAN-Toolz/issues/new?template=feature_request.yml).
+- **Report a bug:** open a [bug report](https://github.com/RavanaYogan/yogan-toolz/issues/new?template=bug_report.yml).
+- **Propose a tool or feature:** open a [feature request](https://github.com/RavanaYogan/yogan-toolz/issues/new?template=feature_request.yml).
 - **Build a tool from the roadmap:** [DOCUMENTATION.md, section 11](DOCUMENTATION.md#11-future-tools)
   lists 35+ tools whose libraries are already installed. Comment on or open an issue
   first so two people do not build the same one.
@@ -20,8 +20,8 @@ Prerequisites: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 20.9+. No
 packages are needed. Full list: [RUNBOOK.md, section 1](RUNBOOK.md#1-prerequisites).
 
 ```bash
-git clone https://github.com/<your-username>/YOGAN-Toolz.git
-cd YOGAN-Toolz
+git clone https://github.com/<your-username>/yogan-toolz.git
+cd yogan-toolz
 cd backend && uv sync && cd ..
 cd frontend && npm ci && cd ..
 ./scripts/start.sh        # API on :8000, UI on :3000

@@ -18,7 +18,7 @@ Fixes land on `main` and ship in the next release.
 
 Report it privately through GitHub:
 
-1. Go to the [Security tab](https://github.com/RavanaYogan/YOGAN-Toolz/security).
+1. Go to the [Security tab](https://github.com/RavanaYogan/yogan-toolz/security).
 2. Click **Report a vulnerability**.
 3. Describe the issue, the affected version or commit, and steps to reproduce.
    A proof-of-concept file or request is welcome.
